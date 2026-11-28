@@ -702,6 +702,232 @@
     }
   })();
 
+  /* ══ Website and App checks ══
+     Two more free tools beside the Meta ads audit, picked from the tabs in
+     the hero. The website check streams NDJSON from /api/site-audit like
+     the ads audit; the app planner returns one JSON plan from /api/app-plan.
+     Results render into #toolR. Server text only ever goes in through
+     textContent or esc(). Every result ends on the booking form with the
+     matching need picked. */
+  (function heroTools(){
+    var plate = $('#plate'), tabs = [].slice.call(document.querySelectorAll('.tools__t'));
+    var panel = $('#toolR'), runEl = $('#toolRun'), out = $('#toolOut'), title = $('#toolRT');
+    if(!tabs.length || !panel) return;
+    var busy = false;
+    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+    function refreshST(){ if(window.ScrollTrigger) setTimeout(function(){ window.ScrollTrigger.refresh(); }, 60); }
+
+    /* tabs: arrow keys move between them, as a tablist should */
+    function pick(t, focus){
+      if(busy) return;
+      tabs.forEach(function(x){
+        var on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        var p = document.getElementById(x.getAttribute('aria-controls'));
+        if(p) p.hidden = !on;
+      });
+      if(focus) t.focus();
+      track('Tool picked', { tool:t.getAttribute('data-tool') });
+      refreshST();
+    }
+    tabs.forEach(function(t, i){
+      t.addEventListener('click', function(){ pick(t); });
+      t.addEventListener('keydown', function(e){
+        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if(!d) return;
+        e.preventDefault();
+        pick(tabs[(i + d + tabs.length) % tabs.length], true);
+      });
+    });
+
+    function tl(id, n){
+      var el = document.getElementById(id);
+      if(!el) return;
+      el.setAttribute('data-at', n);
+      [].forEach.call(el.children, function(li, i){
+        var k = i + 1, done = k < n || n === 4, now = !done && k === n;
+        li.classList.toggle('is-done', done);
+        li.classList.toggle('is-now', now);
+        if(now) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      });
+    }
+
+    function open(label, steps){
+      busy = true;
+      title.textContent = label;
+      runEl.innerHTML = steps.map(function(s){ return '<li data-id="' + s[0] + '" data-s="wait">' + esc(s[1]) + '</li>'; }).join('');
+      out.innerHTML = '';
+      panel.hidden = false;
+      plate.classList.add('is-audit');
+      refreshST();
+      goTo(panel);
+    }
+    function step(id, state, note){
+      var li = runEl.querySelector('[data-id="' + id + '"]');
+      if(!li) return;
+      li.setAttribute('data-s', state);
+      if(note) li.textContent = note;
+    }
+    function close(errEl, msg, tlId, input){
+      busy = false;
+      panel.hidden = true;
+      plate.classList.remove('is-audit');
+      tl(tlId, 1);
+      errEl.innerHTML = esc(msg) + ' <a href="#contact">Book a free call</a>';
+      errEl.hidden = false;
+      refreshST();
+      goTo(plate);
+      if(input) input.focus({ preventScroll:true });
+    }
+    function cta(need, line, label){
+      return '<div class="toolr__cta"><a class="btn btn--sig" href="#contact" data-need="' + esc(need) + '">' + esc(label) +
+        ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' +
+        '<p>' + esc(line) + '</p><button type="button" class="toolr__again">Run another check</button></div>';
+    }
+    function scoreColor(n){ return n >= 80 ? 'var(--good,#5BD69A)' : n >= 60 ? 'var(--holo)' : n >= 40 ? 'var(--warn,#F5C04E)' : 'var(--bad,#FF7A6B)'; }
+    out.addEventListener('click', function(e){
+      if(!e.target.closest || !e.target.closest('.toolr__again')) return;
+      busy = false;
+      panel.hidden = true;
+      plate.classList.remove('is-audit');
+      tl('webTl', 1); tl('appTl', 1);
+      refreshST();
+      goTo(plate);
+    });
+
+    /* ── website check ── */
+    var wf = $('#toolWeb'), wIn = $('#webIn'), wGo = $('#webGo'), wErr = $('#webErr');
+    if(wf) wf.addEventListener('submit', function(e){
+      e.preventDefault();
+      if(busy) return;
+      var site = wIn.value.trim(), goalEl = wf.querySelector('input[name="goal"]:checked');
+      wErr.hidden = true;
+      if(!site){ wErr.textContent = 'Type your website address, or your business name if you don\'t have a site yet.'; wErr.hidden = false; wIn.focus(); return; }
+      var goal = goalEl ? goalEl.value : 'More calls';
+      wGo.disabled = true;
+      tl('webTl', 2);
+      track('Website check started');
+      open('Checking ' + site.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60), [
+        ['fetch', 'Read your site'], ['convert', 'Conversion checks'], ['speed', 'Google speed test'], ['plan', 'Redesign plan']
+      ]);
+      var got = false;
+      fetch('/api/site-audit', { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify({ site:site, goal:goal }) })
+        .then(function(res){
+          var type = res.headers.get('content-type') || '';
+          if(!res.ok || type.indexOf('ndjson') < 0) return res.json().catch(function(){ return {}; }).then(function(j){ fail(j.message || 'The website check is unavailable right now.'); });
+          var reader = res.body.getReader(), dec = new TextDecoder(), buf = '';
+          return (function pump(){
+            return reader.read().then(function(r){
+              if(r.done){ if(buf) line(buf); return; }
+              buf += dec.decode(r.value, { stream:true });
+              var lines = buf.split('\n'); buf = lines.pop();
+              lines.forEach(line);
+              return pump();
+            });
+          })();
+        })
+        .then(function(){ if(busy && !got) fail('The check stopped before it finished. Try once more.'); })
+        .catch(function(){ fail('Couldn\'t reach the website check. Check your connection and try again.'); });
+      function line(l){
+        if(!l.trim()) return;
+        var ev; try{ ev = JSON.parse(l); }catch(x){ return; }
+        if(ev.type === 'step'){ step(ev.id, ev.state, ev.note); if(ev.id === 'convert') tl('webTl', 3); }
+        else if(ev.type === 'error') fail(ev.message);
+        else if(ev.type === 'result'){ got = true; renderSite(ev.data); }
+      }
+      function fail(msg){ if(!busy) return; wGo.disabled = false; track('Website check failed'); close(wErr, msg, 'webTl', wIn); }
+      function renderSite(d){
+        busy = false; wGo.disabled = false;
+        tl('webTl', 4);
+        track('Website check done', { mode:d.mode });
+        var p = d.plan, h = '';
+        if(d.mode === 'audit'){
+          title.textContent = 'Website check: ' + d.host;
+          h += '<div class="toolr__top"><div class="toolr__score" style="--sc:' + scoreColor(d.score) + '"><span>' + esc(d.score) + '<small>/ 100</small></span></div><div>' +
+               '<h3 class="toolr__h">' + esc(p ? p.verdict : (d.score >= 70 ? 'A solid base with a few gaps.' : 'Your site is leaving customers on the table.')) + '</h3>' +
+               '<p class="toolr__p">Goal: ' + esc(d.goal.toLowerCase()) + '.' + (d.speed && d.speed.performance != null ? ' Google rates its phone speed ' + esc(d.speed.performance) + '/100' + (d.speed.loadTime ? ', with the main content loading in ' + esc(d.speed.loadTime) : '') + '.' : '') + '</p></div></div>';
+          h += '<div class="toolr__g"><div class="toolr__card"><h4>What turns visits into customers</h4><ul class="toolr__chk">' +
+               d.checks.map(function(c){ return '<li data-ok="' + (c.ok ? 1 : 0) + '">' + esc(c.label) + '</li>'; }).join('') + '</ul></div>';
+        } else {
+          title.textContent = 'New site plan: ' + d.business;
+          h += '<div class="toolr__top"><div><h3 class="toolr__h">' + esc(p ? p.verdict : 'No site yet means every search goes to a competitor.') + '</h3>' +
+               '<p class="toolr__p">Goal: ' + esc(d.goal.toLowerCase()) + '. Here is where I would start.</p></div></div><div class="toolr__g">';
+        }
+        if(p){
+          h += '<div class="toolr__card"><h4>Quick wins</h4><ul>' + p.quick_wins.slice(0, 3).map(function(w){ return '<li><b>' + esc(w.title) + '</b>' + esc(w.why) + '</li>'; }).join('') + '</ul></div>' +
+               '<div class="toolr__card"><h4>Redesign plan</h4><ul><li><b>New headline</b>' + esc(p.headline_idea) + '</li>' +
+               p.redesign.slice(0, 3).map(function(r){ return '<li><b>' + esc(r.section) + '</b>' + esc(r.change) + '</li>'; }).join('') + '</ul></div>';
+        }
+        h += '</div>' + cta('Website redesign', 'On the call I walk you through a clickable preview of the new site before you commit.', d.mode === 'audit' ? 'Fix it with me' : 'Build it with me');
+        out.innerHTML = h;
+        refreshST();
+        if(title.focus) title.focus({ preventScroll:true });
+      }
+    });
+
+    /* ── app planner ── */
+    var af = $('#toolApp'), aIn = $('#appIn'), aGo = $('#appGo'), aErr = $('#appErr');
+    if(af) af.addEventListener('submit', function(e){
+      e.preventDefault();
+      if(busy) return;
+      var idea = aIn.value.trim();
+      aErr.hidden = true;
+      if(idea.length < 15){ aErr.textContent = 'Tell me a bit more: what the app does and who uses it.'; aErr.hidden = false; aIn.focus(); return; }
+      var must = [].map.call(af.querySelectorAll('input[name="must"]:checked'), function(x){ return x.value; });
+      aGo.disabled = true;
+      tl('appTl', 3);
+      track('App plan started');
+      open('Cody is scoping your app', [['read', 'Reading your idea'], ['scope', 'Scoping the first version'], ['stack', 'Choosing the stack'], ['time', 'Estimating weeks']]);
+      var steps = ['read', 'scope', 'stack', 'time'], k = 0;
+      step('read', 'run');
+      var tick = setInterval(function(){ if(k < steps.length - 1){ step(steps[k], 'done'); k++; step(steps[k], 'run'); } }, 4500);
+      fetch('/api/app-plan', { method:'POST', headers:{ 'content-type':'application/json' },
+        body:JSON.stringify({ idea:idea, users:$('#appUsers').value, platform:$('#appPlat').value, must:must }) })
+        .then(function(r){ return r.json().catch(function(){ return {}; }); })
+        .then(function(j){
+          clearInterval(tick);
+          if(!j.plan) return fail(j.error || 'The planner is unavailable right now.');
+          steps.forEach(function(s){ step(s, 'done'); });
+          renderApp(j.plan);
+        })
+        .catch(function(){ clearInterval(tick); fail('Couldn\'t reach the planner. Check your connection and try again.'); });
+      function fail(msg){ if(!busy) return; aGo.disabled = false; track('App plan failed'); close(aErr, msg, 'appTl', aIn); }
+      function renderApp(p){
+        busy = false; aGo.disabled = false;
+        tl('appTl', 4);
+        track('App plan done');
+        title.textContent = 'App plan: ' + p.name;
+        /* diagram: nodes in path order, following edges from the first node with no way in */
+        var into = {}; p.flow.edges.forEach(function(e){ into[e.to] = true; });
+        var order = [], seen = {}, queue = p.flow.nodes.filter(function(n){ return !into[n.id]; }).map(function(n){ return n.id; });
+        if(!queue.length && p.flow.nodes.length) queue = [p.flow.nodes[0].id];
+        while(queue.length){
+          var id = queue.shift();
+          if(seen[id]) continue;
+          seen[id] = 1; order.push(id);
+          p.flow.edges.forEach(function(e){ if(e.from === id && !seen[e.to]) queue.push(e.to); });
+        }
+        p.flow.nodes.forEach(function(n){ if(!seen[n.id]) order.push(n.id); });
+        var byId = {}; p.flow.nodes.forEach(function(n){ byId[n.id] = n; });
+        var h = '<div class="toolr__top"><div><h3 class="toolr__h">' + esc(p.name) + ': about ' + esc(p.weeks_min) + (p.weeks_max > p.weeks_min ? '-' + esc(p.weeks_max) : '') + ' weeks to a first version</h3>' +
+                '<p class="toolr__p">' + esc(p.summary) + '</p></div></div>' +
+                '<div class="toolr__g"><div class="toolr__card"><h4>First version</h4><ul>' +
+                p.first_version.map(function(f){ return '<li><b>' + esc(f.feature) + '</b>' + esc(f.why) + '</li>'; }).join('') + '</ul></div>' +
+                '<div class="toolr__card"><h4>Built with</h4><ul>' +
+                p.stack.map(function(s){ return '<li><b>' + esc(s.layer) + ': ' + esc(s.choice) + '</b>' + esc(s.why) + '</li>'; }).join('') + '</ul></div>' +
+                '<div class="toolr__card"><h4>After launch</h4><ul>' + p.later.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+                '<h4 style="margin-top:20px">Watch out for</h4><ul>' + p.risks.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div></div>' +
+                '<div class="toolr__card" style="margin-bottom:24px"><h4>' + esc(p.flow.title || 'How it fits together') + '</h4><ol class="toolr__flow">' +
+                order.map(function(id){ var n = byId[id]; return '<li><em>' + esc(n.kind) + '</em><b>' + esc(n.label) + '</b><span>' + esc(n.detail) + '</span></li>'; }).join('') + '</ol></div>' +
+                cta('Business app', 'On the call we turn this into a fixed scope and a start date.', 'Build it with me');
+        out.innerHTML = h;
+        refreshST();
+        if(title.focus) title.focus({ preventScroll:true });
+      }
+    });
+  })();
+
   /* ── mission progress: single source of truth is data-done ── */
   var mBar = $('#missionBar');
   if(mBar){
@@ -1085,7 +1311,7 @@
       .from('.holo__br',        { autoAlpha:0, scale:.6, duration:.8, stagger:.07 }, '<.3')
       .from('.plate__role',     { y:26, autoAlpha:0, duration:1 }, '-=1.2')
       .from('.plate__status',   { y:18, autoAlpha:0, duration:.9 }, '-=.82')
-      .from('#aud > *',         { y:18, autoAlpha:0, duration:.8, stagger:.07 }, '-=.7')
+      .from('#audHead > *, #aud > *', { y:18, autoAlpha:0, duration:.8, stagger:.07 }, '-=.7')
       .from('.mission > *',     { autoAlpha:0, y:16, duration:.75, stagger:.08 }, '-=.75')
       .from('#missionBar i',    { scaleX:0, transformOrigin:'0 50%', duration:.9 }, '-=.35')
       .from('#plateCta > *',    { autoAlpha:0, y:16, duration:.75, stagger:.08 }, '<-.4')

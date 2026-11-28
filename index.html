@@ -1101,6 +1101,97 @@ html[data-theme="dark"] .plate .aud__go{background:#647AFF;color:#080810}
   .aud__go b{display:none}
 }
 
+/* ── tool picker: three free checks share the hero ── */
+.aud--head{gap:var(--sp-2)}
+.aud--head + .aud,.aud.tool{margin-top:var(--sp-2)}
+.aud[hidden]{display:none}
+.tools{
+  display:inline-flex;gap:4px;margin-top:var(--sp-3);padding:4px;border-radius:var(--r-full);
+  background:var(--aud-glass);border:1px solid var(--aud-bd);
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+}
+.tools__t{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 var(--sp-5);border-radius:var(--r-full);
+  font-family:var(--sans);font-size:13px;font-weight:600;color:var(--hero-ink-2);
+  transition:background-color var(--t-micro) var(--ease),color var(--t-micro) var(--ease),box-shadow var(--t-micro) var(--ease);
+}
+.tools__t svg{width:16px;height:16px}
+.tools__t:hover{color:var(--hero-ink)}
+.tools__t[aria-selected="true"]{color:#06222b;background:var(--holo);box-shadow:0 0 18px rgba(127,233,255,.45)}
+.tools__t:focus-visible{outline:2px solid var(--holo-hi);outline-offset:2px}
+.plate.is-audit .tools{display:none}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0;padding:0;border:0;min-width:0}
+.chips legend{width:100%;margin-bottom:6px;text-align:center;font-family:var(--sans);font-size:11.5px;color:var(--hero-ink-3)}
+.chip-r{position:relative;cursor:pointer}
+.chip-r input{position:absolute;opacity:0;pointer-events:none}
+.chip-r span{
+  display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:var(--r-full);
+  font-family:var(--sans);font-size:12.5px;color:var(--hero-ink-2);
+  background:rgba(244,243,239,.05);border:1px solid rgba(244,243,239,.16);
+  transition:background-color var(--t-micro) var(--ease),color var(--t-micro) var(--ease),border-color var(--t-micro) var(--ease);
+}
+.chip-r:hover span{border-color:rgba(127,233,255,.45);color:var(--hero-ink)}
+.chip-r input:checked + span{color:var(--hero-ink);background:rgba(127,233,255,.14);border-color:rgba(127,233,255,.7)}
+.chip-r input:focus-visible + span{outline:2px solid var(--holo-hi);outline-offset:2px}
+.aud__bar--area{align-items:flex-end;border-radius:28px;padding-top:10px;padding-bottom:6px}
+.aud__bar--area .aud__ico{align-self:flex-start;margin-top:12px}
+.aud__bar--area .aud__in{height:auto;min-height:52px;padding:8px 0;resize:none;line-height:1.45;font-size:15px}
+.tool__row{display:flex;gap:var(--sp-2);width:100%}
+.tool__in{
+  flex:1;min-width:0;height:44px;padding:0 16px;border-radius:var(--r-full);
+  font-family:var(--sans);font-size:14px;color:var(--hero-ink);
+  background:rgba(244,243,239,.05);border:1px solid rgba(244,243,239,.16);
+}
+.tool__in::placeholder{color:var(--hero-ink-3);opacity:1}
+.tool__in:focus{outline:none;border-color:rgba(127,233,255,.7)}
+select.tool__in{flex:0 0 auto;max-width:46%;appearance:none;padding-right:16px;background-color:rgba(12,14,20,.6)}
+select.tool__in option{background:#0b0d12;color:#F4F3EF}
+@media(max-width:560px){
+  .tool__row{flex-direction:column}
+  select.tool__in{max-width:none}
+  .tools__t{padding:0 var(--sp-4)}
+}
+/* results for the website and app checks */
+.toolr__run{list-style:none;margin:0 0 var(--sp-5);padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.toolr__run li{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:var(--r-full);
+  font-size:12px;color:var(--hero-ink-3);border:1px solid rgba(244,243,239,.12);
+}
+.toolr__run li::before{content:'';width:7px;height:7px;border-radius:50%;background:rgba(244,243,239,.25)}
+.toolr__run li[data-s="run"]{color:var(--hero-ink)}
+.toolr__run li[data-s="run"]::before{background:var(--holo);box-shadow:0 0 10px var(--holo);animation:tlPulse 1.6s ease-in-out infinite}
+.toolr__run li[data-s="done"]{color:var(--hero-ink-2)}
+.toolr__run li[data-s="done"]::before{background:var(--good,#5BD69A)}
+.toolr__run li[data-s="skip"]{opacity:.5}
+.toolr__top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-5);margin-bottom:var(--sp-6)}
+.toolr__score{
+  display:grid;place-items:center;width:104px;height:104px;border-radius:50%;flex:none;
+  border:3px solid var(--sc,var(--holo));box-shadow:0 0 30px -6px var(--sc,var(--holo));
+  font-family:var(--serif);font-size:42px;color:var(--hero-ink);line-height:1;
+}
+.toolr__score small{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.14em;color:var(--hero-ink-3)}
+.toolr__h{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.6vw,34px);line-height:1.1;color:var(--hero-ink)}
+.toolr__p{margin:6px 0 0;font-size:14.5px;line-height:1.6;color:var(--hero-ink-2);max-width:62ch}
+.toolr__g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--sp-4);margin-bottom:var(--sp-6)}
+.toolr__card{padding:var(--sp-5);border-radius:var(--r-2xl,24px);background:rgba(244,243,239,.04);border:1px solid rgba(244,243,239,.1)}
+.toolr__card h4{margin:0 0 var(--sp-3);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--holo)}
+.toolr__card ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.toolr__card li{font-size:13.5px;line-height:1.5;color:var(--hero-ink-2)}
+.toolr__card li b{display:block;color:var(--hero-ink);font-weight:600}
+.toolr__chk li{display:flex;align-items:center;gap:10px}
+.toolr__chk li::before{content:'';flex:none;width:18px;height:18px;border-radius:50%;background:no-repeat center/12px}
+.toolr__chk li[data-ok="1"]::before{background-color:rgba(91,214,154,.18);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235BD69A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+.toolr__chk li[data-ok="0"]::before{background-color:rgba(255,122,107,.16);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FF7A6B' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")}
+.toolr__flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:0;padding:0;list-style:none}
+.toolr__flow li{flex:1 1 150px;padding:10px 12px;border-radius:16px;background:rgba(127,233,255,.06);border:1px solid rgba(127,233,255,.22)}
+.toolr__flow li b{display:block;font-size:12.5px;color:var(--hero-ink)}
+.toolr__flow li span{font-size:11.5px;color:var(--hero-ink-3)}
+.toolr__flow li em{display:block;margin-bottom:4px;font-style:normal;font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--holo)}
+.toolr__cta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3) var(--sp-5);padding-top:var(--sp-5);border-top:1px solid rgba(244,243,239,.1)}
+.toolr__cta p{margin:0;font-size:13.5px;color:var(--hero-ink-2)}
+.toolr__again{font-size:12.5px;color:var(--hero-ink-3);text-decoration:underline;text-underline-offset:4px}
+.toolr__again:hover{color:var(--hero-ink)}
+
 /* ── live run + report ── */
 .audr{
   position:relative;z-index:4;
@@ -2628,9 +2719,16 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
     <p class="plate__role">AI marketing for local businesses</p>
     <p class="plate__status"><i></i>Available Now</p>
 
-    <form class="aud" id="aud" novalidate>
+    <div class="aud aud--head" id="audHead">
       <h2 class="aud__h">I bring local businesses <em>more customers</em></h2>
-      <p class="aud__sub">Ads, websites and AI follow-up, built and run for you. Book a free call, or start with a free score of your Meta ads.</p>
+      <p class="aud__sub">Websites, ads and apps, built and run for you. Run a free check below, then book a call to fix what it finds.</p>
+      <div class="tools" role="tablist" aria-label="Free checks">
+        <button class="tools__t" type="button" role="tab" id="tabWeb" aria-controls="toolWeb" aria-selected="false" tabindex="-1" data-tool="web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Website</span></button>
+        <button class="tools__t" type="button" role="tab" id="tabAds" aria-controls="aud" aria-selected="true" data-tool="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Ads</span></button>
+        <button class="tools__t" type="button" role="tab" id="tabApp" aria-controls="toolApp" aria-selected="false" tabindex="-1" data-tool="app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>App</span></button>
+      </div>
+    </div>
+    <form class="aud" id="aud" role="tabpanel" aria-labelledby="tabAds" novalidate>
       <ol class="tl" id="audTl" data-at="1" aria-label="How the audit works">
         <li style="--n:1" class="is-now" aria-current="step"><i aria-hidden="true">1</i><b>Enter your page</b><small>Just the name after facebook.com/</small></li>
         <li style="--n:2"><i aria-hidden="true">2</i><b>I pull your ads</b><small>Live from Meta's Ad Library</small></li>
@@ -2655,6 +2753,49 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Free</span>
       </p>
     </form>
+
+    <form class="aud tool" id="toolWeb" role="tabpanel" aria-labelledby="tabWeb" hidden novalidate>
+      <ol class="tl" id="webTl" data-at="1" aria-label="How the website check works">
+        <li style="--n:1" class="is-now" aria-current="step"><i aria-hidden="true">1</i><b>Enter your site</b><small>Or your business name if you have none</small></li>
+        <li style="--n:2"><i aria-hidden="true">2</i><b>I read it</b><small>Plus Google's speed test on a phone</small></li>
+        <li style="--n:3"><i aria-hidden="true">3</i><b>Conversion checks</b><small>Call, booking, headline, local details</small></li>
+        <li style="--n:4"><i aria-hidden="true">4</i><b>Your redesign plan</b><small>Then we build it together</small></li>
+      </ol>
+      <div class="aud__bar edge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="aud__ico"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <label class="sr" for="webIn">Your website address or business name</label>
+        <input class="aud__in" id="webIn" name="site" type="text" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourbusiness.com" maxlength="300" required>
+        <button class="aud__go" id="webGo" type="submit"><b>Check my site</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="sr">Check my site</span></button>
+      </div>
+      <fieldset class="chips"><legend>What do you want more of?</legend><label class="chip-r"><input type="radio" name="goal" value="More calls" checked><span>More calls</span></label><label class="chip-r"><input type="radio" name="goal" value="More bookings"><span>More bookings</span></label><label class="chip-r"><input type="radio" name="goal" value="More online sales"><span>More online sales</span></label><label class="chip-r"><input type="radio" name="goal" value="More walk-ins"><span>More walk-ins</span></label></fieldset>
+      <p class="aud__err" id="webErr" role="alert" hidden></p>
+      <p class="aud__hint"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Public pages only</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>About a minute</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Free</span></p>
+    </form>
+
+    <form class="aud tool" id="toolApp" role="tabpanel" aria-labelledby="tabApp" hidden novalidate>
+      <ol class="tl" id="appTl" data-at="1" aria-label="How the app planner works">
+        <li style="--n:1" class="is-now" aria-current="step"><i aria-hidden="true">1</i><b>Describe the app</b><small>What it does, who uses it</small></li>
+        <li style="--n:2"><i aria-hidden="true">2</i><b>Pick must-haves</b><small>Booking, payments, accounts</small></li>
+        <li style="--n:3"><i aria-hidden="true">3</i><b>Cody scopes it</b><small>My coding agent, Kazi Coder</small></li>
+        <li style="--n:4"><i aria-hidden="true">4</i><b>Plan and timeline</b><small>Then we build it together</small></li>
+      </ol>
+      <div class="aud__bar aud__bar--area edge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="aud__ico"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
+        <label class="sr" for="appIn">Describe the app you want</label>
+        <textarea class="aud__in" id="appIn" name="idea" rows="2" maxlength="600" placeholder="An app where my customers book cleanings, pay online and get reminders" required></textarea>
+        <button class="aud__go" id="appGo" type="submit"><b>Plan my app</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="sr">Plan my app</span></button>
+      </div>
+      <div class="tool__row">
+        <label class="sr" for="appUsers">Who uses it</label>
+        <input class="tool__in" id="appUsers" name="users" type="text" maxlength="160" placeholder="Who uses it? e.g. my customers and 3 staff">
+        <label class="sr" for="appPlat">Where it runs</label>
+        <select class="tool__in" id="appPlat" name="platform"><option>Website or web app</option><option>Phone app</option><option>Both</option><option>Internal tool for my team</option></select>
+      </div>
+      <fieldset class="chips"><legend>Must-haves</legend><label class="chip-r"><input type="checkbox" name="must" value="Online booking"><span>Online booking</span></label><label class="chip-r"><input type="checkbox" name="must" value="Payments"><span>Payments</span></label><label class="chip-r"><input type="checkbox" name="must" value="Customer accounts"><span>Customer accounts</span></label><label class="chip-r"><input type="checkbox" name="must" value="Admin dashboard"><span>Admin dashboard</span></label><label class="chip-r"><input type="checkbox" name="must" value="AI assistant"><span>AI assistant</span></label><label class="chip-r"><input type="checkbox" name="must" value="Connect to my current tools"><span>Connect to my current tools</span></label></fieldset>
+      <p class="aud__err" id="appErr" role="alert" hidden></p>
+      <p class="aud__hint"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Planned by Cody, my coding agent</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Under a minute</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Free</span></p>
+    </form>
+
     <div class="plate__cta" id="plateCta">
       <a class="btn btn--sig" href="#contact">
         Book a free call
@@ -2663,6 +2804,12 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
       <a class="ul" href="#projects">or see my work first</a>
     </div>
   </div>
+
+  <section class="audr toolr" id="toolR" aria-labelledby="toolRT" aria-live="polite" hidden>
+    <p class="audr__eyebrow" id="toolRT" tabindex="-1">Checking</p>
+    <ol class="toolr__run" id="toolRun"></ol>
+    <div class="toolr__out" id="toolOut"></div>
+  </section>
 
   <section class="audr" id="audR" aria-labelledby="audRT" hidden>
     <p class="audr__eyebrow" id="audRT" tabindex="-1">Auditing</p>
@@ -3007,6 +3154,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
               <label class="opt"><input type="radio" name="need" value="Paid social ads" required><span>Paid social ads<small>Facebook and Instagram with Plaith</small></span></label>
               <label class="opt"><input type="radio" name="need" value="Website redesign"><span>Website redesign<small>A page that turns visits into calls</small></span></label>
               <label class="opt"><input type="radio" name="need" value="AI outreach"><span>AI outreach<small>Research, write and check every message</small></span></label>
+              <label class="opt"><input type="radio" name="need" value="Business app"><span>Business app<small>Booking, payments or an internal tool</small></span></label>
               <label class="opt"><input type="radio" name="need" value="Not sure yet"><span>Not sure yet<small>Start with a free numbers call</small></span></label>
             </div>
             <div class="flow__nav">
