@@ -676,7 +676,7 @@ html[data-theme="dark"] .tt__moon{display:block}
 .plate__inner{
   position:relative;z-index:4;width:100%;
   display:flex;flex-direction:column;align-items:center;text-align:center;
-  padding-top:clamp(120px,17svh,220px);
+  padding-top:clamp(92px,13svh,180px);
   will-change:transform,opacity;
 }
 
@@ -991,12 +991,12 @@ html[data-theme="dark"] .tt__moon{display:block}
 }
 .aud__h{
   font-family:var(--serif);font-weight:400;margin:0;
-  font-size:clamp(34px,5vw,66px);line-height:1.02;letter-spacing:-.015em;
+  font-size:clamp(32px,min(5vw,6.6svh),64px);line-height:1.02;letter-spacing:-.015em;
   color:var(--hero-ink);text-wrap:balance;
 }
 .aud__h em{font-style:italic;color:var(--holo-hi)}
 .aud__sub{
-  margin:0 0 var(--sp-2);max-width:46ch;text-align:center;text-wrap:balance;
+  margin:0;max-width:46ch;text-align:center;text-wrap:balance;
   font-family:var(--sans);font-size:clamp(14px,1.15vw,16.5px);line-height:1.55;color:var(--hero-ink-2);
 }
 .plate.is-audit .aud__sub{display:none}
@@ -1191,6 +1191,24 @@ select.tool__in option{background:#0b0d12;color:#F4F3EF}
 .toolr__cta p{margin:0;font-size:13.5px;color:var(--hero-ink-2)}
 .toolr__again{font-size:12.5px;color:var(--hero-ink-3);text-decoration:underline;text-underline-offset:4px}
 .toolr__again:hover{color:var(--hero-ink)}
+
+/* hero rhythm with three tools: everything up to the booking button
+   fits one screen on laptops, and "scroll for more" follows the content
+   instead of sitting on top of it */
+.plate__meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-2) var(--sp-4)}
+.plate__meta .plate__status{margin:0}
+.aud--head{margin-top:clamp(14px,2.4svh,26px)}
+.tools{margin-top:var(--sp-2)}
+.aud .tl{margin-top:var(--sp-3)}
+.chip-r span{min-height:34px;padding:0 13px}
+.plate__cta{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:var(--sp-2) var(--sp-5);margin-top:var(--sp-4)}
+.plate > .cue{position:relative;left:auto;bottom:auto;transform:none;margin:auto auto var(--sp-4);padding-top:var(--sp-5)}
+/* phones pin the mission card to the screen bottom; keep the cue clear of it */
+@media(max-width:700px){ .plate > .cue,.plate__cta .ul{display:none} .plate{padding-bottom:calc(var(--sp-6) + 104px)} }
+@media(min-width:561px) and (max-height:960px){
+  .aud .tl small{display:none}
+  .aud .tl i{margin-bottom:4px}
+}
 
 /* ── live run + report ── */
 .audr{
@@ -2716,8 +2734,10 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
   </div>
 
   <div class="plate__inner wrap" id="plateInner">
-    <p class="plate__role">AI marketing for local businesses</p>
-    <p class="plate__status"><i></i>Available Now</p>
+    <div class="plate__meta">
+      <p class="plate__role">AI marketing for local businesses</p>
+      <p class="plate__status"><i></i>Available Now</p>
+    </div>
 
     <div class="aud aud--head" id="audHead">
       <h2 class="aud__h">I bring local businesses <em>more customers</em></h2>
@@ -2767,7 +2787,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
         <input class="aud__in" id="webIn" name="site" type="text" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourbusiness.com" maxlength="300" required>
         <button class="aud__go" id="webGo" type="submit"><b>Check my site</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="sr">Check my site</span></button>
       </div>
-      <fieldset class="chips"><legend>What do you want more of?</legend><label class="chip-r"><input type="radio" name="goal" value="More calls" checked><span>More calls</span></label><label class="chip-r"><input type="radio" name="goal" value="More bookings"><span>More bookings</span></label><label class="chip-r"><input type="radio" name="goal" value="More online sales"><span>More online sales</span></label><label class="chip-r"><input type="radio" name="goal" value="More walk-ins"><span>More walk-ins</span></label></fieldset>
+      <fieldset class="chips"><legend class="sr">What do you want more of?</legend><label class="chip-r"><input type="radio" name="goal" value="More calls" checked><span>More calls</span></label><label class="chip-r"><input type="radio" name="goal" value="More bookings"><span>More bookings</span></label><label class="chip-r"><input type="radio" name="goal" value="More online sales"><span>More online sales</span></label><label class="chip-r"><input type="radio" name="goal" value="More walk-ins"><span>More walk-ins</span></label></fieldset>
       <p class="aud__err" id="webErr" role="alert" hidden></p>
       <p class="aud__hint"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Public pages only</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>About a minute</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Free</span></p>
     </form>
@@ -2791,7 +2811,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
         <label class="sr" for="appPlat">Where it runs</label>
         <select class="tool__in" id="appPlat" name="platform"><option>Website or web app</option><option>Phone app</option><option>Both</option><option>Internal tool for my team</option></select>
       </div>
-      <fieldset class="chips"><legend>Must-haves</legend><label class="chip-r"><input type="checkbox" name="must" value="Online booking"><span>Online booking</span></label><label class="chip-r"><input type="checkbox" name="must" value="Payments"><span>Payments</span></label><label class="chip-r"><input type="checkbox" name="must" value="Customer accounts"><span>Customer accounts</span></label><label class="chip-r"><input type="checkbox" name="must" value="Admin dashboard"><span>Admin dashboard</span></label><label class="chip-r"><input type="checkbox" name="must" value="AI assistant"><span>AI assistant</span></label><label class="chip-r"><input type="checkbox" name="must" value="Connect to my current tools"><span>Connect to my current tools</span></label></fieldset>
+      <fieldset class="chips"><legend class="sr">Must-haves</legend><label class="chip-r"><input type="checkbox" name="must" value="Online booking"><span>Booking</span></label><label class="chip-r"><input type="checkbox" name="must" value="Payments"><span>Payments</span></label><label class="chip-r"><input type="checkbox" name="must" value="Customer accounts"><span>Accounts</span></label><label class="chip-r"><input type="checkbox" name="must" value="Admin dashboard"><span>Dashboard</span></label><label class="chip-r"><input type="checkbox" name="must" value="AI assistant"><span>AI assistant</span></label><label class="chip-r"><input type="checkbox" name="must" value="Connect to my current tools"><span>Integrations</span></label></fieldset>
       <p class="aud__err" id="appErr" role="alert" hidden></p>
       <p class="aud__hint"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Planned by Cody, my coding agent</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Under a minute</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Free</span></p>
     </form>
