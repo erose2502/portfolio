@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://portfolio-two-sigma-cs4bvdor14.vercel.app/sitemap.xml
+Sitemap: https://www.elijahrose.us/sitemap.xml

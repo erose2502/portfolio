@@ -1043,7 +1043,11 @@
        point, then the triggers. */
     var rt;
     if('ResizeObserver' in window){
+      /* only a real height change re-measures: a refresh briefly drops
+         every card out of sticky, which shows as a jump if it runs often */
       var ro = new ResizeObserver(function(){
+        var moved = cards.some(function(c){ return c.offsetHeight + 'px' !== c.style.getPropertyValue('--card-h'); });
+        if(!moved) return;
         measure();
         clearTimeout(rt);
         rt = setTimeout(function(){ ST.refresh(); }, 180);
@@ -1465,7 +1469,7 @@
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || ICONS.spark) + '</svg>';
     }
 
-    var active = CASES[0], running = false;
+    var active = CASES[0], running = false, runId = 0;
 
     function esc(v){
       return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -1483,22 +1487,36 @@
       b.type = 'button';
       b.className = 'demo__case';
       b.setAttribute('aria-pressed', String(c === active));
-      b.innerHTML = '<b></b><span></span>';
+      b.innerHTML = '<i class="demo__case-ico" aria-hidden="true">' + svg(TRIGGER_ICON[c.id]) + '</i><b></b><span></span>';
       b.querySelector('b').textContent = c.name;
       b.querySelector('span').textContent = c.blurb;
-      b.addEventListener('click', function(){ select(c); });
+      b.addEventListener('click', function(){ takeOver(); select(c); run(); });
       c.el = b;
       casesEl.appendChild(b);
     });
 
-    function select(c){
-      if(running) return;
+    function select(c, typed){
+      if(running){
+        /* a pick mid-run cancels it rather than being ignored */
+        runId++; running = false; runBtn.disabled = false;
+        cursorEl.classList.remove('is-on');
+      }
       active = c;
       CASES.forEach(function(x){ x.el.setAttribute('aria-pressed', String(x === c)); });
       labEl.textContent = c.inputLabel;
       ta.placeholder = c.placeholder;
       ta.value = c.sample;
       fit();
+      /* on autoplay the next input types itself in, like someone pasting it */
+      if(typed && !RM){
+        var t0 = performance.now(), ms = 700;
+        (function tick(now){
+          var n = Math.min(c.sample.length, Math.ceil(c.sample.length * (now - t0) / ms));
+          if(active !== c) return;
+          ta.value = c.sample.slice(0, n);
+          if(n < c.sample.length) requestAnimationFrame(tick);
+        })(t0);
+      }
       buildCanvas(c);
       reset();
     }
@@ -1546,16 +1564,30 @@
           ? 'M' + a.x + ' ' + a.y + ' C' + a.x + ' ' + (a.y + k) + ' ' + b.x + ' ' + (b.y - k) + ' ' + b.x + ' ' + b.y
           : 'M' + a.x + ' ' + a.y + ' C' + (a.x + k) + ' ' + a.y + ' ' + (b.x - k) + ' ' + b.y + ' ' + b.x + ' ' + b.y);
       }
-      var prev = Array.prototype.map.call(wiresEl.children, function(p){ return p.getAttribute('class') || ''; });
+      var prev = Array.prototype.map.call(wiresEl.querySelectorAll('path'), function(p){ return p.getAttribute('class') || ''; });
+      var keep = prev.length === d.length;
+      /* each wire carries two packets: a quick one while its stage runs and
+         a slow one once it is done, so a finished pipeline still reads as live */
       wiresEl.innerHTML = d.map(function(p, i){
-        return '<path d="' + p + '"' + (prev[i] && prev.length === d.length ? ' class="' + prev[i] + '"' : '') + '/>';
-      }).join('');
+        return '<path d="' + p + '"' + (keep && prev[i] ? ' class="' + prev[i] + '"' : '') + '/>';
+      }).join('') + '<g class="demo__pkts">' + d.map(function(p, i){
+        var st = keep && prev[i] ? prev[i] : '';
+        return '<g class="demo__pkt' + (st ? ' ' + st : '') + '">' +
+          '<circle class="pkt pkt--live" r="4"><animateMotion dur=".85s" repeatCount="indefinite" path="' + p + '"/></circle>' +
+          '<circle class="pkt pkt--live pkt--tail" r="2.5"><animateMotion dur=".85s" begin=".12s" repeatCount="indefinite" path="' + p + '"/></circle>' +
+          '<circle class="pkt pkt--idle" r="3"><animateMotion dur="2.6s" begin="' + (i * .35).toFixed(2) + 's" repeatCount="indefinite" path="' + p + '"/></circle>' +
+        '</g>';
+      }).join('') + '</g>';
     }
     if('ResizeObserver' in window) new ResizeObserver(drawWires).observe(flowEl);
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawWires);
 
     function setNode(i, state){ if(nodesEl.children[i]) nodesEl.children[i].setAttribute('data-state', state); }
-    function setWire(i, cls){ var p = wiresEl.children[i]; if(p) p.setAttribute('class', cls); }
+    function setWire(i, cls){
+      var p = wiresEl.querySelectorAll('path')[i], k = wiresEl.querySelectorAll('.demo__pkt')[i];
+      if(p) p.setAttribute('class', cls);
+      if(k) k.setAttribute('class', 'demo__pkt ' + cls);
+    }
     function moveCursor(i){
       var n = nodesEl.children[i];
       if(!n) return;
@@ -1566,7 +1598,8 @@
 
     function reset(){
       Array.prototype.forEach.call(nodesEl.children, function(n){ n.setAttribute('data-state','idle'); });
-      Array.prototype.forEach.call(wiresEl.children, function(p){ p.removeAttribute('class'); });
+      Array.prototype.forEach.call(wiresEl.querySelectorAll('path'), function(p){ p.removeAttribute('class'); });
+      Array.prototype.forEach.call(wiresEl.querySelectorAll('.demo__pkt'), function(k){ k.setAttribute('class', 'demo__pkt'); });
       cursorEl.classList.remove('is-on');
       stepsEl.innerHTML = '';
       if(tabsEl) tabsEl.innerHTML = '';
@@ -1622,15 +1655,30 @@
       var prose = out.reply || out.say;
       var body = document.createElement('div');
       body.className = 'demo__body';
+      var skel = li.querySelector('.demo__skel');
+      if(skel) skel.remove();
       if(prose){
-        body.innerHTML = '<span class="demo__reply">' + esc(prose) + '</span>';
+        body.innerHTML = '<span class="demo__reply"></span>';
+        typeInto(body.firstChild, prose, 1400);
       } else {
-        body.innerHTML = '<dl class="demo__fields">' + Object.keys(out).map(function(k){
-          return '<div class="demo__f"><dt>' + esc(k.replace(/_/g,' ')) + '</dt>' +
+        body.innerHTML = '<dl class="demo__fields">' + Object.keys(out).map(function(k, n){
+          return '<div class="demo__f" style="--i:' + n + '"><dt>' + esc(k.replace(/_/g,' ')) + '</dt>' +
                  valueHtml(k, out[k]) + '</div>';
         }).join('') + '</dl>';
       }
       li.appendChild(body);
+    }
+
+    /* drafted messages write themselves out instead of appearing whole */
+    function typeInto(el, text, ms){
+      if(RM){ el.textContent = text; return; }
+      var t0 = performance.now();
+      el.classList.add('is-typing');
+      (function tick(now){
+        var n = Math.min(text.length, Math.ceil(text.length * (now - t0) / ms));
+        el.textContent = text.slice(0, n);
+        if(n < text.length) requestAnimationFrame(tick); else el.classList.remove('is-typing');
+      })(t0);
     }
 
     /* One output panel: the stage being viewed fills it, the others wait.
@@ -1646,42 +1694,97 @@
       var n = e.target.closest && e.target.closest('.demo__node');
       if(!n || running) return;
       var k = Array.prototype.indexOf.call(nodesEl.children, n);
-      if(k > 0 && n.getAttribute('data-state') === 'done') show(k - 1);
+      if(k > 0 && n.getAttribute('data-state') === 'done'){ takeOver(); show(k - 1); }
     });
+    if(tabsEl) tabsEl.addEventListener('click', takeOver);
 
     var wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
 
-    runBtn.addEventListener('click', async function(){
+    runBtn.addEventListener('click', function(){ takeOver(); run(); });
+
+    async function run(){
       if(running) return;
       running = true;
       runBtn.disabled = true;
+      var my = ++runId;
       reset();
       setNode(0, 'done');
       moveCursor(0);
       await wait(RM ? 0 : 320);
+      if(my !== runId) return;
 
       for(var i = 0; i < active.stages.length; i++){
         var stage = active.stages[i];
         var li = stepsEl.children[i];
         li.setAttribute('data-state','running');
+        li.insertAdjacentHTML('beforeend', '<div class="demo__skel" aria-hidden="true"><i></i><i></i><i></i></div>');
         show(i);
         setWire(i, 'is-live');
         setNode(i + 1, 'running');
         moveCursor(i + 1);
         await wait(RM ? 0 : 420 + Math.random() * 360);
+        if(my !== runId) return;
         li.setAttribute('data-state','done');
         setWire(i, 'is-done');
         setNode(i + 1, 'done');
         render(li, stage.out);
         if(tabsEl && tabsEl.children[i]) tabsEl.children[i].disabled = false;
         await wait(RM ? 0 : 520);
+        if(my !== runId) return;
       }
 
       await wait(RM ? 0 : 900);
+      if(my !== runId) return;
       cursorEl.classList.remove('is-on');
       running = false;
       runBtn.disabled = false;
-    });
+      if(auto.on) queueNext();
+    }
+
+    /* Autoplay: once the section is on screen, run the selected job, hold
+       the result, then move to the next job. The case tab fills while it
+       holds, so the switch is expected. Any click hands control back for
+       good. Off for reduced motion, where the button still runs it. */
+    var auto = { on: !RM, seen: false, timer: 0 };
+    function takeOver(){
+      if(!auto.on) return;
+      auto.on = false;
+      clearTimeout(auto.timer);
+      CASES.forEach(function(x){ x.el.classList.remove('is-auto'); });
+    }
+    /* only the one-screen layout has a fixed height; elsewhere a new job
+       changes the card height and the whole stack re-measures, so smaller
+       screens play the first job once and wait for a click */
+    var FIT = matchMedia('(min-width:1001px) and (min-height:600px)');
+    function queueNext(){
+      if(!FIT.matches){ auto.on = false; return; }
+      var hold = 4200;
+      active.el.style.setProperty('--hold', hold + 'ms');
+      active.el.classList.add('is-auto');
+      auto.timer = setTimeout(function(){
+        active.el.classList.remove('is-auto');
+        if(!auto.on) return;
+        if(!auto.seen){ auto.pending = true; return; }
+        var next = CASES[(CASES.indexOf(active) + 1) % CASES.length];
+        select(next, true);
+        wait(900).then(function(){ if(auto.on && auto.seen) run(); });
+      }, hold);
+    }
+    var demoSec = flowEl.closest('section');
+    if(demoSec && (!auto.on || !('IntersectionObserver' in window))) demoSec.classList.add('is-vis');
+    if(auto.on && demoSec && 'IntersectionObserver' in window){
+      new IntersectionObserver(function(es){
+        var e = es[0];
+        /* "on screen" means it fills half the viewport, so a section taller
+           than the window still counts */
+        auto.seen = e.isIntersecting && e.intersectionRect.height >= Math.min(e.boundingClientRect.height, innerHeight) * .5;
+        demoSec.classList.toggle('is-vis', auto.seen);
+        if(wiresEl.pauseAnimations) auto.seen ? wiresEl.unpauseAnimations() : wiresEl.pauseAnimations();
+        if(!auto.seen || !auto.on || running) return;
+        if(auto.pending){ auto.pending = false; queueNext(); return; }
+        if(!stepsEl.querySelector('.demo__body')) run();
+      }, { threshold: [0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1] }).observe(demoSec);
+    }
 
     select(active);
   })();
