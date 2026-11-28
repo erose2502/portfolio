@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="Elijah Rose in front of a hand-drawn mural">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.elijahrose.us/images/og.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.elijahrose.us/#elijah", "name": "Elijah Rose", "jobTitle": "AI Marketing Developer", "url": "https://www.elijahrose.us/", "image": "https://www.elijahrose.us/images/og.jpg", "email": "mailto:elijah@kazi-orchestrate.com", "sameAs": ["https://www.linkedin.com/in/elijah-rogito", "https://github.com/erose2502", "https://plaith.ai/elijahrose", "https://www.meguaz.com", "https://www.threads.net/@elijah.rose25"], "address": {"@type": "PostalAddress", "addressLocality": "Lancaster", "addressRegion": "PA", "addressCountry": "US"}}, {"@type": "ProfessionalService", "@id": "https://www.elijahrose.us/#service", "name": "Elijah Rose, AI Marketing Developer", "url": "https://www.elijahrose.us/", "image": "https://www.elijahrose.us/images/og.jpg", "description": "Paid social with Plaith, AI outreach systems, websites that convert, and the automation that ties them together.", "founder": {"@id": "https://www.elijahrose.us/#elijah"}, "email": "elijah@kazi-orchestrate.com", "address": {"@type": "PostalAddress", "addressLocality": "Lancaster", "addressRegion": "PA", "addressCountry": "US"}, "areaServed": "US", "knowsAbout": ["Meta ads", "Facebook ads", "Instagram ads", "Paid social", "AI outreach", "Landing pages", "Marketing automation"]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.elijahrose.us/#elijah", "name": "Elijah Rose", "jobTitle": "AI Marketing Developer", "url": "https://www.elijahrose.us/", "image": "https://www.elijahrose.us/images/og.jpg", "email": "mailto:info@elijahrose.us", "sameAs": ["https://www.linkedin.com/in/elijah-rogito", "https://github.com/erose2502", "https://plaith.ai/elijahrose", "https://www.meguaz.com", "https://www.threads.net/@elijah.rose25"], "address": {"@type": "PostalAddress", "addressLocality": "Lancaster", "addressRegion": "PA", "addressCountry": "US"}}, {"@type": "ProfessionalService", "@id": "https://www.elijahrose.us/#service", "name": "Elijah Rose, AI Marketing Developer", "url": "https://www.elijahrose.us/", "image": "https://www.elijahrose.us/images/og.jpg", "description": "Paid social with Plaith, AI outreach systems, websites that convert, and the automation that ties them together.", "founder": {"@id": "https://www.elijahrose.us/#elijah"}, "email": "info@elijahrose.us", "address": {"@type": "PostalAddress", "addressLocality": "Lancaster", "addressRegion": "PA", "addressCountry": "US"}, "areaServed": "US", "knowsAbout": ["Meta ads", "Facebook ads", "Instagram ads", "Paid social", "AI outreach", "Landing pages", "Marketing automation"]}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does the free Meta ads audit check?", "acceptedAnswer": {"@type": "Answer", "text": "It reads your page's active ads in Meta's public Ad Library and scores six things out of 100: how many ads you have in market, how fresh the creative is, the mix of video and images, whether you test different messages, where the ads run, and whether they lead to a clear next step. Spend and results aren't public, so it scores what is."}}, {"@type": "Question", "name": "How much does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the plan and how many channels you want covered. Starter, Growth and Full Funnel are compared side by side on the plans page, and the first numbers call is free."}}, {"@type": "Question", "name": "What is Plaith?", "acceptedAnswer": {"@type": "Answer", "text": "Plaith runs paid social on Facebook and Instagram. It launches new ads every week, keeps the winners running and replaces the rest. Every plan includes new AI videos each month, and a person checks every ad before it goes live. I'm a Plaith partner, so I set it up and run it with you."}}, {"@type": "Question", "name": "Do I keep my ad account and my data?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The ad account and payment method stay yours and Plaith only gets partner access. Your ad budget goes to Meta directly. When we're done you keep the accounts, the site and the data."}}, {"@type": "Question", "name": "Do I have to sign a long contract?", "acceptedAnswer": {"@type": "Answer", "text": "No. Plaith plans cancel monthly."}}, {"@type": "Question", "name": "Do I see the work before it goes live?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Everything is built in short rounds with a preview at each one, and nothing goes live until you approve it."}}, {"@type": "Question", "name": "Do you work with agencies?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. I'm available for agency white-label work and one-off projects as well as the monthly plans."}}]}</script>
 
 <script>
@@ -995,6 +995,11 @@ html[data-theme="dark"] .tt__moon{display:block}
   color:var(--hero-ink);text-wrap:balance;
 }
 .aud__h em{font-style:italic;color:var(--holo-hi)}
+.aud__sub{
+  margin:0 0 var(--sp-2);max-width:46ch;text-align:center;text-wrap:balance;
+  font-family:var(--sans);font-size:clamp(14px,1.15vw,16.5px);line-height:1.55;color:var(--hero-ink-2);
+}
+.plate.is-audit .aud__sub{display:none}
 /* audit timeline: driven by the real audit, not a loop. JS sets
    data-at on .tl (1 = waiting for a page, 2 = pulling ads, 3 = scoring,
    4 = results) and only the current step pulses. */
@@ -1697,6 +1702,10 @@ html.stack .demo *{-webkit-backdrop-filter:none !important;backdrop-filter:none 
   font-family:var(--sans);font-size:13.5px;line-height:1.6;color:var(--ink);
   white-space:pre-wrap;
 }
+
+/* one booking button closing a section, with a reassurance line beside it */
+.sec__go{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5);margin-top:clamp(20px,3vw,40px)}
+.sec__go > span{font-family:var(--sans);font-size:13.5px;color:var(--muted)}
 
 /* ═══════════ SELECTED WORK — image-led cards ═══════════ */
 .work__g{
@@ -2537,7 +2546,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
       <div class="mast__panel" role="menu" aria-labelledby="mastTrigger">
         <span class="mast__eyebrow">Start a project</span>
 
-        <a class="mast__item" role="menuitem" href="https://plaith.ai/elijahrose" target="_blank" rel="noopener" data-intent="paid-social">
+        <a class="mast__item" role="menuitem" href="#contact" data-intent="paid-social" data-need="Paid social ads">
           <span class="mast__ico">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/></svg>
           </span>
@@ -2574,7 +2583,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
   </div>
 
   <nav class="nav__side nav__side--r" aria-label="Secondary">
-    <a class="nav__l" href="#engagement">Engagement</a>
+    <a class="nav__l" href="#plans">Plans</a>
     <a class="nav__l" href="resources">Resources</a>
   <button class="tt" id="themeToggle" type="button" aria-label="Switch to dark mode">
     <svg class="tt__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
@@ -2587,13 +2596,12 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 <nav class="sheet" id="sheet" aria-label="Menu">
   <a href="#projects">Work <b>01</b></a>
   <a href="#capabilities">Services <b>02</b></a>
-  <a href="#engagement">Engagement <b>03</b></a>
-  <a href="#follow">Follow <b>04</b></a>
-  <a href="resources">Resources <b>05</b></a>
-  <a href="#contact">Contact <b>06</b></a>
+  <a href="#plans">Plans <b>03</b></a>
+  <a href="resources">Resources <b>04</b></a>
+  <a href="#contact">Contact <b>05</b></a>
   <div class="sheet__f">
-    <a class="btn btn--sig" href="https://plaith.ai/elijahrose/booking" target="_blank" rel="noopener">
-      Book a discovery call
+    <a class="btn btn--sig" href="#contact">
+      Book a free call
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
   </div>
@@ -2617,16 +2625,17 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
   </div>
 
   <div class="plate__inner wrap" id="plateInner">
-    <p class="plate__role">AI Marketing Developer</p>
+    <p class="plate__role">AI marketing for local businesses</p>
     <p class="plate__status"><i></i>Available Now</p>
 
     <form class="aud" id="aud" novalidate>
-      <h2 class="aud__h">How hard are your <em>Meta ads</em> working?</h2>
+      <h2 class="aud__h">I bring local businesses <em>more customers</em></h2>
+      <p class="aud__sub">Ads, websites and AI follow-up, built and run for you. Book a free call, or start with a free score of your Meta ads.</p>
       <ol class="tl" id="audTl" data-at="1" aria-label="How the audit works">
         <li style="--n:1" class="is-now" aria-current="step"><i aria-hidden="true">1</i><b>Enter your page</b><small>Just the name after facebook.com/</small></li>
         <li style="--n:2"><i aria-hidden="true">2</i><b>I pull your ads</b><small>Live from Meta's Ad Library</small></li>
         <li style="--n:3"><i aria-hidden="true">3</i><b>Scored out of 100</b><small>Freshness, mix, testing, placements</small></li>
-        <li style="--n:4"><i aria-hidden="true">4</i><b>See where to boost</b><small>Or where Plaith would stop the waste</small></li>
+        <li style="--n:4"><i aria-hidden="true">4</i><b>See what to fix</b><small>Then we fix it together on a free call</small></li>
       </ol>
       <div class="aud__bar edge">
         <svg class="aud__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
@@ -2647,10 +2656,11 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
       </p>
     </form>
     <div class="plate__cta" id="plateCta">
-      <a class="btn btn--sig" href="https://plaith.ai/elijahrose/booking" target="_blank" rel="noopener">
-        Boost my Meta Ads Performance Today
+      <a class="btn btn--sig" href="#contact">
+        Book a free call
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
-      <a class="ul" href="#contact">or send a short brief</a>
+      <a class="ul" href="#projects">or see my work first</a>
     </div>
   </div>
 
@@ -2800,73 +2810,28 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
   </div>
   <div class="cap rv">
     <span class="cap__n">06</span>
-    <h3>Free Resources</h3>
-    <p><strong class="cap__out">Run my playbooks yourself, for free.</strong>The prompts, agent templates and checklists I use on client work. No email gate.</p>
+    <h3>Free Meta Ads Score</h3>
+    <p><strong class="cap__out">See where your ads leak money before we talk.</strong>Enter your Facebook page at the top of this page. Public data only, no login, about a minute.</p>
     <span class="cap__tag">Free</span>
   </div>
   </div>
+  <div class="sec__go rv">
+    <a class="btn btn--sig" href="#contact" data-need="Not sure yet">Book a free call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <span>Not sure which you need? We work it out on the call.</span>
+  </div>
+
 
 </section>
 
-<!-- ═══════════ PRINCIPLES ═══════════ -->
-<section class="sec prin wrap" id="principles">
-  <div class="sec__head">
-    <span class="tag sec__num rv">§ 03</span>
-    <h2 class="h2 sec__ttl rv" data-d="1">What goes out<br><em>under your name</em></h2>
-    <p class="lede sec__note rv" data-d="2">A design background means the work gets judged by how it looks and reads to your customer, not just whether it ran.</p>
-  </div>
 
-  <div class="prin__g rv">
-    <div class="prin__c">
-      <h3>Mindset</h3>
-      <ul>
-        <li>Customers and calls over likes and reach</li>
-        <li>Launch small, test, keep what works</li>
-        <li>Clarity over cleverness in every line</li>
-      </ul>
-    </div>
-    <div class="prin__c">
-      <h3>Ethics</h3>
-      <ul>
-        <li>You approve what publishes under your name</li>
-        <li>No fake reviews and no invented numbers</li>
-        <li>Your ad account and your data stay yours</li>
-      </ul>
-    </div>
-    <div class="prin__c">
-      <h3>Operating style</h3>
-      <ul>
-        <li>One clear call to action per piece</li>
-        <li>Reports in plain language, not dashboards</li>
-        <li>A human checks it before it goes live</li>
-      </ul>
-    </div>
-  </div>
-</section>
 
-<!-- ═══════════ ENGAGEMENT — process + models in one section ═══════════ -->
-<section class="sec eng wrap" id="engagement">
-  <div class="sec__head">
-    <span class="tag sec__num rv">§ 04</span>
-    <h2 class="h2 sec__ttl rv" data-d="1">How we<br>work <em>together</em></h2>
-    <p class="lede sec__note rv" data-d="2">It starts with your numbers. You see every piece before it goes out, and you keep the accounts, the site and the data when we are done.</p>
-  </div>
-
-  <div class="rail rv">
-    <div class="rail__s"><b>01</b><h3>Numbers call</h3><p>A free call where we go through what you sell, what a customer is worth, and where they find you today.</p></div>
-    <div class="rail__s"><b>02</b><h3>Audit</h3><p>I look at your site, your ads and your follow-up, and show you where customers drop off.</p></div>
-    <div class="rail__s"><b>03</b><h3>Build</h3><p>Ads, pages, outreach or automation, in short rounds with a preview at each one.</p></div>
-    <div class="rail__s"><b>04</b><h3>Launch</h3><p>It goes live once you approve it, with tracking in place so we know what each piece brings in.</p></div>
-    <div class="rail__s"><b>05</b><h3>Improve</h3><p>Plain-language reports, then we cut what does not work and put more behind what does.</p></div>
-  </div>
-</section>
 
 <!-- ═══════════ PLANS ═══════════ -->
 <section class="sec plans wrap" id="plans">
   <div class="sec__head">
-    <span class="tag sec__num rv">§ 05</span>
+    <span class="tag sec__num rv">§ 03</span>
     <h2 class="h2 sec__ttl rv" data-d="1">Pick a<br><em>plan</em></h2>
-    <p class="lede sec__note rv" data-d="2">Start with one channel, run the whole funnel, or bring me in through your agency.</p>
+    <p class="lede sec__note rv" data-d="2">Every plan starts with a free call about your numbers. You approve each piece before it goes live, and you keep the accounts, the site and the data.</p>
   </div>
 
 
@@ -2940,7 +2905,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
       </tbody>
       <tfoot>
         <tr>
-          <td class="tbl__more"><a class="ul" href="https://plaith.ai/elijahrose/booking" target="_blank" rel="noopener">Book a numbers call</a><small>Also for agency white-label and one-off projects</small></td>
+          <td class="tbl__more"><a class="ul" href="#contact" data-need="Not sure yet">Book a free call</a><small>Also for agency white-label and one-off projects</small></td>
           <td><a class="btn btn--line" href="#contact" data-plan="Starter">Start here</a></td>
           <td><a class="btn btn--sig" href="#contact" data-plan="Growth">Start here</a></td>
           <td><a class="btn btn--line" href="#contact" data-plan="Full Funnel">Start here</a></td>
@@ -2951,26 +2916,30 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 
   <p class="eng__note rv">
     <span>Also available for agency white-label and one-off projects.</span>
-    <a class="ul" href="https://plaith.ai/elijahrose/booking" target="_blank" rel="noopener">Book a numbers call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+    <a class="ul" href="#contact" data-need="Not sure yet">Book a free call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
   </p>
 </section>
 
 <!-- ═══════════ FAQ ═══════════ -->
 <section class="sec faqs wrap" id="faq">
   <div class="sec__head">
-    <span class="tag sec__num rv">§ 06</span>
+    <span class="tag sec__num rv">§ 04</span>
     <h2 class="h2 sec__ttl rv" data-d="1">Before you<br><em>book</em></h2>
     <p class="lede sec__note rv" data-d="2">What owners usually ask before the first call.</p>
   </div>
 
   <div class="faq rv">
+      <details>
+        <summary>What goes out under my name?<i aria-hidden="true"></i></summary>
+        <p class="faq__a">Only what you approve. No fake reviews and no invented numbers, one clear call to action per piece, and a person checks everything before it goes live. Your ad account, site and data stay yours.</p>
+      </details>
       <details open>
         <summary>What does the free Meta ads audit check?<i aria-hidden="true"></i></summary>
         <p class="faq__a">It reads your page&#x27;s active ads in Meta&#x27;s public Ad Library and scores six things out of 100: how many ads you have in market, how fresh the creative is, the mix of video and images, whether you test different messages, where the ads run, and whether they lead to a clear next step. Spend and results aren&#x27;t public, so it scores what is.</p>
       </details>
       <details>
         <summary>How much does it cost?<i aria-hidden="true"></i></summary>
-        <p class="faq__a">It depends on the plan and how many channels you want covered. Starter, Growth and Full Funnel are compared side by side on the plans page, and the first numbers call is free. <a class="ul" href="https://plaith.ai/elijahrose/booking#pakete" target="_blank" rel="noopener">Compare the plans</a></p>
+        <p class="faq__a">It depends on the plan and how many channels you want covered. Starter, Growth and Full Funnel are compared side by side on the plans page, and the first call is free. <a class="ul" href="#plans">Compare the plans</a></p>
       </details>
       <details>
         <summary>What is Plaith?<i aria-hidden="true"></i></summary>
@@ -2990,117 +2959,27 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
       </details>
       <details>
         <summary>Do you work with agencies?<i aria-hidden="true"></i></summary>
-        <p class="faq__a">Yes. I&#x27;m available for agency white-label work and one-off projects as well as the monthly plans. <a class="ul" href="https://plaith.ai/elijahrose/booking" target="_blank" rel="noopener">Book a call</a></p>
+        <p class="faq__a">Yes. I&#x27;m available for agency white-label work and one-off projects as well as the monthly plans. <a class="ul" href="#contact" data-need="Not sure yet">Book a free call</a></p>
       </details>
   </div>
 </section>
 
-<!-- ═══════════ USE CASES — runnable pipelines ═══════════ -->
-<section class="sec demo wrap" id="work">
-  <div class="sec__head">
-    <span class="tag sec__num rv">§ 07</span>
-    <h2 class="h2 sec__ttl rv" data-d="1">How the AI<br>does the <em>legwork</em></h2>
-    <p class="lede sec__note rv" data-d="2">Four marketing jobs I hand to AI, running live below. Watch each stage pass its work to the next, with a check before anything reaches a customer. Pick a job to take over.</p>
-  </div>
-
-  <div class="demo__grid rv">
-    <nav class="demo__cases" id="demoCases" aria-label="Use cases"></nav>
-
-    <div class="demo__panel">
-      <div class="demo__canvas" id="demoFlow" aria-hidden="true">
-        <span class="demo__frame">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 6H2M22 18H2M6 2v20M18 2v20"/></svg>
-          <span id="demoFrame">Pipeline</span>
-        </span>
-        <span class="demo__count" id="demoCount"></span>
-        <svg class="demo__wires" id="demoWires"></svg>
-        <div class="demo__nodes" id="demoNodes"></div>
-        <span class="demo__cursor" id="demoCursor">
-          <svg viewBox="0 0 24 24"><path d="M4 3l16 7.5-7 1.8-2.6 7.2z" fill="var(--accent)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          <b>Elijah</b>
-        </span>
-      </div>
-
-      <label class="demo__lab" for="demoInput" id="demoLab">Input</label>
-      <span class="demo__tag">Example</span>
-      <div class="demo__composer">
-        <textarea id="demoInput" class="demo__ta" rows="2" spellcheck="false" readonly></textarea>
-        <div class="demo__bar">
-          <span class="demo__meta">Step through</span>
-          <button class="demo__send" type="button" id="demoRun" aria-label="Step through this pipeline">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="demo__out" id="demoOut">
-        <div class="demo__outbar">
-          <span class="demo__lab">Output</span>
-          <div class="demo__tabs" id="demoTabs" role="tablist" aria-label="Stage output"></div>
-        </div>
-        <ol class="demo__steps" id="demoSteps"></ol>
-        <p class="demo__empty" id="demoEmpty">Starts on its own as you arrive. Pick a job above or press <b>step through</b> to run it again.</p>
-      </div>
-      <p class="demo__note" id="demoNote"></p>
-    </div>
-  </div>
-</section>
 
 <!-- ═══════════ CONTACT — inverted plate, resources rail ═══════════ -->
-<!-- ═══════════ FOLLOW ═══════════ -->
-<section class="sec follow wrap" id="follow">
-  <div class="sec__head">
-    <span class="tag sec__num rv">§ 08</span>
-    <h2 class="h2 sec__ttl rv" data-d="1">Keep up with<br>what I'm <em>building</em></h2>
-    <p class="lede sec__note rv" data-d="2">New tools, what is working for clients, and experiments still in progress. Follow wherever you already scroll, and come back when you want the next idea.</p>
-  </div>
-
-  <div class="follow__g">
-    <a class="follow__c rv" href="https://www.linkedin.com/in/elijah-rogito" target="_blank" rel="noopener">
-      <span class="follow__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></span>
-      <b>LinkedIn</b>
-      <span class="follow__h">in/elijah-rogito</span>
-      <p>Client results, AI marketing breakdowns and what I am taking on next.</p>
-      <span class="follow__cta">Connect<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-    <a class="follow__c rv" data-d="1" href="https://www.threads.net/@elijah.rose25" target="_blank" rel="noopener">
-      <span class="follow__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg></span>
-      <b>Threads</b>
-      <span class="follow__h">@elijah.rose25</span>
-      <p>Quick notes, work in progress and the small wins along the way.</p>
-      <span class="follow__cta">Follow<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-    <a class="follow__c rv" data-d="2" href="https://github.com/erose2502" target="_blank" rel="noopener">
-      <span class="follow__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></span>
-      <b>GitHub</b>
-      <span class="follow__h">erose2502</span>
-      <p>The code behind the agents, the audit and the tools on this site.</p>
-      <span class="follow__cta">Browse the code<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-    <a class="follow__c rv" data-d="3" href="https://www.meguaz.com" target="_blank" rel="noopener">
-      <span class="follow__ico follow__ico--meguaz"><img src="images/opt/meguaz-icon.webp" alt="" width="34" height="34" loading="lazy" decoding="async"></span>
-      <b>Meguaz</b>
-      <span class="follow__h">meguaz.com</span>
-      <p>My AI travel planner. Set a budget and dates, and get a full plan back.</p>
-      <span class="follow__cta">Plan a trip<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-  </div>
-</section>
 
 <section class="cta" id="contact">
   <div class="wrap">
-    <span class="tag rv">§ 09 · Contact</span>
+    <span class="tag rv">§ 05 · Contact</span>
     <h2 class="h2 rv" data-d="1" style="margin-top:22px">Let's get you<br><em>customers</em></h2>
 
     <div class="cta__g">
       <div>
         <p class="cta__lede rv" data-d="2">
-          Tell me what you sell and where customers find you now. Send it through the form,
-          or book a free call and we will go through your numbers together.
+          Tell me what you sell and where customers find you now. I reply within a day
+          with times for a free call, and we go through your numbers together.
         </p>
         <dl class="dl rv" data-d="3">
-          <a href="mailto:elijah@kazi-orchestrate.com"><dt>Email</dt><dd>elijah@kazi-orchestrate.com</dd></a>
-          <a href="https://plaith.ai/elijahrose/booking" target="_blank" rel="noopener"><dt>Schedule</dt><dd>Book a call</dd></a>
+          <a href="mailto:info@elijahrose.us"><dt>Email</dt><dd>info@elijahrose.us</dd></a>
           <a href="https://www.linkedin.com/in/elijah-rogito" target="_blank" rel="noopener"><dt>LinkedIn</dt><dd>elijah-rogito</dd></a>
           <a href="https://www.threads.net/@elijah.rose25" target="_blank" rel="noopener"><dt>Threads</dt><dd>@elijah.rose25</dd></a>
           <a href="https://github.com/erose2502" target="_blank" rel="noopener"><dt>GitHub</dt><dd>erose2502</dd></a>
@@ -3185,7 +3064,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
             <dl class="recap" id="recap"></dl>
             <div class="flow__nav">
               <button class="flow__back" type="button" data-back>&larr; Back</button>
-              <button class="btn btn--sig" type="submit" id="submit">Send brief
+              <button class="btn btn--sig" type="submit" id="submit">Book my free call
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </button>
             </div>
@@ -3201,10 +3080,10 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 </main>
 
 <div class="dock" id="dock" aria-hidden="true">
-  <span class="dock__s" id="dockS"><i></i><span><b><span class="dock__lg">What's your Meta ads score?</span><span class="dock__sm">Free Meta ads score</span></b><small>Free, about a minute</small></span></span>
-  <a class="dock__brief" id="dockAlt" href="https://plaith.ai/elijahrose/booking" target="_blank" rel="noopener" tabindex="-1">Book a call</a>
-  <a class="btn btn--sig btn--sm edge" id="dockGo" href="#plate" data-audit tabindex="-1">
-    <span id="dockGoT">Score my ads</span>
+  <span class="dock__s" id="dockS"><i></i><span><b><span class="dock__lg">Ready for more customers?</span><span class="dock__sm">More customers</span></b><small>Free call, reply within a day</small></span></span>
+  <a class="dock__brief" id="dockAlt" href="#plate" data-audit tabindex="-1">Free ads score</a>
+  <a class="btn btn--sig btn--sm edge" id="dockGo" href="#contact" tabindex="-1">
+    <span id="dockGoT">Book a free call</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </a>
 </div>

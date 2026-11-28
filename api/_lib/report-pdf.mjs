@@ -7,7 +7,7 @@
 import { PDFDocument, StandardFonts, rgb, PDFName, PDFString } from 'pdf-lib';
 
 const CAL = 'https://plaith.ai/elijahrose/booking';
-const MAIL = 'mailto:elijah@kazi-orchestrate.com?subject=' + encodeURIComponent('My Meta ads audit');
+const MAIL = 'mailto:info@elijahrose.us?subject=' + encodeURIComponent('My Meta ads audit');
 
 const W = 612, H = 792, M = 48;           /* US Letter, 48pt margins */
 const C = {

@@ -25,6 +25,6 @@ Built as a static site using React (CDN), Babel standalone, and vanilla CSS. No 
 
 ## Contact
 
-- Email: elijah@kazi-orchestrate.com
+- Email: info@elijahrose.us
 - LinkedIn: [elijah-rose](https://www.linkedin.com/in/elijah-rogito)
 - Book a call: [Calendly](https://calendly.com/elijahrose/discovery-call)

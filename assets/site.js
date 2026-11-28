@@ -182,7 +182,7 @@
     var ctrl = null, busy = false, lastToken = null;
 
     function showErr(msg){
-      err.innerHTML = esc(msg) + ' <a href="mailto:elijah@kazi-orchestrate.com?subject=' + encodeURIComponent('Meta ads audit') + '">Email Elijah</a>';
+      err.innerHTML = esc(msg) + ' <a href="mailto:info@elijahrose.us?subject=' + encodeURIComponent('Meta ads audit') + '">Email Elijah</a>';
       err.hidden = false;
     }
 
@@ -547,7 +547,7 @@
           '<div class="plan__cta">' +
             planBtn(d.plan.checkout, 'card', 'Start with ' + esc(d.plan.name), 'btn btn--sig') +
             planBtn(L.plans || P + '/booking#pakete', 'cols', 'Compare plans', 'btn btn--line') +
-            planBtn('mailto:elijah@kazi-orchestrate.com?subject=' + encodeURIComponent('My Meta ads audit: ' + name + ' scored ' + d.score + '/100') +
+            planBtn('mailto:info@elijahrose.us?subject=' + encodeURIComponent('My Meta ads audit: ' + name + ' scored ' + d.score + '/100') +
                 '&body=' + encodeURIComponent('Hi Elijah,\n\nMy Meta ads scored ' + d.score + '/100 on your audit (' + name + '). Can we talk about it?\n\n'),
               'mail', 'Email my score to Elijah', 'btn btn--line') +
           '</div>' +
@@ -1218,11 +1218,12 @@
     var d = $('#dock'), hero = $('#plate'), contact = $('#contact');
     if(!d || !hero || !contact || !('IntersectionObserver' in window)) return;
 
-    /* Copy follows the visitor: before an audit it sells the free score,
-       after one it pitches fixing what the score found. */
-    var CAL = 'https://plaith.ai/elijahrose/booking';
+    /* Copy follows the visitor: before an audit it leads with the free call
+       and offers the score second; after one it pitches fixing what the
+       score found. Every booking goes to the contact form. */
+    var CAL = '#contact';
     var sEl = $('#dockS > span'), alt = $('#dockAlt'), goA = $('#dockGo'), goT = $('#dockGoT');
-    var base = { s:sEl.innerHTML, alt:alt.textContent };
+    var base = { s:sEl.innerHTML, alt:alt.textContent, go:goT.textContent };
     function asLink(a, href, ext){
       a.setAttribute('href', href);
       if(ext){ a.target = '_blank'; a.rel = 'noopener'; } else { a.removeAttribute('target'); a.removeAttribute('rel'); }
@@ -1236,8 +1237,8 @@
       var b = document.createElement('b'); b.textContent = 'Auditing ' + nm;
       var sm = document.createElement('small'); sm.id = 'dockNote'; sm.textContent = 'Starting \u00b7 0%';
       sEl.appendChild(b); sEl.appendChild(sm);
-      alt.textContent = base.alt; asLink(alt, CAL, true);
-      goT.textContent = 'View progress'; asLink(goA, '#audR', false); goA.removeAttribute('data-audit');
+      alt.textContent = 'Book a free call'; asLink(alt, CAL, false); alt.removeAttribute('data-audit');
+      goT.textContent = 'View progress'; asLink(goA, '#audR', false); goA.removeAttribute('data-need');
     });
     document.addEventListener('audit:progress', function(e){
       var x = e.detail || {}, sm = $('#dockNote');
@@ -1249,19 +1250,19 @@
       d.classList.remove('is-run');
       var x = e.detail || {};
       sEl.innerHTML = '<b>Your ads scored ' + x.score + '/100</b><small>' + (x.score >= 80 ? 'Ready to scale' : 'Room to fix') + '</small>';
-      alt.textContent = x.lead ? 'Email me the report' : 'Send a brief';
-      asLink(alt, x.lead ? '#audLead' : '#contact', false);
+      alt.textContent = x.lead ? 'Email me the report' : 'See my plans';
+      asLink(alt, x.lead ? '#audLead' : '#plans', false); alt.removeAttribute('data-audit');
       goT.textContent = x.score >= 80 ? 'Scale it with me' : 'Fix it with me';
-      asLink(goA, CAL, true); goA.removeAttribute('data-audit');
+      asLink(goA, CAL, false); goA.setAttribute('data-need', 'Paid social ads');
     });
     document.addEventListener('audit:reset', function(){
       d.classList.remove('is-run');
-      sEl.innerHTML = base.s; alt.textContent = base.alt; asLink(alt, CAL, true);
-      goT.textContent = 'Score my ads'; asLink(goA, '#plate', false); goA.setAttribute('data-audit', '');
+      sEl.innerHTML = base.s; alt.textContent = base.alt; asLink(alt, '#plate', false); alt.setAttribute('data-audit', '');
+      goT.textContent = base.go; asLink(goA, CAL, false); goA.removeAttribute('data-need');
     });
-    /* "Score my ads" scrolls to the hero; put the cursor in the input on arrival */
-    goA.addEventListener('click', function(){
-      if(!goA.hasAttribute('data-audit')) return;
+    /* "Free ads score" scrolls to the hero; put the cursor in the input on arrival */
+    d.addEventListener('click', function(e){
+      if(!e.target.closest || !e.target.closest('a[data-audit]')) return;
       track('Dock audit click');
       setTimeout(function(){ var i = $('#audIn'); if(i) i.focus({ preventScroll:true }); }, 900);
     });
@@ -1306,9 +1307,9 @@
     if(h && h[0] === '#') links[h.slice(1)] = a;
   });
   if('IntersectionObserver' in window){
-    var SPY = ['projects','capabilities','principles','engagement','plans','faq','work','contact'];
+    var SPY = ['projects','capabilities','plans','faq','contact'];
     /* cards split out of a nav section light up their parent link */
-    var PARENT = { principles:'capabilities', plans:'engagement', faq:'engagement', work:'engagement' };
+    var PARENT = { faq:'plans' };
     function setCurrent(id){
       id = PARENT[id] || id;
       Object.keys(links).forEach(function(k){ links[k].removeAttribute('aria-current'); });
@@ -1918,13 +1919,13 @@
 
   /* deep link from a service card or the header menu: the service is
      already picked, so the visitor lands on the step that asks about them */
-  document.querySelectorAll('[data-need]').forEach(function(a){
-    a.addEventListener('click', function(){
-      var need = form.querySelector('input[name="need"][value="' + a.getAttribute('data-need') + '"]');
-      if(!need) return;
-      need.checked = true;
-      show(1, false);
-    });
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('[data-need]');
+    if(!a) return;
+    var need = form.querySelector('input[name="need"][value="' + a.getAttribute('data-need') + '"]');
+    if(!need) return;
+    need.checked = true;
+    show(1, false);
   });
 
   show(0, false);
@@ -1954,13 +1955,12 @@
       form.innerHTML =
         '<div class="form__done">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>' +
-          '<h3>Message sent</h3><p>I will get back to you within 24 hours.</p>' +
-          '<a class="btn btn--line" href="https://plaith.ai/elijahrose/booking" target="_blank" rel="noopener">Book a call instead</a>' +
+          '<h3>Request received</h3><p>I will reply within 24 hours with times for your free call.</p>' +
         '</div>';
     }).catch(function(){
       submit.disabled = false; submit.style.opacity = ''; submit.innerHTML = label;
       msg.setAttribute('data-t','err');
-      msg.textContent = 'Something went wrong. Email elijah@kazi-orchestrate.com directly.';
+      msg.textContent = 'Something went wrong. Email info@elijahrose.us directly.';
     });
   });
 })();
