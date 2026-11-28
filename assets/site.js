@@ -1916,6 +1916,17 @@
     });
   });
 
+  /* deep link from a service card or the header menu: the service is
+     already picked, so the visitor lands on the step that asks about them */
+  document.querySelectorAll('[data-need]').forEach(function(a){
+    a.addEventListener('click', function(){
+      var need = form.querySelector('input[name="need"][value="' + a.getAttribute('data-need') + '"]');
+      if(!need) return;
+      need.checked = true;
+      show(1, false);
+    });
+  });
+
   show(0, false);
 
   form.addEventListener('submit', function(e){
@@ -1950,6 +1961,53 @@
       submit.disabled = false; submit.style.opacity = ''; submit.innerHTML = label;
       msg.setAttribute('data-t','err');
       msg.textContent = 'Something went wrong. Email elijah@kazi-orchestrate.com directly.';
+    });
+  });
+})();
+
+/* ── service card intro clips ──
+   Muted, looping, and only playing while at least a third of the card is on
+   screen, so three videos never run at once off screen. Reduced motion or
+   data saver keeps the poster frame. The outreach clip lights up the chip of
+   whichever agent is on screen. */
+(function(){
+  'use strict';
+  var vids = [].slice.call(document.querySelectorAll('.work__vid'));
+  if(!vids.length) return;
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches ||
+              (navigator.connection && navigator.connection.saveData);
+  if(still) return;
+
+  vids.forEach(function(v){
+    v.muted = true;
+    var cuts = v.getAttribute('data-chips');
+    if(!cuts) return;
+    cuts = cuts.split(',').map(Number);
+    var chips = [].slice.call(v.parentNode.querySelectorAll('.work__chips span'));
+    var on = -1;
+    function sync(){
+      var t = v.currentTime, i = 0;
+      while(i < cuts.length && t >= cuts[i]) i++;
+      if(i === on) return;
+      on = i;
+      chips.forEach(function(c, k){ c.classList.toggle('is-on', k === i); });
+    }
+    v.addEventListener('timeupdate', sync);
+    v.addEventListener('playing', sync);
+  });
+
+  function play(v){ var p = v.play(); if(p && p.catch) p.catch(function(){}); }
+  if(!('IntersectionObserver' in window)){ vids.forEach(play); return; }
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      e.target._inView = e.isIntersecting;
+      if(e.isIntersecting && !document.hidden) play(e.target); else e.target.pause();
+    });
+  }, { threshold: .35 });
+  vids.forEach(function(v){ io.observe(v); });
+  document.addEventListener('visibilitychange', function(){
+    vids.forEach(function(v){
+      if(document.hidden) v.pause(); else if(v._inView) play(v);
     });
   });
 })();
