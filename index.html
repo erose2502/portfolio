@@ -2391,7 +2391,11 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
   .work__media{height:auto;flex:1 1 0;min-height:160px}
   .work__meta p{font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .work__meta h3{font-size:clamp(20px,2.8vh,28px)}
+  .work__cr{margin-top:clamp(8px,1.4vh,16px);padding-top:clamp(8px,1.2vh,14px)}
   .work__act{margin-top:clamp(8px,1.4vh,16px)}
+  /* short laptop screens: the button already links to the project, so the
+     credits row gives its height back to the video */
+  @media (max-height:820px){ .work__cr{display:none} }
 
   /* 02 services: six tiles in a 3 x 2 grid */
   .cap__g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.2vw,16px)}
@@ -2523,8 +2527,8 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 <!-- ═══════════ NAV ═══════════ -->
 <header class="nav" id="nav">
   <nav class="nav__side nav__side--l" aria-label="Primary">
-    <a class="nav__l" href="#projects">Services</a>
-    <a class="nav__l" href="#plans">Plans</a>
+    <a class="nav__l" href="#projects">Work</a>
+    <a class="nav__l" href="#capabilities">Services</a>
   </nav>
 
   <div class="mast" id="mast">
@@ -2581,8 +2585,8 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 </header>
 
 <nav class="sheet" id="sheet" aria-label="Menu">
-  <a href="#projects">Services <b>01</b></a>
-  <a href="#plans">Plans <b>02</b></a>
+  <a href="#projects">Work <b>01</b></a>
+  <a href="#capabilities">Services <b>02</b></a>
   <a href="#engagement">Engagement <b>03</b></a>
   <a href="#follow">Follow <b>04</b></a>
   <a href="resources">Resources <b>05</b></a>
@@ -2690,58 +2694,65 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 <section class="sec work wrap" id="projects">
   <div class="sec__head">
     <span class="tag sec__num rv">§ 01</span>
-    <h2 class="h2 sec__ttl rv" data-d="1">Selected<br><em>services</em></h2>
-    <p class="lede sec__note rv" data-d="2">Three ways I bring you customers, each one shown working on a real project. Pick the one you need and book a free call. You leave with a plan either way.</p>
+    <h2 class="h2 sec__ttl rv" data-d="1">Selected<br><em>work</em></h2>
+    <p class="lede sec__note rv" data-d="2">What I am running right now. Plaith brings clients in through paid social, Kazi Orchestrate's agents write to the ones who have not found me yet, and Meguaz is my own AI travel product.</p>
   </div>
 
   <div class="work__g">
     <article class="work__card">
-      <a class="work__media work__media--plaith" href="https://plaith.ai/elijahrose" target="_blank" rel="noopener" aria-label="See my Plaith partner page">
-        <div class="work__chips" aria-hidden="true"><span>New ads weekly</span><span>You approve</span></div>
+      <a class="work__media work__media--plaith" href="https://plaith.ai/elijahrose" target="_blank" rel="noopener" aria-label="Visit my Plaith partner page">
+        <div class="work__chips" aria-hidden="true"><span>Partner story</span><span>Made with AI</span></div>
         <video class="work__vid" src="media/work-plaith.mp4" poster="images/opt/work-plaith-poster.webp" muted loop playsinline preload="none" width="720" height="720" aria-label="Clip from my Plaith partner video: a woman stuck in traffic thinks there has to be more, then a group of small business owners celebrate together"></video>
         <span class="work__go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
       </a>
       <div class="work__meta">
-        <span class="work__k">01 · Paid social with Plaith</span>
-        <h3>More customers from Meta ads</h3>
-        <p>People and AI test new Facebook and Instagram ads weekly. You approve each one.</p>
+        <span class="work__k">2026 · Paid social</span>
+        <h3>Plaith partner page</h3>
+        <p>My page as a Plaith partner. A business books a free call to go through its numbers with me, then six specialists, people and AI, run its Facebook and Instagram ads.</p>
+        <dl class="work__cr">
+          <div><dt>My part</dt><dd>Story, portrait, video and the clients</dd></div>
+          <div><dt>Page built by</dt><dd>The Plaith team</dd></div>
+        </dl>
         <div class="work__act">
-          <a class="btn btn--sig btn--sm" href="https://plaith.ai/elijahrose/booking" target="_blank" rel="noopener">Book a free call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="work__proof" href="https://plaith.ai/elijahrose" target="_blank" rel="noopener">My partner page</a>
+          <a class="btn btn--sig btn--sm" href="https://plaith.ai/elijahrose" target="_blank" rel="noopener">Visit my Plaith page <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </div>
     </article>
-
     <article class="work__card">
-      <a class="work__media work__media--agents" href="#work" aria-label="Watch the outreach agents run">
+      <a class="work__media work__media--agents" href="https://www.kazi-orchestrate.com" target="_blank" rel="noopener" aria-label="Open Kazi Orchestrate">
         <div class="work__chips" aria-hidden="true"><span>Riley · signal</span><span>Jordan · copy</span><span>Sam · quality</span></div>
-        <video class="work__vid" src="media/work-agents.mp4" poster="images/opt/work-agents-poster.webp" muted loop playsinline preload="none" width="720" height="720" data-chips="3.35,6.45" aria-label="Riley, Jordan and Sam, the three illustrated outreach agents, wave hello one after another"></video>
+        <video class="work__vid" src="media/work-agents.mp4" poster="images/opt/work-agents-poster.webp" muted loop playsinline preload="none" width="720" height="720" data-chips="3.35,6.45" aria-label="Riley, Jordan and Sam, the three illustrated Kazi Orchestrate outreach agents, wave hello one after another"></video>
         <span class="work__go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
       </a>
       <div class="work__meta">
-        <span class="work__k">02 · AI outreach</span>
-        <h3>Conversations with the clients you want</h3>
-        <p>Riley finds a reason to reach out, Jordan writes it, and Sam only sends what sounds human.</p>
+        <span class="work__k">2026 · AI agents</span>
+        <h3>Kazi Orchestrate</h3>
+        <p>My agent platform, where each agent does one job. Riley finds a real reason to reach out, Jordan writes three short versions, and Sam picks the most human one or rejects them all.</p>
+        <dl class="work__cr">
+          <div><dt>My part</dt><dd>Product, design and build</dd></div>
+          <div><dt>Live at</dt><dd>kazi-orchestrate.com</dd></div>
+        </dl>
         <div class="work__act">
-          <a class="btn btn--sig btn--sm" href="#contact" data-need="AI outreach">Book a free call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="work__proof" href="#work">Watch it run</a>
+          <a class="btn btn--sig btn--sm" href="https://www.kazi-orchestrate.com" target="_blank" rel="noopener">Open Kazi Orchestrate <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </div>
     </article>
-
     <article class="work__card work__card--wide">
       <a class="work__media work__media--meguaz" href="https://www.meguaz.com" target="_blank" rel="noopener" aria-label="Try Meguaz, live at meguaz.com">
-        <div class="work__chips" aria-hidden="true"><span>Live product</span><span>Design and build</span></div>
+        <div class="work__chips" aria-hidden="true"><span>Budget cap</span><span>Door to door</span><span>Local phrases</span></div>
         <video class="work__vid" src="media/work-meguaz.mp4" poster="images/opt/work-meguaz-poster.webp" muted loop playsinline preload="none" width="720" height="720" aria-label="Meguaz app walkthrough: a trip to London is searched, priced and booked, ending on a plane window over the clouds"></video>
         <span class="work__go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
       </a>
       <div class="work__meta">
-        <span class="work__k">03 · Websites and AI apps</span>
-        <h3>A site that turns visits into bookings</h3>
-        <p>One clear action per page and a preview you click through first, like Meguaz.</p>
+        <span class="work__k">2026 · AI travel</span>
+        <h3>Meguaz</h3>
+        <p>Tell it your budget and your dates. Meguaz builds three ways to get there, a door-to-door plan, and the phrases you need when you land.</p>
+        <dl class="work__cr">
+          <div><dt>My part</dt><dd>Product, design and build</dd></div>
+          <div><dt>Live at</dt><dd>meguaz.com</dd></div>
+        </dl>
         <div class="work__act">
-          <a class="btn btn--sig btn--sm" href="#contact" data-need="Website redesign">Book a free call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="work__proof" href="https://www.meguaz.com" target="_blank" rel="noopener">Try Meguaz</a>
+          <a class="btn btn--sig btn--sm" href="https://www.meguaz.com" target="_blank" rel="noopener">Try Meguaz <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </div>
     </article>
