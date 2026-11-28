@@ -1983,11 +1983,14 @@
     var cuts = v.getAttribute('data-chips');
     if(!cuts) return;
     cuts = cuts.split(',').map(Number);
+    /* which chip each stretch lights; defaults to one chip per stretch */
+    var order = (v.getAttribute('data-chip-order') || '').split(',').filter(Boolean).map(Number);
     var chips = [].slice.call(v.parentNode.querySelectorAll('.work__chips span'));
     var on = -1;
     function sync(){
       var t = v.currentTime, i = 0;
       while(i < cuts.length && t >= cuts[i]) i++;
+      if(order.length) i = order[i];
       if(i === on) return;
       on = i;
       chips.forEach(function(c, k){ c.classList.toggle('is-on', k === i); });
