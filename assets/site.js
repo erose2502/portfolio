@@ -847,8 +847,9 @@
           h += '<div class="toolr__top"><div class="toolr__score" style="--sc:' + scoreColor(d.score) + '"><span>' + esc(d.score) + '<small>/ 100</small></span></div><div>' +
                '<h3 class="toolr__h">' + esc(p ? p.verdict : (d.score >= 70 ? 'A solid base with a few gaps.' : 'Your site is leaving customers on the table.')) + '</h3>' +
                '<p class="toolr__p">Goal: ' + esc(d.goal.toLowerCase()) + '.' + (d.speed && d.speed.performance != null ? ' Google rates its phone speed ' + esc(d.speed.performance) + '/100' + (d.speed.loadTime ? ', with the main content loading in ' + esc(d.speed.loadTime) : '') + '.' : '') + '</p></div></div>';
-          h += '<div class="toolr__g"><div class="toolr__card"><h4>What turns visits into customers</h4><ul class="toolr__chk">' +
-               d.checks.map(function(c){ return '<li data-ok="' + (c.ok ? 1 : 0) + '">' + esc(c.label) + '</li>'; }).join('') + '</ul></div>';
+          h += '<div class="toolr__g"><div class="toolr__card"><h4>What turns visits into customers</h4>' + (d.blocked
+               ? '<p class="toolr__p">Your site turns away automated readers, so I scored it on Google\'s phone tests only. On the call I check calls, forms and booking by hand.</p></div>'
+               : '<ul class="toolr__chk">' + d.checks.map(function(c){ return '<li data-ok="' + (c.ok ? 1 : 0) + '">' + esc(c.label) + '</li>'; }).join('') + '</ul></div>');
         } else {
           title.textContent = 'New site plan: ' + d.business;
           h += '<div class="toolr__top"><div><h3 class="toolr__h">' + esc(p ? p.verdict : 'No site yet means every search goes to a competitor.') + '</h3>' +
