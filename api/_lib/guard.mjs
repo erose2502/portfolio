@@ -20,7 +20,7 @@ export function clientIp(request){
   return (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'anon';
 }
 
-/* limiter('app-plan', { windowMs, max, dailyMax }) -> (ip) => null | message */
+/* limiter('audit', { windowMs, max, dailyMax }) -> (ip) => null | message */
 export function limiter(name, { windowMs, max, dailyMax }){
   const hits = new Map();
   let day = '', dayCount = 0;

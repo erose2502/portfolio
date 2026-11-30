@@ -49,6 +49,14 @@
       car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
       heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
       fb:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+      globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+      dots:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+      x:'<path d="M18 6 6 18M6 6l12 12"/>',
+      play:'<path d="M7 4v16l13-8z" fill="currentColor"/>',
+      next:'<path d="m9 6 6 6-6 6"/>',
+      like:'<path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
+      chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+      share:'<path d="m15 14 5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/>',
       ig:'<rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01"/>'
     };
     var svg = function(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[k] + '</svg>'; };
@@ -70,25 +78,34 @@
       ['Little Orbit Daycare', 'Two spots open for January. Tour this week and meet the team.', 'Two spots left for January', 'littleorbit.care', 'Learn more', 'heart', '#FFD27F', '#3A2C10', 'Image'],
       ['Pinecrest Physio', 'Back pain that won\'t quit? Assessment and plan in your first visit.', 'Move without the ache', 'pinecrestphysio.com', 'Book now', 'pulse', '#7FE3C1', '#10332A', 'Video']
     ];
-    var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    /* Ad creative photos for these invented businesses (Higgsfield and Canva
+       AI). A card whose slug is listed shows images/ads/<slug>.webp; any
+       other keeps the colour-field placeholder. */
+    var PHOTOS = ['bluecrest-mortgage', 'northside-barber-co', 'lumen-yoga-studio', 'little-orbit-daycare', 'saltline-coffee',
+      'brightwell-plumbing', 'copper-kettle-bakery', 'tidewater-homes', 'fernbrook-auto-care', 'moxie-strength-club', 'willow-lane-flowers',
+      'summit-roofing', 'harbor-smile-dental', 'ironleaf-landscaping', 'velvet-room-salon', 'pinecrest-physio'];
     var esc = function(v){ return String(v).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
     var seed = 7;
     var rnd = function(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
     function card(a){
-      var d = new Date(Date.now() - (2 + Math.floor(rnd() * 80)) * 864e5);
-      var id = String(1e15 + Math.floor(rnd() * 8.9e15)).slice(0, 16);
       var ar = a[8] === 'Video' ? '4/5' : a[8] === 'Carousel' ? '1' : '1.91/1';
-      return '<div class="lc" style="--a:' + a[6] + ';--b:' + a[7] + ';--ar:' + ar + '">' +
-        '<span class="lc__st"><i></i>Active</span>' +
-        '<span class="lc__meta">Library ID: ' + id + '</span>' +
-        '<span class="lc__meta">Started running on ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + '</span>' +
-        '<span class="lc__pf">' + svg('fb') + svg('ig') + '</span>' +
-        '<div class="lc__rule"></div>' +
-        '<div class="lc__h"><span class="lc__av"></span><span><b>' + esc(a[0]) + '</b><small>Sponsored</small></span></div>' +
+      var slug = a[0].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      var ph = PHOTOS.indexOf(slug) > -1;
+      var likes = 40 + Math.floor(rnd() * 900), comments = 2 + Math.floor(rnd() * 60), shares = Math.floor(rnd() * 30);
+      var media = svg(a[5]);
+      if(a[8] === 'Video') media += '<span class="lc__play">' + svg('play') + '</span><span class="lc__dur">0:' + String(12 + Math.floor(rnd() * 40)) + '</span>';
+      if(a[8] === 'Carousel') media += '<span class="lc__next">' + svg('next') + '</span><span class="lc__dots"><i></i><i></i><i></i><i></i></span>';
+      return '<div class="lc' + (ph ? ' lc--ph' : '') + '" style="--a:' + a[6] + ';--b:' + a[7] + ';--ar:' + ar + (ph ? ";--ph:url('/images/ads/" + slug + ".webp')" : '') + '">' +
+        '<div class="lc__h"><span class="lc__av">' + esc(a[0].charAt(0)) + '</span>' +
+          '<span class="lc__id"><b>' + esc(a[0]) + '</b><small>Sponsored &middot; ' + svg('globe') + '</small></span>' +
+          '<span class="lc__more">' + svg('dots') + svg('x') + '</span></div>' +
         '<p class="lc__body">' + esc(a[1]) + '</p>' +
-        '<div class="lc__cr"><em>' + a[8] + '</em>' + svg(a[5]) + '<span>' + esc(a[2]) + '</span></div>' +
+        '<div class="lc__cr">' + media + '</div>' +
         '<div class="lc__cta"><span><small>' + esc(a[3]) + '</small><b>' + esc(a[2]) + '</b></span><em>' + esc(a[4]) + '</em></div>' +
+        '<div class="lc__rx"><span><span class="lc__ic"><i class="lk">' + svg('like') + '</i><i class="lv">' + svg('heart') + '</i></span>' + likes + '</span>' +
+          '<span>' + comments + ' comments &middot; ' + shares + ' shares</span></div>' +
+        '<div class="lc__act"><span>' + svg('like') + 'Like</span><span>' + svg('chat') + 'Comment</span><span>' + svg('share') + 'Share</span></div>' +
       '</div>';
     }
 
@@ -115,6 +132,46 @@
         host.style.setProperty('--play', es[0].isIntersecting ? 'running' : 'paused');
       }).observe(host);
     }
+  })();
+
+  /* ══ Booking panel ══
+     The "Available Now" badge drops down a Calendly calendar. The iframe
+     loads on first open so the hero never waits on Calendly. */
+  (function booking(){
+    var t = $('#bookT'), p = $('#bookP'), f = $('#bookF'), x = $('#bookX');
+    if(!t || !p) return;
+    /* the hero gets transforms, which would trap a fixed panel, so it lives in <body> */
+    document.body.appendChild(p);
+    var URL = 'https://calendly.com/elijahrose/discovery-call?embed_type=Inline&embed_domain=' + encodeURIComponent(location.hostname) +
+              '&hide_gdpr_banner=1&background_color=ffffff&primary_color=1b3bff';
+    var loaded = false, openY = 0;
+    function place(){
+      var r = t.getBoundingClientRect();
+      p.style.setProperty('--bk-top', Math.max(12, Math.round(r.bottom + 10)) + 'px');
+      p.style.setProperty('--bk-right', Math.max(16, Math.round(innerWidth - r.right)) + 'px');
+    }
+    function set(open){
+      t.setAttribute('aria-expanded', String(open));
+      if(open){ place(); openY = scrollY; }
+      p.hidden = !open;
+      document.documentElement.classList.toggle('book-open', open && innerWidth <= 700);
+      if(open && !loaded){
+        loaded = true;
+        var fr = document.createElement('iframe');
+        fr.src = URL; fr.title = 'Book a free call with Elijah';
+        fr.addEventListener('load', function(){ var l = f.querySelector('.book__ld'); if(l) l.remove(); });
+        f.appendChild(fr);
+        if(typeof track === 'function') track('Booking panel opened');
+      }
+      if(open && x) x.focus({ preventScroll:true });
+    }
+    t.addEventListener('click', function(e){ e.stopPropagation(); set(p.hidden); });
+    if(x) x.addEventListener('click', function(){ set(false); t.focus({ preventScroll:true }); });
+    document.addEventListener('click', function(e){ if(!p.hidden && !p.contains(e.target) && e.target !== t) set(false); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !p.hidden){ set(false); t.focus(); } });
+    /* desktop: the panel hangs off the badge, so close it once the page scrolls away */
+    addEventListener('scroll', function(){ if(!p.hidden && innerWidth > 700 && Math.abs(scrollY - openY) > 120) set(false); }, { passive:true });
+    addEventListener('resize', function(){ if(!p.hidden) place(); }, { passive:true });
   })();
 
   /* ══ Meta ads audit ══
@@ -702,241 +759,7 @@
     }
   })();
 
-  /* ══ Website and App checks ══
-     Two more free tools beside the Meta ads audit, picked from the tabs in
-     the hero. The website check streams NDJSON from /api/site-audit like
-     the ads audit; the app planner returns one JSON plan from /api/app-plan.
-     Results render into #toolR. Server text only ever goes in through
-     textContent or esc(). Every result ends on the booking form with the
-     matching need picked. */
-  (function heroTools(){
-    var plate = $('#plate'), tabs = [].slice.call(document.querySelectorAll('.tools__t'));
-    var panel = $('#toolR'), runEl = $('#toolRun'), out = $('#toolOut'), title = $('#toolRT');
-    if(!tabs.length || !panel) return;
-    var busy = false;
-    function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
-    function refreshST(){ if(window.ScrollTrigger) setTimeout(function(){ window.ScrollTrigger.refresh(); }, 60); }
 
-    /* tabs: arrow keys move between them, as a tablist should */
-    function pick(t, focus){
-      if(busy) return;
-      tabs.forEach(function(x){
-        var on = x === t;
-        x.setAttribute('aria-selected', String(on));
-        x.tabIndex = on ? 0 : -1;
-        var p = document.getElementById(x.getAttribute('aria-controls'));
-        if(p) p.hidden = !on;
-      });
-      if(focus) t.focus();
-      track('Tool picked', { tool:t.getAttribute('data-tool') });
-      refreshST();
-    }
-    tabs.forEach(function(t, i){
-      t.addEventListener('click', function(){ pick(t); });
-      t.addEventListener('keydown', function(e){
-        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if(!d) return;
-        e.preventDefault();
-        pick(tabs[(i + d + tabs.length) % tabs.length], true);
-      });
-    });
-
-    function tl(id, n){
-      var el = document.getElementById(id);
-      if(!el) return;
-      el.setAttribute('data-at', n);
-      [].forEach.call(el.children, function(li, i){
-        var k = i + 1, done = k < n || n === 4, now = !done && k === n;
-        li.classList.toggle('is-done', done);
-        li.classList.toggle('is-now', now);
-        if(now) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-      });
-    }
-
-    function open(label, steps){
-      busy = true;
-      title.textContent = label;
-      runEl.innerHTML = steps.map(function(s){ return '<li data-id="' + s[0] + '" data-s="wait">' + esc(s[1]) + '</li>'; }).join('');
-      out.innerHTML = '';
-      panel.hidden = false;
-      plate.classList.add('is-audit');
-      refreshST();
-      goTo(panel);
-    }
-    function step(id, state, note){
-      var li = runEl.querySelector('[data-id="' + id + '"]');
-      if(!li) return;
-      li.setAttribute('data-s', state);
-      if(note) li.textContent = note;
-    }
-    function close(errEl, msg, tlId, input){
-      busy = false;
-      panel.hidden = true;
-      plate.classList.remove('is-audit');
-      tl(tlId, 1);
-      errEl.innerHTML = esc(msg) + ' <a href="#contact">Book a free call</a>';
-      errEl.hidden = false;
-      refreshST();
-      goTo(plate);
-      if(input) input.focus({ preventScroll:true });
-    }
-    function cta(need, line, label){
-      return '<div class="toolr__cta"><a class="btn btn--sig" href="#contact" data-need="' + esc(need) + '">' + esc(label) +
-        ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>' +
-        '<p>' + esc(line) + '</p><button type="button" class="toolr__again">Run another check</button></div>';
-    }
-    function scoreColor(n){ return n >= 80 ? 'var(--good,#5BD69A)' : n >= 60 ? 'var(--holo)' : n >= 40 ? 'var(--warn,#F5C04E)' : 'var(--bad,#FF7A6B)'; }
-    out.addEventListener('click', function(e){
-      if(!e.target.closest || !e.target.closest('.toolr__again')) return;
-      busy = false;
-      panel.hidden = true;
-      plate.classList.remove('is-audit');
-      tl('webTl', 1); tl('appTl', 1);
-      refreshST();
-      goTo(plate);
-    });
-
-    /* ── website check ── */
-    var wf = $('#toolWeb'), wIn = $('#webIn'), wGo = $('#webGo'), wErr = $('#webErr');
-    if(wf) wf.addEventListener('submit', function(e){
-      e.preventDefault();
-      if(busy) return;
-      var site = wIn.value.trim(), goalEl = wf.querySelector('input[name="goal"]:checked');
-      wErr.hidden = true;
-      if(!site){ wErr.textContent = 'Type your website address, or your business name if you don\'t have a site yet.'; wErr.hidden = false; wIn.focus(); return; }
-      var goal = goalEl ? goalEl.value : 'More calls';
-      wGo.disabled = true;
-      tl('webTl', 2);
-      track('Website check started');
-      open('Checking ' + site.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60), [
-        ['fetch', 'Read your site'], ['convert', 'Conversion checks'], ['speed', 'Google speed test'], ['plan', 'Redesign plan']
-      ]);
-      var got = false;
-      fetch('/api/site-audit', { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify({ site:site, goal:goal }) })
-        .then(function(res){
-          var type = res.headers.get('content-type') || '';
-          if(!res.ok || type.indexOf('ndjson') < 0) return res.json().catch(function(){ return {}; }).then(function(j){ fail(j.message || 'The website check is unavailable right now.'); });
-          var reader = res.body.getReader(), dec = new TextDecoder(), buf = '';
-          return (function pump(){
-            return reader.read().then(function(r){
-              if(r.done){ if(buf) line(buf); return; }
-              buf += dec.decode(r.value, { stream:true });
-              var lines = buf.split('\n'); buf = lines.pop();
-              lines.forEach(line);
-              return pump();
-            });
-          })();
-        })
-        .then(function(){ if(busy && !got) fail('The check stopped before it finished. Try once more.'); })
-        .catch(function(){ fail('Couldn\'t reach the website check. Check your connection and try again.'); });
-      function line(l){
-        if(!l.trim()) return;
-        var ev; try{ ev = JSON.parse(l); }catch(x){ return; }
-        if(ev.type === 'step'){ step(ev.id, ev.state, ev.note); if(ev.id === 'convert') tl('webTl', 3); }
-        else if(ev.type === 'error') fail(ev.message);
-        else if(ev.type === 'result'){ got = true; renderSite(ev.data); }
-      }
-      function fail(msg){ if(!busy) return; wGo.disabled = false; track('Website check failed'); close(wErr, msg, 'webTl', wIn); }
-      function renderSite(d){
-        busy = false; wGo.disabled = false;
-        tl('webTl', 4);
-        track('Website check done', { mode:d.mode });
-        var p = d.plan, h = '';
-        if(d.mode === 'audit'){
-          title.textContent = 'Website check: ' + d.host;
-          h += '<div class="toolr__top"><div class="toolr__score" style="--sc:' + scoreColor(d.score) + '"><span>' + esc(d.score) + '<small>/ 100</small></span></div><div>' +
-               '<h3 class="toolr__h">' + esc(p ? p.verdict : (d.score >= 70 ? 'A solid base with a few gaps.' : 'Your site is leaving customers on the table.')) + '</h3>' +
-               '<p class="toolr__p">Goal: ' + esc(d.goal.toLowerCase()) + '.' + (d.speed && d.speed.performance != null ? ' Google rates its phone speed ' + esc(d.speed.performance) + '/100' + (d.speed.loadTime ? ', with the main content loading in ' + esc(d.speed.loadTime) : '') + '.' : '') + '</p></div></div>';
-          h += '<div class="toolr__g"><div class="toolr__card"><h4>What turns visits into customers</h4>' + (d.blocked
-               ? '<p class="toolr__p">Your site turns away automated readers, so I scored it on Google\'s phone tests only. On the call I check calls, forms and booking by hand.</p></div>'
-               : '<ul class="toolr__chk">' + d.checks.map(function(c){ return '<li data-ok="' + (c.ok ? 1 : 0) + '">' + esc(c.label) + '</li>'; }).join('') + '</ul></div>');
-        } else {
-          title.textContent = 'New site plan: ' + d.business;
-          h += '<div class="toolr__top"><div><h3 class="toolr__h">' + esc(p ? p.verdict : 'No site yet means every search goes to a competitor.') + '</h3>' +
-               '<p class="toolr__p">Goal: ' + esc(d.goal.toLowerCase()) + '. Here is where I would start.</p></div></div><div class="toolr__g">';
-        }
-        if(p){
-          h += '<div class="toolr__card"><h4>Quick wins</h4><ul>' + p.quick_wins.slice(0, 3).map(function(w){ return '<li><b>' + esc(w.title) + '</b>' + esc(w.why) + '</li>'; }).join('') + '</ul></div>' +
-               '<div class="toolr__card"><h4>Redesign plan</h4><ul><li><b>New headline</b>' + esc(p.headline_idea) + '</li>' +
-               p.redesign.slice(0, 3).map(function(r){ return '<li><b>' + esc(r.section) + '</b>' + esc(r.change) + '</li>'; }).join('') + '</ul></div>';
-        }
-        h += '</div>' + cta('Website redesign', 'On the call I walk you through a clickable preview of the new site before you commit.', d.mode === 'audit' ? 'Fix it with me' : 'Build it with me');
-        out.innerHTML = h;
-        refreshST();
-        if(title.focus) title.focus({ preventScroll:true });
-      }
-    });
-
-    /* ── app planner ── */
-    var af = $('#toolApp'), aIn = $('#appIn'), aGo = $('#appGo'), aErr = $('#appErr');
-    if(af) af.addEventListener('submit', function(e){
-      e.preventDefault();
-      if(busy) return;
-      var idea = aIn.value.trim();
-      aErr.hidden = true;
-      if(idea.length < 15){ aErr.textContent = 'Tell me a bit more: what the app does and who uses it.'; aErr.hidden = false; aIn.focus(); return; }
-      var must = [].map.call(af.querySelectorAll('input[name="must"]:checked'), function(x){ return x.value; });
-      aGo.disabled = true;
-      tl('appTl', 3);
-      track('App plan started');
-      open('Cody is scoping your app', [['read', 'Reading your idea'], ['scope', 'Scoping the first version'], ['stack', 'Choosing the stack'], ['time', 'Estimating weeks']]);
-      var steps = ['read', 'scope', 'stack', 'time'], k = 0;
-      step('read', 'run');
-      var tick = setInterval(function(){ if(k < steps.length - 1){ step(steps[k], 'done'); k++; step(steps[k], 'run'); } }, 4500);
-      fetch('/api/app-plan', { method:'POST', headers:{ 'content-type':'application/json' },
-        body:JSON.stringify({ idea:idea, users:$('#appUsers').value, platform:$('#appPlat').value, must:must }) })
-        .then(function(r){ return r.json().catch(function(){ return {}; }); })
-        .then(function(j){
-          clearInterval(tick);
-          if(!j.plan) return fail(j.error || 'The planner is unavailable right now.');
-          steps.forEach(function(s){ step(s, 'done'); });
-          renderApp(j.plan);
-        })
-        .catch(function(){ clearInterval(tick); fail('Couldn\'t reach the planner. Check your connection and try again.'); });
-      function fail(msg){ if(!busy) return; aGo.disabled = false; track('App plan failed'); close(aErr, msg, 'appTl', aIn); }
-      function renderApp(p){
-        busy = false; aGo.disabled = false;
-        tl('appTl', 4);
-        track('App plan done');
-        title.textContent = 'App plan: ' + p.name;
-        /* diagram: nodes in path order, following edges from the first node with no way in */
-        var into = {}; p.flow.edges.forEach(function(e){ into[e.to] = true; });
-        var order = [], seen = {}, queue = p.flow.nodes.filter(function(n){ return !into[n.id]; }).map(function(n){ return n.id; });
-        if(!queue.length && p.flow.nodes.length) queue = [p.flow.nodes[0].id];
-        while(queue.length){
-          var id = queue.shift();
-          if(seen[id]) continue;
-          seen[id] = 1; order.push(id);
-          p.flow.edges.forEach(function(e){ if(e.from === id && !seen[e.to]) queue.push(e.to); });
-        }
-        p.flow.nodes.forEach(function(n){ if(!seen[n.id]) order.push(n.id); });
-        var byId = {}; p.flow.nodes.forEach(function(n){ byId[n.id] = n; });
-        var h = '<div class="toolr__top"><div><h3 class="toolr__h">' + esc(p.name) + ': about ' + esc(p.weeks_min) + (p.weeks_max > p.weeks_min ? '-' + esc(p.weeks_max) : '') + ' weeks to a first version</h3>' +
-                '<p class="toolr__p">' + esc(p.summary) + '</p></div></div>' +
-                '<div class="toolr__g"><div class="toolr__card"><h4>First version</h4><ul>' +
-                p.first_version.map(function(f){ return '<li><b>' + esc(f.feature) + '</b>' + esc(f.why) + '</li>'; }).join('') + '</ul></div>' +
-                '<div class="toolr__card"><h4>Built with</h4><ul>' +
-                p.stack.map(function(s){ return '<li><b>' + esc(s.layer) + ': ' + esc(s.choice) + '</b>' + esc(s.why) + '</li>'; }).join('') + '</ul></div>' +
-                '<div class="toolr__card"><h4>After launch</h4><ul>' + p.later.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
-                '<h4 style="margin-top:20px">Watch out for</h4><ul>' + p.risks.map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div></div>' +
-                '<div class="toolr__card" style="margin-bottom:24px"><h4>' + esc(p.flow.title || 'How it fits together') + '</h4><ol class="toolr__flow">' +
-                order.map(function(id){ var n = byId[id]; return '<li><em>' + esc(n.kind) + '</em><b>' + esc(n.label) + '</b><span>' + esc(n.detail) + '</span></li>'; }).join('') + '</ol></div>' +
-                cta('Business app', 'On the call we turn this into a fixed scope and a start date.', 'Build it with me');
-        out.innerHTML = h;
-        refreshST();
-        if(title.focus) title.focus({ preventScroll:true });
-      }
-    });
-  })();
-
-  /* ── mission progress: single source of truth is data-done ── */
-  var mBar = $('#missionBar');
-  if(mBar){
-    /* 0 means genuinely nothing yet: show an empty rail rather than flooring
-       to a sliver that would read as progress that hasn't happened. */
-    var done = Math.max(0, Math.min(100, parseInt(mBar.getAttribute('data-done'), 10) || 0));
-    mBar.style.setProperty('--fill', done === 0 ? '0%' : Math.max(done, 2) + '%');
-  }
 
   /* ── masthead CTA menu ──
      Hover/focus is handled in CSS. This only covers the cases CSS can't:
@@ -1021,8 +844,7 @@
   /* Everything the reveal system may hide. Shared by the tweens and by the
      watchdog below, so the two can never drift apart. */
   var REVEAL_SEL = '.sec__ttl, .sec__num, .sec__note, .cap, .rail__s, .prin__c, .subhead, ' +
-                   '.eng__scroll, .give__c, .dl, .cta__lede, .form, .eng__note, .rv, .clip > span, ' +
-                   '.mission > *';
+                   '.eng__scroll, .give__c, .dl, .cta__lede, .form, .eng__note, .rv, .clip > span';
 
   /* ── reveal watchdog ──────────────────────────────────────────────
      A .from() tween holds its target hidden until it completes, which makes
@@ -1309,12 +1131,9 @@
       .from('.nav__side > *',   { y:-14, autoAlpha:0, duration:.7, stagger:.06 }, '-=.95')
       .from('#adLib',           { autoAlpha:0, scale:1.04, duration:1.6 }, '-=.9')
       .from('.holo__bloom',     { autoAlpha:0, scale:.82, duration:1.6 }, '<')
-      .from('.holo__br',        { autoAlpha:0, scale:.6, duration:.8, stagger:.07 }, '<.3')
       .from('.plate__role',     { y:26, autoAlpha:0, duration:1 }, '-=1.2')
       .from('.plate__status',   { y:18, autoAlpha:0, duration:.9 }, '-=.82')
       .from('#audHead > *, #aud > *', { y:18, autoAlpha:0, duration:.8, stagger:.07 }, '-=.7')
-      .from('.mission > *',     { autoAlpha:0, y:16, duration:.75, stagger:.08 }, '-=.75')
-      .from('#missionBar i',    { scaleX:0, transformOrigin:'0 50%', duration:.9 }, '-=.35')
       .from('#plateCta > *',    { autoAlpha:0, y:16, duration:.75, stagger:.08 }, '<-.4')
       .from('.cue',             { autoAlpha:0, duration:.7 }, '-=.55');
 
@@ -1419,28 +1238,6 @@
      Plain IntersectionObserver, no GSAP, so it works even if the CDN
      scripts never load. Shown once the hero is gone, hidden while the
      contact section is on screen. */
-  /* ── mission card, phones: pinned to the viewport bottom ──
-     Lives in <body> on phones so the hero's card-stack transform can't trap
-     it; goes back into the hero on wider screens. Hidden past the hero (the
-     dock owns the bottom then) and while an audit runs. */
-  (function missionPin(){
-    var m = $('#mission'), plate = $('#plate');
-    if(!m || !plate || !window.matchMedia) return;
-    var mq = matchMedia('(max-width:700px)'), home = m.nextElementSibling, past = false;
-    function place(){
-      if(mq.matches){ if(m.parentNode !== document.body) document.body.appendChild(m); }
-      else if(m.parentNode !== plate){ plate.insertBefore(m, home); }
-      state();
-    }
-    function state(){
-      m.classList.toggle('is-off', mq.matches && (past || plate.classList.contains('is-audit')));
-    }
-    document.addEventListener('hero:past', function(e){ past = !!e.detail; state(); });
-    new MutationObserver(state).observe(plate, { attributes:true, attributeFilter:['class'] });
-    if(mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
-    place();
-  })();
-
   (function dock(){
     var d = $('#dock'), hero = $('#plate'), contact = $('#contact');
     if(!d || !hero || !contact || !('IntersectionObserver' in window)) return;
@@ -1477,8 +1274,8 @@
       d.classList.remove('is-run');
       var x = e.detail || {};
       sEl.innerHTML = '<b>Your ads scored ' + x.score + '/100</b><small>' + (x.score >= 80 ? 'Ready to scale' : 'Room to fix') + '</small>';
-      alt.textContent = x.lead ? 'Email me the report' : 'See my plans';
-      asLink(alt, x.lead ? '#audLead' : '#plans', false); alt.removeAttribute('data-audit');
+      alt.textContent = x.lead ? 'Email me the report' : 'See how it works';
+      asLink(alt, x.lead ? '#audLead' : '#how', false); alt.removeAttribute('data-audit');
       goT.textContent = x.score >= 80 ? 'Scale it with me' : 'Fix it with me';
       asLink(goA, CAL, false); goA.setAttribute('data-need', 'Paid social ads');
     });
@@ -1534,9 +1331,9 @@
     if(h && h[0] === '#') links[h.slice(1)] = a;
   });
   if('IntersectionObserver' in window){
-    var SPY = ['projects','capabilities','plans','faq','contact'];
+    var SPY = ['projects','capabilities','how','faq','contact'];
     /* cards split out of a nav section light up their parent link */
-    var PARENT = { faq:'plans' };
+    var PARENT = { faq:'how' };
     function setCurrent(id){
       id = PARENT[id] || id;
       Object.keys(links).forEach(function(k){ links[k].removeAttribute('aria-current'); });
@@ -2094,39 +1891,6 @@
     });
   });
 
-  /* Phones: a 4-column comparison table only shows one plan at a time in a
-     sideways scroller, so the same data is rebuilt as one card per plan.
-     Built here, before the [data-plan] links below get their handlers. */
-  (function planCards(){
-    var t = document.querySelector('.eng__scroll .tbl');
-    if(!t || !t.tHead || !t.tBodies[0]) return;
-    var heads = [].slice.call(t.tHead.rows[0].cells, 1);
-    var rows = [].slice.call(t.tBodies[0].rows);
-    var foot = t.tFoot ? [].slice.call(t.tFoot.rows[0].cells, 1) : [];
-    var wrap = document.createElement('div');
-    wrap.className = 'plans-m';
-    heads.forEach(function(h, i){
-      var best = h.querySelector('.tbl__best');
-      var card = document.createElement('article');
-      card.className = 'plan-m' + (best ? ' is-best' : '');
-      var html = '<header class="plan-m__h">' + (best ? '<span class="tbl__best">Most popular</span>' : '') +
-        '<h4>' + h.querySelector('.tbl__name').textContent + '</h4></header><ul class="plan-m__l">';
-      rows.forEach(function(r, ri){
-        var c = r.cells[i + 1], label = r.cells[0].textContent.trim();
-        if(!c) return;
-        if(ri === 0){ html = html.replace('</h4></header>', '</h4><p>' + c.textContent.trim() + '</p></header>'); return; }
-        var no = c.classList.contains('no'), yes = !!c.querySelector('svg');
-        html += '<li class="' + (no ? 'is-no' : '') + '"><span>' + label + '</span><b>' +
-          (no ? 'Not included' : yes ? 'Included' : c.textContent.trim()) + '</b></li>';
-      });
-      card.innerHTML = html + '</ul>';
-      var cta = foot[i] && foot[i].querySelector('a');
-      if(cta) card.appendChild(cta.cloneNode(true));
-      wrap.appendChild(card);
-    });
-    var sc = t.closest('.eng__scroll');
-    sc.parentNode.insertBefore(wrap, sc.nextSibling);
-  })();
 
   /* deep link from the pricing table */
   document.querySelectorAll('[data-plan]').forEach(function(a){
