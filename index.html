@@ -2505,6 +2505,9 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
   /* Meguaz joins the row as a third column so the card stays one screen */
   .work__card--wide{grid-column:auto;display:flex;align-items:stretch}
   .work__card--wide .work__media{height:auto}
+  /* the card is wider than the square video here, so anchor to the bottom:
+     the closing logo, wordmark and URL sit low in the frame */
+  .work__media--meguaz .work__vid{object-position:50% 100%}
   .work__card{min-height:0;gap:clamp(10px,1.8vh,20px)}
   .work__media{height:auto;flex:1 1 0;min-height:160px}
   .work__meta p{font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
