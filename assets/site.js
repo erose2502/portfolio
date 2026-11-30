@@ -1963,7 +1963,7 @@
    whichever agent is on screen. */
 (function(){
   'use strict';
-  var vids = [].slice.call(document.querySelectorAll('.work__vid'));
+  var vids = [].slice.call(document.querySelectorAll('.work__vid, .cap__v'));
   if(!vids.length) return;
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches ||
               (navigator.connection && navigator.connection.saveData);
@@ -1990,8 +1990,32 @@
     v.addEventListener('playing', sync);
   });
 
-  function play(v){ var p = v.play(); if(p && p.catch) p.catch(function(){}); }
-  if(!('IntersectionObserver' in window)){ vids.forEach(play); return; }
+  /* Autoplay can be refused even for muted video (iOS Low Power Mode).
+     Then the frame shows a play button, the first tap anywhere retries
+     every clip on screen, and a tap on a clip plays it instead of
+     following its link. */
+  var blocked = false;
+  function box(v){ return v.parentNode; }
+  function play(v){
+    var p = v.play();
+    if(p && p.then) p.then(function(){ box(v).classList.remove('is-tap'); }, function(err){
+      if(err && err.name === 'NotAllowedError'){ blocked = true; box(v).classList.add('is-tap'); }
+    });
+  }
+  function retry(){
+    if(!blocked) return;
+    vids.forEach(function(v){ if(v._inView && v.paused) play(v); });
+  }
+  document.addEventListener('touchend', retry, { passive: true });
+  document.addEventListener('click', retry, true);
+  vids.forEach(function(v){
+    box(v).addEventListener('click', function(e){
+      if(!box(v).classList.contains('is-tap')) return;
+      e.preventDefault();
+      play(v);
+    });
+  });
+  if(!('IntersectionObserver' in window)){ vids.forEach(function(v){ v._inView = true; play(v); }); return; }
   var io = new IntersectionObserver(function(es){
     es.forEach(function(e){
       e.target._inView = e.isIntersecting;
