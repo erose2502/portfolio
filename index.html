@@ -870,6 +870,8 @@ html[data-theme="dark"] .tt__moon{display:block}
   transition:transform .6s cubic-bezier(.2,.9,.25,1),opacity .4s var(--ease);
 }
 .dock.is-on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+/* near-opaque so page text never shows through behind the status label */
+.dock{background:color-mix(in srgb, var(--surface) 94%, transparent)}
 .dock__s{
   display:flex;align-items:center;gap:8px;white-space:nowrap;
   font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink);
