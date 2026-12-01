@@ -2776,7 +2776,11 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 /* nothing sits behind the copy any more, so the centre scrim goes; keep a soft edge vignette */
 .holo--ring::after{background:radial-gradient(ellipse 90% 80% at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%)}
 /* phones: the tunnel photos take the space under the buttons, so the scroll hint steps aside */
-@media(max-width:700px){ .plate > .cue{display:none} }
+@media(max-width:700px){
+  .plate > .cue{display:none}
+  /* room under the buttons for the phone tunnel (laid out in site.js) */
+  .plate:not(.is-audit) > .plate__inner{padding-bottom:clamp(350px,110vw,470px)}
+}
 
 
 /* tunnel photos: plain ad images in rounded frames, angled toward the copy */

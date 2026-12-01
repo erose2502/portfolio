@@ -172,10 +172,48 @@
       }
       function clear(r){
         if(b && hits(r, b, 30)) return false;
-        for(var j = 0; j < placed.length; j++) if(hit1(r, placed[j], 12)) return false;
+        for(var j = 0; j < placed.length; j++) if(hit1(r, placed[j], phone ? 2 : 12)) return false;
         return true;
       }
-      var base = phone ? Math.round(vw * .3) : Math.round(Math.max(170, Math.min(270, vw * .16)));
+      /* Phones: the copy spans the full width and nearly the full screen, so
+         no ring position can clear it. The hero grows a band under the
+         buttons (CSS) and the photos fill it as a small tunnel: big angled
+         photos at both edges, smaller ones further back in the middle, all
+         turned toward the band's centre. */
+      if(phone && b){
+        var bandT = b.b - hr.top + 26, bandH = Math.max(220, hr.height - bandT - 12);
+        var bx = hr.width / 2, by = bandT + bandH / 2;
+        host.style.setProperty('--ox', bx + 'px');
+        host.style.setProperty('--oy', by + 'px');
+        frame.b = hr.bottom;
+        /* [x of width, y of band, width of screen, depth, turn Y, tilt X] */
+        var SLOTS = [
+          [-.31, -.25, .36,    0,  34,  10, '4/5'], [ .31, -.23, .36,    0, -34,  10, '1'],
+          [ .00, -.30, .24, -320,   0,  14, '1'],   [ .00,  .05, .26, -260,   0,  -6, '4/5'],
+          [-.30,  .27, .34,    0,  32, -12, '1'],   [ .30,  .29, .34,    0, -32, -12, '4/5']
+        ];
+        SLOTS.forEach(function(s, i){
+          var el = document.createElement('div');
+          el.className = 'tim';
+          el.setAttribute('data-i', String(i % PH.length));
+          el.style.setProperty('--w', Math.round(vw * s[2]) + 'px');
+          el.style.setProperty('--ar', s[6]);
+          el.innerHTML = '<img src="/images/ads/' + PH[i] + '.webp" alt="" loading="eager" decoding="async">';
+          tun.appendChild(el);
+          var c = { el:el, x:s[0] * vw, y:s[1] * bandH, z:s[3], ry:s[4], rx:s[5], rz:(s[0] < 0 ? -1 : 1) * (i % 3) * 2, depth:1 }, r;
+          setT(c, 1, 0); r = el.getBoundingClientRect();
+          /* nudge down, never up toward the copy, until it clears */
+          var guard = 0;
+          while(!clear(r) && guard++ < 30){ c.y += 8; setT(c, 1, 0); r = el.getBoundingClientRect(); }
+          if(!clear(r) || visFrac(r) < .55){ el.remove(); return; }
+          c.k = 1;
+          placed.push({ l:r.left, t:r.top, r:r.right, b:r.bottom });
+          cards.push(c);
+        });
+        paint();
+        return;
+      }
+      var base = Math.round(Math.max(170, Math.min(270, vw * .16)));
       /* near ring first (big, at the screen edges), then a farther ring offset by half a step */
       var rings = phone
         ? [{ n:8, z:0, s:1, off:0 }, { n:8, z:-500, s:.85, off:.5 }]
