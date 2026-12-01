@@ -842,10 +842,10 @@ html.stack .sec.reel.card{background:radial-gradient(120% 80% at 50% 55%, #F2F2E
 .lc--mini .lc__body{-webkit-line-clamp:unset;display:block}
 .lc--mini .lc__cr{aspect-ratio:1.3}
 .lc--mini .lc__play{width:32px;height:32px}
-.reel__box{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(8,9,12,.72)}
+.reel__box{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(8,9,12,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .reel__box[hidden]{display:none}
-.reel__boxin{width:min(380px,100%);max-height:calc(100svh - 40px);overflow:auto;border-radius:16px}
-.reel__boxin .lc{box-shadow:0 40px 90px -20px rgba(0,0,0,.9)}
+.reel__boxin{width:min(440px,100%);max-height:calc(100svh - 40px);overflow:auto;border-radius:16px}
+.reel__boxin .lc{box-shadow:0 40px 90px -20px rgba(0,0,0,.9);font-size:12.5px}
 .reel__x{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:var(--r-full);display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14)}
 .reel__x svg{width:20px;height:20px}
 
@@ -2561,7 +2561,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 }
 
 /* ═══ section titles: italic tails were clipped by the reveal mask ═══ */
-.clip{padding-right:.14em}
+.clip{padding-right:.14em;padding-bottom:.22em;margin-bottom:-.16em}
 .sec__ttl .clip + .clip,.cta .h2 .clip + .clip{margin-left:.06em}
 /* without the reveal spans (no motion), the hidden <br> would glue the words */
 .sec__ttl > em,.cta .h2 > em{margin-left:.22em}
@@ -2696,6 +2696,154 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 .dock__s b{color:#F4F3EF}
 .dock__s small{color:#B9B8B2}
 
+
+/* project favicons beside each Selected work title */
+.work__t{display:flex;align-items:center;gap:.4em}
+.work__ico{flex:none;display:grid;place-items:center;width:1.3em;height:1.3em;border-radius:.32em;overflow:hidden;
+  background:var(--ib,#17181D);border:1px solid var(--hair-2,rgba(255,255,255,.16))}
+.work__ico img{width:80%;height:80%;object-fit:contain}
+.work__ico img[src*="plaith-icon"]{width:100%;height:100%}
+
+
+/* ═══ What you get 02/03: animated interface tiles, same family as How it works ═══ */
+.get__v--ui,.get__v--thread{background:radial-gradient(80% 90% at 50% 100%, color-mix(in srgb, var(--svc) 26%, transparent), transparent 70%), #101218}
+.ab{position:absolute;inset:20px 16px 54px;display:flex;flex-direction:column;justify-content:center;gap:9px}
+.ab__row{position:relative;display:grid;grid-template-columns:7.6em 1fr auto;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#E9E9EC;font-size:12.5px;font-weight:600}
+.ab__t small,.ab__row b small{font-size:10.5px;font-weight:500;color:#8E8F97;margin-left:4px}
+.ab__row b{text-align:right;font-size:13px;white-space:nowrap}
+.ab__t{white-space:nowrap}
+.ab__bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.ab__bar i{display:block;height:100%;width:var(--w,50%);border-radius:inherit;background:#8E8F97}
+.ab__row--win .ab__bar i{background:linear-gradient(90deg,#3ED37A,#7FE9FF)}
+.ab__tag{position:absolute;right:10px;top:-9px;padding:3px 9px;border-radius:99px;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;
+  color:#fff;background:#FF7A6B;opacity:0;transform:translateY(4px)}
+.ab__tag--up{background:#3ED37A;color:#06210F}
+@keyframes abWin{0%,18%{--w:42%;width:42%}45%,85%{width:88%}100%{width:42%}}
+@keyframes abLose{0%,18%{width:56%;opacity:1}45%,85%{width:10%}100%{width:56%}}
+@keyframes abDim{0%,30%{opacity:1}50%,85%{opacity:.45}100%{opacity:1}}
+@keyframes abTag{0%,40%{opacity:0;transform:translateY(4px)}50%,85%{opacity:1;transform:none}95%,100%{opacity:0;transform:translateY(4px)}}
+.ab__row--win .ab__bar i{animation:abWin 6s var(--ease) infinite}
+.ab__row--lose .ab__bar i{animation:abLose 6s var(--ease) infinite}
+.ab__row--lose{animation:abDim 6s var(--ease) infinite}
+.ab__tag{animation:abTag 6s var(--ease) infinite}
+.ab__row--late,.ab__row--late .ab__bar i,.ab__row--late .ab__tag{animation-delay:.5s}
+
+.get__v--thread{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:16px 18px 56px}
+.th{max-width:82%;padding:10px 14px;border-radius:18px;font-size:13px;line-height:1.35;opacity:0;transform:translateY(8px)}
+.th small{display:block;margin-bottom:2px;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#8E8F97}
+.th--in{align-self:flex-start;background:#2A2C33;color:#E9E9EC;border-bottom-left-radius:6px;animation:thIn 7s var(--ease) infinite}
+.th--typing{align-self:flex-end;display:flex;gap:4px;padding:0 14px;max-height:0;overflow:hidden;transform:none;background:color-mix(in srgb, var(--svc) 35%, #2A2C33);border-bottom-right-radius:6px;animation:thTyping 7s var(--ease) infinite}
+.th--typing i{width:6px;height:6px;border-radius:50%;background:#fff;animation:thDot 1s ease-in-out infinite}
+.th--typing i:nth-child(2){animation-delay:.15s} .th--typing i:nth-child(3){animation-delay:.3s}
+.th--out{align-self:flex-end;background:var(--svc);color:#120B20;font-weight:600;border-bottom-right-radius:6px;animation:thOut 7s var(--ease) infinite}
+.get__v--thread .get__chip{animation:thChip 7s var(--ease) infinite}
+@keyframes thIn{0%,6%{opacity:0;transform:translateY(8px)}12%,90%{opacity:1;transform:none}97%,100%{opacity:0}}
+@keyframes thTyping{0%,20%{opacity:0;max-height:0;padding-top:0;padding-bottom:0}26%,44%{opacity:1;max-height:40px;padding-top:12px;padding-bottom:12px}50%,100%{opacity:0;max-height:0;padding-top:0;padding-bottom:0}}
+@keyframes thOut{0%,46%{opacity:0;transform:translateY(8px)}52%,90%{opacity:1;transform:none}97%,100%{opacity:0}}
+@keyframes thChip{0%,54%{opacity:0;transform:translateY(6px)}60%,90%{opacity:1;transform:none}97%,100%{opacity:0}}
+@keyframes thDot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-3px);opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .ab__row--win .ab__bar i{width:88%}
+  .ab__row--lose .ab__bar i{width:10%}
+  .ab__row--lose{opacity:.45}
+  .ab__tag,.th--in,.th--out,.get__v--thread .get__chip{opacity:1 !important;transform:none !important}
+  .th--typing{display:none}
+}
+
+
+/* ═══ hero ad wall: GSAP loop, clickable cards ═══ */
+.lib--gsap .lib__col{animation:none}
+.lib .lc{pointer-events:auto;cursor:pointer;transition:box-shadow .2s var(--ease)}
+.lib .lc:hover{box-shadow:0 0 0 2px #647AFF, 0 18px 40px -18px rgba(0,0,0,.8)}
+/* the hero copy column lets clicks through to the cards behind it,
+   except on things you can actually use */
+.plate__inner{pointer-events:none}
+.plate__inner :is(a,button,input,select,textarea,label,summary,.book__p,.aud__bar,.aud__err,.tl){pointer-events:auto}
+
+
+/* ═══ hero tunnel: still ad cards around the copy, parallax on scroll ═══ */
+.lib.lib--ring{display:block;inset:0;opacity:1;filter:none;-webkit-mask-image:none;mask-image:none;
+  perspective:1100px;perspective-origin:var(--ox,50%) var(--oy,50%)}
+.lib.lib--ring::after{display:none}
+.tun{position:absolute;left:var(--ox,50%);top:var(--oy,50%);width:0;height:0;transform-style:preserve-3d}
+.tun .lc{position:absolute;left:0;top:0;width:var(--w,220px);transform-origin:0 0;backface-visibility:hidden;will-change:transform;
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.85)}
+/* nothing sits behind the copy any more, so the centre scrim goes; keep a soft edge vignette */
+.holo--ring::after{background:radial-gradient(ellipse 90% 80% at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%)}
+/* phones: the tunnel photos take the space under the buttons, so the scroll hint steps aside */
+@media(max-width:700px){ .plate > .cue{display:none} }
+
+
+/* tunnel photos: plain ad images in rounded frames, angled toward the copy */
+.tun .tim{position:absolute;left:0;top:0;width:var(--w,220px);aspect-ratio:var(--ar,4/5);transform-origin:0 0;
+  border-radius:22px;overflow:hidden;background:#15171C;pointer-events:auto;cursor:pointer;will-change:transform;
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.85);transition:box-shadow .2s var(--ease)}
+.tun .tim img{display:block;width:100%;height:100%;object-fit:cover}
+.tun .tim:hover{box-shadow:0 0 0 3px #647AFF, 0 40px 80px -30px rgba(0,0,0,.85)}
+
+
+/* ═══ Before you book: a centred chat window ═══ */
+.faqs .faq.faq--chat,.faq--chat details{border:0 !important}
+.faq--chat{width:100%;max-width:780px;margin-inline:auto;padding:0 clamp(14px,2vw,22px) clamp(16px,2vw,22px);
+  border-radius:32px;background:linear-gradient(var(--pane),var(--pane)),var(--surface);border:1px solid var(--pane-border,var(--hair)) !important;
+  max-height:min(62svh,620px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.faq__head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;margin:0 calc(-1 * clamp(14px,2vw,22px)) 12px;
+  padding:14px clamp(14px,2vw,22px);border-bottom:1px solid var(--hair);background:linear-gradient(var(--pane),var(--pane)),var(--surface);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:32px 32px 0 0}
+.faq__head img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.faq__head b{display:block;font-size:15px;color:var(--ink)}
+.faq__head small{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.faq__head small i{width:7px;height:7px;border-radius:50%;background:#3ED37A}
+.faq--chat details + details{margin-top:2px}
+
+
+/* live chat mode */
+.faq--chat.is-live{display:flex;flex-direction:column;overflow:hidden;height:min(64svh,640px);max-height:none}
+.faq--chat.is-live .faq__head{position:static}
+.chat__log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:6px 2px 14px;scrollbar-width:thin}
+.msg{max-width:min(78%,560px);padding:12px 16px;border-radius:22px;font-size:14.5px;line-height:1.55;animation:msgIn .35s var(--ease) both}
+.msg--me{align-self:flex-end;background:#1B3BFF;color:#fff;font-weight:600;border-bottom-right-radius:6px}
+.msg--el{align-self:flex-start;background:var(--surface);border:1px solid var(--hair);color:var(--ink);border-bottom-left-radius:6px}
+.msg--el a{color:var(--ink)}
+.msg__who{display:block;margin-bottom:3px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.msg--typing{display:flex;gap:5px;padding:14px 16px}
+.msg--typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:thDot 1s ease-in-out infinite}
+.msg--typing i:nth-child(2){animation-delay:.15s} .msg--typing i:nth-child(3){animation-delay:.3s}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chat__chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:12px 0 2px;border-top:1px solid var(--hair);max-height:40%;overflow-y:auto}
+.chat__chip{padding:9px 15px;border-radius:var(--r-full);font-size:13.5px;font-weight:600;color:#1B3BFF;background:transparent;border:1.5px solid rgba(27,59,255,.45);
+  cursor:pointer;transition:background-color var(--t-micro) var(--ease),color var(--t-micro) var(--ease)}
+.chat__chip:hover,.chat__chip:focus-visible{background:#1B3BFF;color:#fff;outline:none}
+.chat__chip--go{background:#1B3BFF;color:#fff;text-decoration:none}
+.faq--chat.is-typing .chat__chip{opacity:.5;pointer-events:none}
+@media(prefers-reduced-motion:reduce){ .msg{animation:none} }
+
+
+/* Elijah x Plaith title: face before the name, the Plaith sloth before Plaith */
+.ttl__ic{display:inline-block;vertical-align:-.08em;height:.78em;width:auto;margin-right:.16em}
+.ttl__ic--av{width:.78em;border-radius:50%;object-fit:cover;box-shadow:0 0 0 .03em rgba(0,0,0,.08)}
+.ttl__ic--logo{height:.86em;vertical-align:-.12em;margin-left:.04em}
+
+
+/* ═══ audit running: the audit card is the only thing in the hero ═══ */
+.plate.is-audit #plateInner{display:none}
+/* fade the photo layer, not #adLib itself: the hero intro animates #adLib's opacity */
+.tun{transition:opacity .45s var(--ease)}
+.plate.is-audit .tun{opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s linear .45s}
+.plate.is-audit > .audr{margin-top:clamp(92px,13svh,140px)}
+
+
+/* phones: quick replies in one swipeable row so the thread keeps the room */
+@media(max-width:700px){
+  .chat__chips{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;max-height:none;padding-bottom:6px;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .chat__chips::-webkit-scrollbar{display:none}
+  .chat__chip{flex:none;white-space:nowrap;scroll-snap-align:start}
+  /* keep the quick replies above the floating bar */
+  .faq--chat.is-live{height:min(54svh,500px)}
+}
+
 /* phones: each service card stacks full width (kept last so it wins over
    the list layout's two-column rows) */
 @media(max-width:620px){
@@ -2805,7 +2953,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
   <a href="#contact">Contact <b>05</b></a>
   <div class="sheet__f">
     <a class="btn btn--sig" href="#contact">
-      Book a free call
+      Grow my revenue
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
   </div>
@@ -2870,7 +3018,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 
     <div class="plate__cta" id="plateCta">
       <a class="btn btn--sig" href="#contact">
-        Book a free call
+        Grow my revenue
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
       <a class="ul" href="#projects">or see my work first</a>
@@ -2912,7 +3060,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 <section class="sec wrap reel" id="ads" aria-labelledby="reelT">
   <div class="sec__head">
     <span class="tag sec__num rv">Partner</span>
-    <h2 class="h2 sec__ttl rv" data-d="1" id="reelT">Elijah<br><em>&times; Plaith</em></h2>
+    <h2 class="h2 sec__ttl rv" data-d="1" id="reelT"><img class="ttl__ic ttl__ic--av" src="images/opt/avatar-face.webp" alt="" width="88" height="88" decoding="async">Elijah<br><em>&times; <img class="ttl__ic ttl__ic--logo" src="images/opt/plaith-icon.webp" alt="" width="96" height="96" decoding="async">Plaith</em></h2>
     <p class="lede sec__note rv" data-d="2">I set it up, Plaith&#x27;s team runs it. Every ad here was made with AI for an invented business. Tap one.</p>
   </div>
   <div class="reel__body">
@@ -2940,7 +3088,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
           <small id="calcBr">$899 plan + $100 management + $1,000 ads</small>
           <small class="pcalc__once">Plus $1,699 one-time setup with kickoff call</small>
         </div>
-        <a class="btn btn--sig" href="#contact" data-need="Paid social ads" id="calcGo">Book a call with these numbers <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn--sig" href="#contact" data-need="Paid social ads" id="calcGo">Grow with these numbers <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <p class="pcalc__fine">Estimate from Plaith&#x27;s published prices. Confirmed on the call.</p>
       </div>
     </div>
@@ -2965,7 +3113,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
       </a>
       <div class="work__meta">
         <span class="work__k">2026 · Paid social</span>
-        <h3>Plaith partner page</h3>
+        <h3 class="work__t"><span class="work__ico" style="--ib:#17181D"><img src="images/opt/plaith-icon.webp" alt="" width="48" height="48" loading="lazy" decoding="async"></span>Plaith partner page</h3>
         <p>My page as a Plaith partner. A business books a free call to go through its numbers with me, then six specialists, people and AI, run its Facebook and Instagram ads.</p>
         <dl class="work__cr">
           <div><dt>My part</dt><dd>Story, portrait, video and the clients</dd></div>
@@ -2984,7 +3132,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
       </a>
       <div class="work__meta">
         <span class="work__k">2026 · AI agents</span>
-        <h3>Kazi Orchestrate</h3>
+        <h3 class="work__t"><span class="work__ico" style="--ib:#000"><img src="images/opt/kazi-icon.webp" alt="" width="48" height="48" loading="lazy" decoding="async"></span>Kazi Orchestrate</h3>
         <p>My agent platform, where each agent does one job. Riley finds a real reason to reach out, Jordan writes three short versions, and Sam picks the most human one or rejects them all.</p>
         <dl class="work__cr">
           <div><dt>My part</dt><dd>Product, design and build</dd></div>
@@ -3003,7 +3151,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
       </a>
       <div class="work__meta">
         <span class="work__k">2026 · AI travel</span>
-        <h3>Meguaz</h3>
+        <h3 class="work__t"><span class="work__ico" style="--ib:#fff"><img src="images/opt/meguaz-icon.webp" alt="" width="48" height="48" loading="lazy" decoding="async"></span>Meguaz</h3>
         <p>Tell it your budget and your dates. Meguaz builds three ways to get there, a door-to-door plan, and the phrases you need when you land.</p>
         <dl class="work__cr">
           <div><dt>My part</dt><dd>Product, design and build</dd></div>
@@ -3027,19 +3175,36 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 
   <div class="get__g">
     <article class="get__c rv" style="--svc:#F5B544">
-      <div class="get__v get__v--vid"><video class="cap__v" src="media/get-creative.mp4" poster="images/opt/get-creative-poster.webp" muted loop playsinline preload="none" width="640" height="360" aria-label="A product photo of an orange running shoe turned into a finished launch ad"></video><span class="get__chip">New every week</span></div>
+      <div class="get__v get__v--fan" aria-hidden="true">
+        <img src="/images/ads/willow-lane-flowers.webp" alt="" loading="lazy" decoding="async">
+        <img src="/images/ads/northside-barber-co.webp" alt="" loading="lazy" decoding="async">
+        <img src="/images/ads/moxie-strength-club.webp" alt="" loading="lazy" decoding="async">
+        <span class="get__chip">New every week</span>
+      </div>
       <span class="get__n">01</span>
       <h3>New AI creative every week</h3>
       <p>Beat creative fatigue without a new shoot. You approve each one.</p>
     </article>
     <article class="get__c rv" data-d="1" style="--svc:#6E8BFF">
-      <div class="get__v get__v--vid"><video class="cap__v" src="media/get-tests.mp4" poster="images/opt/get-tests-poster.webp" muted loop playsinline preload="none" width="640" height="360" aria-label="A new ad variant: a runner wearing the shoe on a wet city street"></video><span class="get__chip">Winners scaled</span></div>
+      <div class="get__v get__v--ui" aria-hidden="true">
+        <div class="ab">
+          <div class="ab__row ab__row--win"><span class="ab__t">Ad A <small>Reel</small></span><span class="ab__bar"><i></i></span><b>$11<small>/lead</small></b><em class="ab__tag ab__tag--up">+40% budget</em></div>
+          <div class="ab__row ab__row--lose"><span class="ab__t">Ad B <small>Image</small></span><span class="ab__bar"><i></i></span><b>$38<small>/lead</small></b><em class="ab__tag">Paused</em></div>
+          <div class="ab__row ab__row--lose ab__row--late"><span class="ab__t">Ad C <small>Carousel</small></span><span class="ab__bar"><i></i></span><b>$29<small>/lead</small></b><em class="ab__tag">Paused</em></div>
+        </div>
+        <span class="get__chip">Winners scaled</span>
+      </div>
       <span class="get__n">02</span>
       <h3>Budget moves to what converts <span class="get__tag">Plaith</span></h3>
       <p>Weekly tests. Losers cut, winners get the spend.</p>
     </article>
     <article class="get__c rv" data-d="2" style="--svc:#B18CFF">
-      <div class="get__v get__v--vid"><video class="cap__v" src="media/get-leads.mp4" poster="images/opt/get-leads-poster.webp" muted loop playsinline preload="none" width="640" height="360" aria-label="Riley, Jordan and Sam, the three Kazi Orchestrate follow-up agents, wave hello"></video><span class="get__chip">Same-day reply</span></div>
+      <div class="get__v get__v--thread" aria-hidden="true">
+        <span class="th th--in"><small>New lead &middot; Facebook ad</small>Do you have any openings this Saturday?</span>
+        <span class="th th--typing"><i></i><i></i><i></i></span>
+        <span class="th th--out">Yes! 10am or 2pm. Which works for you?</span>
+        <span class="get__chip">Replied in 2 min</span>
+      </div>
       <span class="get__n">03</span>
       <h3>Every paid lead answered</h3>
       <p>Stop paying for leads nobody calls.</p>
@@ -3051,7 +3216,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
     <em>Run it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em>
   </a>
   <div class="sec__go rv">
-    <a class="btn btn--sig" href="#contact" data-need="Paid social ads">Book a free call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="btn btn--sig" href="#contact" data-need="Paid social ads">Grow my revenue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     <span>Agency or B2B team? I also build AI outreach systems and do white-label ad work.</span>
   </div>
 
@@ -3077,7 +3242,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
     </li>
     <li class="how__s rv" data-d="1">
       <div class="how__v" aria-hidden="true"><span class="how__day"><small>Thu</small><b>4</b></span><span class="how__slots"><i>10:00</i><i class="on">13:30</i><i>16:00</i></span></div>
-      <span class="how__n">02</span><h3>Book a free call</h3><p>We go through your account.</p>
+      <span class="how__n">02</span><h3>Map your growth plan</h3><p>30 minutes on your account and numbers.</p>
       <a class="ul" href="#contact" data-need="Paid social ads">Pick a time</a>
     </li>
     <li class="how__s rv" data-d="2">
@@ -3091,7 +3256,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
   </ol>
 
   <div class="sec__go rv">
-    <a class="btn btn--sig" href="#contact" data-need="Paid social ads">Book a free call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="btn btn--sig" href="#contact" data-need="Paid social ads">Grow my revenue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     <span>Want the numbers first? Try the calculator in the Plaith section.</span>
   </div>
 </section>
@@ -3105,6 +3270,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
   </div>
 
   <div class="faq faq--chat rv">
+      <div class="faq__head"><img src="images/opt/avatar-face.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><span><b>Elijah Rose</b><small><i></i>Usually replies within a day</small></span></div>
       <details>
         <summary>What goes out under my name?<i aria-hidden="true"></i></summary>
         <p class="faq__a">Only what you approve. No fake reviews and no invented numbers, one clear call to action per piece, and a person checks everything before it goes live. Your ad account, site and data stay yours.</p>
@@ -3135,7 +3301,7 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
       </details>
       <details>
         <summary>Do you work with agencies?<i aria-hidden="true"></i></summary>
-        <p class="faq__a">Yes. I&#x27;m available for agency white-label work and one-off projects as well as monthly ad management. <a class="ul" href="#contact" data-need="Not sure yet">Book a free call</a></p>
+        <p class="faq__a">Yes. I&#x27;m available for agency white-label work and one-off projects as well as monthly ad management. <a class="ul" href="#contact" data-need="Not sure yet">Talk white-label with me</a></p>
       </details>
   </div>
 </section>
@@ -3255,10 +3421,10 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 </main>
 
 <div class="dock" id="dock" aria-hidden="true">
-  <span class="dock__s" id="dockS"><i></i><span><b><span class="dock__lg">Already running Meta ads?</span><span class="dock__sm">Running Meta ads?</span></b><small>Free call, reply within a day</small></span></span>
+  <span class="dock__s" id="dockS"><i></i><span><b><span class="dock__lg">Already running Meta ads?</span><span class="dock__sm">Running ads?</span></b><small>Free call, reply within a day</small></span></span>
   <a class="dock__brief" id="dockAlt" href="#plate" data-audit tabindex="-1">Free ads score</a>
   <a class="btn btn--sig btn--sm edge" id="dockGo" href="#contact" tabindex="-1">
-    <span id="dockGoT">Book a free call</span>
+    <span id="dockGoT">Grow my revenue</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </a>
 </div>
@@ -3327,6 +3493,6 @@ document.addEventListener('click', function(e){
 }, true);
 </script>
 
-<script src="/assets/site.js?v=20261201k" defer></script>
+<script src="/assets/site.js?v=20261202g" defer></script>
 </body>
 </html>

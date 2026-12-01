@@ -109,22 +109,142 @@
       '</div>';
     }
 
-    var built = 0;
-    function build(){
-      var cols = Math.max(3, Math.ceil(window.innerWidth / 236) + 2);
-      if(cols === built) return;
-      built = cols; seed = 7;
-      var html = '';
-      for(var c = 0; c < cols; c++){
-        var set = '';
-        for(var k = 0; k < 5; k++) set += card(ADS[(c * 5 + k * 3) % ADS.length]);
-        html += '<div class="lib__col" style="--dur:' + (80 + (c * 17) % 50) + 's;margin-top:' + (-((c * 97) % 260)) + 'px">' + set + set + '</div>';
-      }
-      host.innerHTML = html;
+    /* ── Hero tunnel: still cards around the hero copy, Ozon style ──
+       Cards sit on an ellipse round the centre, each turned to face inward.
+       Every card is pushed outward until its on-screen box clears the hero
+       copy (eyebrow, headline, audit tool, buttons) with a margin, so nothing
+       ever sits on or in front of the copy. Cards that end up off screen are
+       hidden. They only move on scroll: each flies outward toward the viewer
+       at its own depth, which moves it away from the centre, never into it. */
+    var cards = [], wallVis = true, reduceWall = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var tun = document.createElement('div');
+    tun.className = 'tun';
+    host.innerHTML = '';
+    host.appendChild(tun);
+    host.classList.add('lib--ring');
+    if(host.parentNode) host.parentNode.classList.add('holo--ring');
+
+    function heroBox(){
+      var sel = ['.plate__meta', '#audHead', '#aud', '#plateCta'], box = null;
+      sel.forEach(function(q){
+        var el = document.querySelector(q);
+        if(!el || el.hidden) return;
+        var r = el.getBoundingClientRect();
+        if(!r.width) return;
+        box = box ? { l:Math.min(box.l, r.left), t:Math.min(box.t, r.top), r:Math.max(box.r, r.right), b:Math.max(box.b, r.bottom) } : { l:r.left, t:r.top, r:r.right, b:r.bottom };
+      });
+      return box;
     }
-    build();
-    var rt = 0;
-    addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(build, 200); }, { passive:true });
+    function hit1(r, b, pad){ return r.left < b.r + pad && r.right > b.l - pad && r.top < b.b + pad && r.bottom > b.t - pad; }
+    /* the copy block, plus the scroll cue as its own small zone */
+    function hits(r, b, pad){
+      if(hit1(r, b, pad)) return true;
+      var cue = document.querySelector('.plate > .cue'), q = cue && cue.getBoundingClientRect();
+      return !!(q && q.width && hit1(r, { l:q.left, t:q.top, r:q.right, b:q.bottom }, 12));
+    }
+    function setT(c, k, p){
+      var z = c.z + p * c.depth * 420, lift = p * c.depth * 60;
+      c.el.style.transform = 'translate3d(' + (c.x * k).toFixed(1) + 'px,' + (c.y * k - lift).toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateY(' + c.ry.toFixed(1) + 'deg) rotateX(' + c.rx.toFixed(1) + 'deg) rotateZ(' + c.rz.toFixed(1) + 'deg) translate(-50%,-50%)';
+    }
+    /* Ozon-style tunnel of plain ad photos. Two rings at different depths
+       around the copy, each photo angled toward the centre. A photo is pushed
+       outward until it clears the copy and the photos already placed, and is
+       kept only if at least 60% of it shows below the header. */
+    var PH = ['northside-barber-co','lumen-yoga-studio','brightwell-plumbing','copper-kettle-bakery','tidewater-homes','fernbrook-auto-care','moxie-strength-club','willow-lane-flowers','summit-roofing','saltline-coffee','harbor-smile-dental','ironleaf-landscaping','velvet-room-salon','bluecrest-mortgage','little-orbit-daycare','pinecrest-physio'];
+    var SHAPES = ['4/5', '1', '3/4', '5/4', '4/5', '1'];
+    function layTunnel(){
+      /* the copy is hidden while an audit runs; lay out again when it returns */
+      var pl = host.closest ? host.closest('.plate') : null;
+      if(pl && pl.classList.contains('is-audit')) return;
+      var vw = innerWidth, vh = host.clientHeight || innerHeight, phone = vw < 700;
+      var b = heroBox(), hr = host.getBoundingClientRect();
+      var cx = b ? (b.l + b.r) / 2 - hr.left : hr.width / 2, cy = b ? (b.t + b.b) / 2 - hr.top : hr.height / 2;
+      host.style.setProperty('--ox', cx + 'px');
+      host.style.setProperty('--oy', cy + 'px');
+      tun.innerHTML = '';
+      cards = [];
+      var hd = document.querySelector('header'), top = Math.max(hr.top, hd ? hd.getBoundingClientRect().bottom : 0);
+      var frame = { l:hr.left, t:top, r:hr.right, b:Math.min(hr.bottom, innerHeight) };
+      var placed = [];
+      function visFrac(r){
+        var w = Math.max(0, Math.min(r.right, frame.r) - Math.max(r.left, frame.l)), h = Math.max(0, Math.min(r.bottom, frame.b) - Math.max(r.top, frame.t));
+        return (w * h) / Math.max(1, (r.right - r.left) * (r.bottom - r.top));
+      }
+      function clear(r){
+        if(b && hits(r, b, 30)) return false;
+        for(var j = 0; j < placed.length; j++) if(hit1(r, placed[j], 12)) return false;
+        return true;
+      }
+      var base = phone ? Math.round(vw * .3) : Math.round(Math.max(170, Math.min(270, vw * .16)));
+      /* near ring first (big, at the screen edges), then a farther ring offset by half a step */
+      var rings = phone
+        ? [{ n:8, z:0, s:1, off:0 }, { n:8, z:-500, s:.85, off:.5 }]
+        : [{ n:10, z:0, s:1, off:0 }, { n:10, z:-650, s:.85, off:.5 }];
+      var ix = 0;
+      rings.forEach(function(ring){
+        for(var k = 0; k < ring.n && ix < PH.length * 2; k++){
+          var th = (k + ring.off) / ring.n * Math.PI * 2 + Math.PI / ring.n, sx = Math.cos(th), sy = Math.sin(th);
+          var adI = ix % PH.length, shape = SHAPES[ix % SHAPES.length];
+          var el = document.createElement('div');
+          el.className = 'tim';
+          el.setAttribute('data-i', String(adI));
+          el.style.setProperty('--w', Math.round(base * ring.s) + 'px');
+          el.style.setProperty('--ar', shape);
+          el.innerHTML = '<img src="/images/ads/' + PH[adI] + '.webp" alt="" loading="eager" decoding="async">';
+          tun.appendChild(el);
+          var c = { el:el, x:sx * vw * .2, y:sy * vh * .18, z:ring.z, ry:-sx * 48, rx:sy * 40, rz:sx * sy * 14 + Math.sin(k * 1.7) * 5, depth:1 };
+          var kk = 1, guard = 0, r;
+          setT(c, kk, 0); r = el.getBoundingClientRect();
+          while(!clear(r) && guard++ < 140){ kk += .04; setT(c, kk, 0); r = el.getBoundingClientRect(); }
+          c.k = kk;
+          if(!clear(r) || visFrac(r) < .6 || r.top < frame.t){ el.remove(); continue; }
+          placed.push({ l:r.left, t:r.top, r:r.right, b:r.bottom });
+          cards.push(c);
+          ix++;
+        }
+      });
+      paint();
+    }
+    function paint(){
+      var h = host.parentNode ? host.parentNode.getBoundingClientRect().height : innerHeight;
+      var p = reduceWall ? 0 : Math.max(0, Math.min(1, scrollY / Math.max(1, h)));
+      /* scroll scales the whole tunnel evenly about the copy's centre, so
+         photos move straight outward and gaps between them only grow */
+      tun.style.transform = 'scale3d(' + (1 + p * .9).toFixed(4) + ',' + (1 + p * .9).toFixed(4) + ',1)';
+    }
+    document.addEventListener('audit:reset', function(){ setTimeout(layTunnel, 80); });
+    /* fonts and the hero intro change the copy's size, so lay out once they settle */
+    layTunnel();
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(layTunnel, 50); });
+    addEventListener('load', function(){ setTimeout(layTunnel, 1700); });
+    var rt = 0, lastW = innerWidth;
+    addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ if(Math.abs(innerWidth - lastW) > 8 || scrollY < 40){ lastW = innerWidth; if(scrollY < 40) layTunnel(); } }, 200); }, { passive:true });
+    var ticking = false;
+    addEventListener('scroll', function(){
+      if(ticking || !wallVis) return; ticking = true;
+      requestAnimationFrame(function(){ ticking = false; paint(); });
+    }, { passive:true });
+    var tweens = [];
+
+    /* ── shared ad viewer: the full preview over a dark backdrop. It lives
+       in <body> because the stacked section cards are transformed, which
+       would trap a fixed element inside them. ── */
+    var vBox = $('#reelBox'), vIn = $('#reelBoxIn'), vLast = null;
+    if(vBox){
+      document.body.appendChild(vBox);
+      vBox.addEventListener('click', function(e){ if(e.target === vBox || e.target.closest('.reel__x')) closeAd(); });
+      document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !vBox.hidden) closeAd(); });
+    }
+    function showAd(i){
+      if(!vBox) return;
+      vLast = document.activeElement;
+      vIn.innerHTML = card(ADS[i]);
+      vBox.hidden = false;
+      vBox.querySelector('.reel__x').focus();
+      if(typeof track === 'function') track('Ad opened', { ad: ADS[i][0] });
+    }
+    function closeAd(){ vBox.hidden = true; if(vLast && vLast.focus) vLast.focus({ preventScroll:true }); }
+    host.addEventListener('click', function(e){ var el = e.target.closest('.lc, .tim'); if(el && el.hasAttribute('data-i')) showAd(+el.getAttribute('data-i')); });
     /* ── Ads we make: the same previews on a slow, tilted 3D ring ── */
     (function reel(){
       var stage = $('#reelStage'), ring = $('#reelRing'), box = $('#reelBox'), boxIn = $('#reelBoxIn');
@@ -183,7 +303,11 @@
         if(c.el.matches(':hover')) return;
         c.el.style.opacity = '0';
         setTimeout(function(){
-          var i = next; next = (next + 1) % ADS.length;
+          /* never show an ad that is already on screen */
+          var shown = items.map(function(x){ return +x.el.getAttribute('data-i'); });
+          var i = next, guard = 0;
+          while(shown.indexOf(i) > -1 && guard++ < ADS.length) i = (i + 1) % ADS.length;
+          next = (i + 1) % ADS.length;
           var tmp = document.createElement('div'); tmp.innerHTML = mini(i);
           var el = tmp.firstChild;
           el.style.setProperty('--w', c.el.style.getPropertyValue('--w'));
@@ -198,16 +322,8 @@
       var lw = innerWidth;
       addEventListener('resize', function(){ if(Math.abs(innerWidth - lw) > 40){ lw = innerWidth; lay(); } }, { passive:true });
 
-      /* tap an ad: open the full preview */
-      function open(i){
-        boxIn.innerHTML = card(ADS[i]);
-        box.hidden = false; box.querySelector('.reel__x').focus();
-        if(typeof track === 'function') track('Gallery ad opened');
-      }
-      function close(){ box.hidden = true; }
-      ring.addEventListener('click', function(e){ var el = e.target.closest('.lc'); if(el) open(+el.getAttribute('data-i')); });
-      box.addEventListener('click', function(e){ if(e.target === box || e.target.closest('.reel__x')) close(); });
-      document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !box.hidden) close(); });
+      /* tap an ad: open the full preview in the shared viewer */
+      ring.addEventListener('click', function(e){ var el = e.target.closest('.lc'); if(el) showAd(+el.getAttribute('data-i')); });
 
       if(reduce) return;
       var raf = 0, t0 = performance.now(), held = 0, pausedAt = 0, on = false, hover = false;
@@ -233,6 +349,8 @@
     if('IntersectionObserver' in window){
       new IntersectionObserver(function(es){
         host.style.setProperty('--play', es[0].isIntersecting ? 'running' : 'paused');
+        wallVis = es[0].isIntersecting;
+        tweens.forEach(function(t){ if(wallVis) t.resume(); else t.pause(); });
       }).observe(host);
     }
   })();
@@ -1270,7 +1388,6 @@
     /* scrub:true, not a number: a numeric scrub eases toward the scroll
        position and reads as lag */
     var HERO = { trigger:'#plate', start:'top top', end:'bottom top', scrub:true };
-    g.to('#adLib',       { yPercent:10, ease:'none', scrollTrigger:HERO });
     g.to('.holo__bloom', { yPercent:34, ease:'none', scrollTrigger:HERO });
 
     /* Pointer depth on the hero, desktop only. quickTo keeps one tween per
@@ -1343,6 +1460,52 @@
      Plain IntersectionObserver, no GSAP, so it works even if the CDN
      scripts never load. Shown once the hero is gone, hidden while the
      contact section is on screen. */
+  /* ══ Before you book: a real chat ══
+     The FAQ <details> list stays in the HTML for search engines and no-JS
+     visitors. With JS it becomes a conversation: questions wait as
+     quick-reply pills at the bottom; tapping one sends it as your message,
+     shows a typing indicator, then Elijah's answer, and the pill leaves. */
+  (function faqChat(){
+    var box = document.querySelector('.faq--chat');
+    if(!box) return;
+    var items = [].map.call(box.querySelectorAll('details'), function(d){
+      var q = d.querySelector('summary'), a = d.querySelector('.faq__a');
+      return { q:(q.textContent || '').trim(), a:a ? a.innerHTML : '' };
+    });
+    if(!items.length) return;
+    [].forEach.call(box.querySelectorAll('details'), function(d){ d.remove(); });
+    box.classList.add('is-live');
+    var log = document.createElement('div'); log.className = 'chat__log'; log.setAttribute('aria-live', 'polite');
+    var chips = document.createElement('div'); chips.className = 'chat__chips'; chips.setAttribute('aria-label', 'Questions you can ask');
+    box.appendChild(log); box.appendChild(chips);
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function bubble(cls, html){
+      var m = document.createElement('div'); m.className = 'msg ' + cls; m.innerHTML = html;
+      log.appendChild(m);
+      log.scrollTo({ top:log.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+      return m;
+    }
+    bubble('msg--el', '<span class="msg__who">Elijah</span>Hi, I&#x27;m Elijah. Tap a question below and I&#x27;ll answer it.');
+    items.forEach(function(it, i){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chat__chip'; b.textContent = it.q;
+      b.addEventListener('click', function(){
+        if(box.classList.contains('is-typing')) return;
+        b.remove();
+        bubble('msg--me', it.q.replace(/[&<>]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;' }[c]; }));
+        box.classList.add('is-typing');
+        var t = bubble('msg--el msg--typing', '<i></i><i></i><i></i>');
+        setTimeout(function(){
+          t.remove(); box.classList.remove('is-typing');
+          bubble('msg--el', '<span class="msg__who">Elijah</span>' + it.a);
+          if(!chips.children.length) chips.innerHTML = '<a class="chat__chip chat__chip--go" href="#contact" data-need="Paid social ads">Grow my revenue</a>';
+          if(typeof track === 'function') track('FAQ asked', { q:it.q });
+        }, reduce ? 0 : 750);
+      });
+      chips.appendChild(b);
+    });
+  })();
+
   (function dock(){
     var d = $('#dock'), hero = $('#plate'), contact = $('#contact');
     if(!d || !hero || !contact || !('IntersectionObserver' in window)) return;
@@ -1366,7 +1529,7 @@
       var b = document.createElement('b'); b.textContent = 'Auditing ' + nm;
       var sm = document.createElement('small'); sm.id = 'dockNote'; sm.textContent = 'Starting \u00b7 0%';
       sEl.appendChild(b); sEl.appendChild(sm);
-      alt.textContent = 'Book a free call'; asLink(alt, CAL, false); alt.removeAttribute('data-audit');
+      alt.textContent = 'Grow my revenue'; asLink(alt, CAL, false); alt.removeAttribute('data-audit');
       goT.textContent = 'View progress'; asLink(goA, '#audR', false); goA.removeAttribute('data-need');
     });
     document.addEventListener('audit:progress', function(e){
