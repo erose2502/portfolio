@@ -181,36 +181,26 @@
          photos at both edges, smaller ones further back in the middle, all
          turned toward the band's centre. */
       if(phone && b){
-        var bandT = b.b - hr.top + 26, bandH = Math.max(220, hr.height - bandT - 12);
-        var bx = hr.width / 2, by = bandT + bandH / 2;
-        host.style.setProperty('--ox', bx + 'px');
-        host.style.setProperty('--oy', by + 'px');
-        frame.b = hr.bottom;
-        /* [x of width, y of band, width of screen, depth, turn Y, tilt X] */
-        var SLOTS = [
-          [-.31, -.25, .36,    0,  34,  10, '4/5'], [ .31, -.23, .36,    0, -34,  10, '1'],
-          [ .00, -.30, .24, -320,   0,  14, '1'],   [ .00,  .05, .26, -260,   0,  -6, '4/5'],
-          [-.30,  .27, .34,    0,  32, -12, '1'],   [ .30,  .29, .34,    0, -32, -12, '4/5']
-        ];
-        SLOTS.forEach(function(s, i){
-          var el = document.createElement('div');
-          el.className = 'tim';
-          el.setAttribute('data-i', String(i % PH.length));
-          el.style.setProperty('--w', Math.round(vw * s[2]) + 'px');
-          el.style.setProperty('--ar', s[6]);
-          el.innerHTML = '<img src="/images/ads/' + PH[i] + '.webp" alt="" loading="eager" decoding="async">';
-          tun.appendChild(el);
-          var c = { el:el, x:s[0] * vw, y:s[1] * bandH, z:s[3], ry:s[4], rx:s[5], rz:(s[0] < 0 ? -1 : 1) * (i % 3) * 2, depth:1 }, r;
-          setT(c, 1, 0); r = el.getBoundingClientRect();
-          /* nudge down, never up toward the copy, until it clears */
-          var guard = 0;
-          while(!clear(r) && guard++ < 30){ c.y += 8; setT(c, 1, 0); r = el.getBoundingClientRect(); }
-          if(!clear(r) || visFrac(r) < .55){ el.remove(); return; }
-          c.k = 1;
-          placed.push({ l:r.left, t:r.top, r:r.right, b:r.bottom });
-          cards.push(c);
+        /* Phones: a flat two-row marquee of ad photos in the band under the
+           buttons. Same size, no perspective, so nothing warps or crops. */
+        var bandT = b.b - hr.top + 28;
+        var mq = document.createElement('div');
+        mq.className = 'mq';
+        mq.style.top = bandT + 'px';
+        var half = Math.ceil(PH.length / 2);
+        [PH.slice(0, half), PH.slice(half)].forEach(function(list, ri){
+          var row = document.createElement('div');
+          row.className = 'mq__row' + (ri ? ' mq__row--rev' : '');
+          var html = '';
+          for(var rep = 0; rep < 2; rep++) list.forEach(function(name, j){
+            var i = ri * half + j;
+            html += '<div class="tim" data-i="' + i + '"' + (rep ? ' aria-hidden="true"' : '') + '><img src="/images/ads/' + name + '.webp" alt="" loading="' + (j < 3 ? 'eager' : 'lazy') + '" decoding="async"></div>';
+          });
+          row.innerHTML = html;
+          mq.appendChild(row);
         });
-        paint();
+        tun.appendChild(mq);
+        tun.style.transform = '';
         return;
       }
       var base = Math.round(Math.max(170, Math.min(270, vw * .16)));
@@ -244,6 +234,7 @@
       paint();
     }
     function paint(){
+      if(innerWidth < 700){ tun.style.transform = ''; return; }
       var h = host.parentNode ? host.parentNode.getBoundingClientRect().height : innerHeight;
       var p = reduceWall ? 0 : Math.max(0, Math.min(1, scrollY / Math.max(1, h)));
       /* scroll scales the whole tunnel evenly about the copy's centre, so
