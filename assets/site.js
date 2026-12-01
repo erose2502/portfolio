@@ -88,7 +88,7 @@
     var seed = 7;
     var rnd = function(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-    function card(a){
+    function card(a, mini){
       var ar = a[8] === 'Video' ? '4/5' : a[8] === 'Carousel' ? '1' : '1.91/1';
       var slug = a[0].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       var ph = PHOTOS.indexOf(slug) > -1;
@@ -100,7 +100,7 @@
         '<div class="lc__h"><span class="lc__av">' + esc(a[0].charAt(0)) + '</span>' +
           '<span class="lc__id"><b>' + esc(a[0]) + '</b><small>Sponsored &middot; ' + svg('globe') + '</small></span>' +
           '<span class="lc__more">' + svg('dots') + svg('x') + '</span></div>' +
-        '<p class="lc__body">' + esc(a[1]) + '</p>' +
+        '<p class="lc__body">' + (function(t, cap){ return t.length > cap + 4 ? esc(t.slice(0, t.lastIndexOf(' ', cap))) + '&hellip; <i>See more</i>' : esc(t); })(a[1], mini ? 40 : 86) + '</p>' +
         '<div class="lc__cr">' + media + '</div>' +
         '<div class="lc__cta"><span><small>' + esc(a[3]) + '</small><b>' + esc(a[2]) + '</b></span><em>' + esc(a[4]) + '</em></div>' +
         '<div class="lc__rx"><span><span class="lc__ic"><i class="lk">' + svg('like') + '</i><i class="lv">' + svg('heart') + '</i></span>' + likes + '</span>' +
@@ -125,6 +125,82 @@
     build();
     var rt = 0;
     addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(build, 200); }, { passive:true });
+    /* ── Ads we make: the same previews on a slow, tilted 3D ring ── */
+    (function reel(){
+      var stage = $('#reelStage'), ring = $('#reelRing'), box = $('#reelBox'), boxIn = $('#reelBoxIn');
+      if(!stage || !ring) return;
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var items = [], rx = 0, ry = 0, fadeAt = .66;
+      function lay(){
+        var phone = innerWidth < 700, n = phone ? 8 : 14;
+        fadeAt = innerWidth <= 900 ? .5 : .66;
+        var w = stage.clientWidth, h = stage.clientHeight;
+        rx = phone ? w * .62 : Math.min(w * .5, 760);
+        ry = phone ? h * .33 : h * .29;
+        seed = 11;
+        ring.innerHTML = ADS.slice(0, n).map(function(a){ return card(a, true).replace('class="lc', 'class="lc lc--mini'); }).join('');
+        var cw = phone ? 124 : Math.round(Math.max(140, Math.min(180, w / 8, h * .33)));
+        items = [].map.call(ring.children, function(el, i){
+          el.style.setProperty('--w', cw + 'px');
+          el.setAttribute('data-i', i);
+          return { el:el, base:i / n * Math.PI * 2 - Math.PI / 2, lean:Math.sin(i * 1.9) * 8, tilt:30 + Math.cos(i * 1.3) * 8 };
+        });
+        /* keep the lower arc inside the stage so no card reaches the calculator:
+           the deepest card sits at ry * 1.05 * 1.3 below centre, grown ~12% by
+           perspective, plus half its own height */
+        var tallest = 0;
+        items.forEach(function(c){ tallest = Math.max(tallest, c.el.offsetHeight); });
+        ryLow = Math.max(40, Math.min(ry * 1.05, (h / 2 - tallest * .62 - 12) / 1.3));
+        place(0);
+      }
+      var ryLow = 0;
+      function place(t){
+        var spin = t * 2 * Math.PI / 140000;
+        for(var i = 0; i < items.length; i++){
+          var c = items[i], a = c.base + spin, sx = Math.cos(a), sy = Math.sin(a);
+          /* the top arc rides higher than the bottom one so the centre copy stays clear */
+          var push = 1 + .3 * (1 - Math.abs(sx));   /* cards near the vertical axis swing wide of the copy */
+          c.el.style.transform = 'translate3d(' + (sx * rx).toFixed(1) + 'px,' + (sy * (sy < 0 ? ry * 1.18 : ryLow) * push).toFixed(1) + 'px,' + (sy * 120).toFixed(1) + 'px)' +
+            ' rotateY(' + (-sx * c.tilt).toFixed(2) + 'deg) rotateX(' + (sy * c.tilt * .7).toFixed(2) + 'deg) rotateZ(' + (sx * sy * 14 + c.lean).toFixed(2) + 'deg) translate(-50%,-50%)';
+          c.el.style.zIndex = Math.round((sy + 1) * 50);
+          var ax = Math.abs(sx);
+          c.el.style.opacity = ax < fadeAt ? Math.max(0, (ax - (fadeAt - .26)) / .26).toFixed(2) : '1';
+          c.el.style.pointerEvents = ax < fadeAt - .16 ? 'none' : '';
+        }
+      }
+      lay();
+      var lw = innerWidth;
+      addEventListener('resize', function(){ if(Math.abs(innerWidth - lw) > 40){ lw = innerWidth; lay(); } }, { passive:true });
+
+      /* tap an ad: open the full preview */
+      function open(i){
+        boxIn.innerHTML = card(ADS[i]);
+        box.hidden = false; box.querySelector('.reel__x').focus();
+        if(typeof track === 'function') track('Gallery ad opened');
+      }
+      function close(){ box.hidden = true; }
+      ring.addEventListener('click', function(e){ var el = e.target.closest('.lc'); if(el) open(+el.getAttribute('data-i')); });
+      box.addEventListener('click', function(e){ if(e.target === box || e.target.closest('.reel__x')) close(); });
+      document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !box.hidden) close(); });
+
+      if(reduce) return;
+      var raf = 0, t0 = performance.now(), held = 0, pausedAt = 0, on = false, hover = false;
+      function tick(now){ place(now - t0 - held); raf = requestAnimationFrame(tick); }
+      function run(go){
+        if(go === on) return; on = go;
+        if(go){ held += pausedAt ? performance.now() - pausedAt : 0; raf = requestAnimationFrame(tick); }
+        else { pausedAt = performance.now(); cancelAnimationFrame(raf); }
+      }
+      var vis = false;
+      function sync(){ run(vis && !hover && !document.hidden && box.hidden); }
+      if('IntersectionObserver' in window) new IntersectionObserver(function(es){ vis = es[0].isIntersecting; sync(); }).observe(stage);
+      else { vis = true; sync(); }
+      ring.addEventListener('pointerenter', function(){ hover = true; sync(); });
+      ring.addEventListener('pointerleave', function(){ hover = false; sync(); });
+      document.addEventListener('visibilitychange', sync);
+      new MutationObserver(sync).observe(box, { attributes:true, attributeFilter:['hidden'] });
+    })();
+
 
     /* pause the drift while the hero is off screen */
     if('IntersectionObserver' in window){
@@ -132,6 +208,33 @@
         host.style.setProperty('--play', es[0].isIntersecting ? 'running' : 'paused');
       }).observe(host);
     }
+  })();
+
+  /* ══ Elijah x Plaith cost calculator ══
+     Plaith's published prices: plan (less 5% or 10% for a 6 or 12 month
+     term), a management fee on the ad budget (10% up to $2,250, 8% up to
+     $5,500, 6% above) and the ad budget itself, paid to Meta. Setup is a
+     one-time $1,699. The total is an estimate and the page says so. */
+  (function calc(){
+    var root = $('#calc');
+    if(!root) return;
+    var bIn = $('#calcB');
+    var fmt = function(n){ return '$' + Math.round(n).toLocaleString('en-US'); };
+    function rate(b){ return b <= 2250 ? .10 : b <= 5500 ? .08 : .06; }
+    function run(){
+      var b = +bIn.value || 0;
+      var pl = root.querySelector('input[name="cplan"]:checked'), tm = root.querySelector('input[name="cterm"]:checked');
+      var plan = +pl.value * (1 - +tm.value), fee = b * rate(b), tot = plan + fee + b;
+      $('#calcBV').textContent = fmt(b);
+      $('#calcT').textContent = fmt(tot);
+      $('#calcBr').textContent = fmt(plan) + ' ' + pl.getAttribute('data-n') + ' + ' + fmt(fee) + ' management + ' + fmt(b) + ' ads';
+      bIn.style.background = '';
+      var go = $('#calcGo');
+      if(go) go.setAttribute('data-calc', pl.getAttribute('data-n') + ', ' + fmt(b) + ' ad budget, about ' + fmt(tot) + ' a month');
+    }
+    root.addEventListener('input', run);
+    root.addEventListener('change', run);
+    run();
   })();
 
   /* ══ Booking panel ══
