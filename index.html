@@ -7,7 +7,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#EDEAE3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E0E13" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="images/favicon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/images/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 
 <link rel="canonical" href="https://www.elijahrose.us/">
 <meta property="og:type" content="website">
@@ -2812,10 +2816,12 @@ html.stack-measure .card{position:relative !important;top:auto !important;transf
 .msg--typing i:nth-child(2){animation-delay:.15s} .msg--typing i:nth-child(3){animation-delay:.3s}
 @keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .chat__chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:12px 0 2px;border-top:1px solid var(--hair);max-height:40%;overflow-y:auto}
-.chat__chip{padding:9px 15px;border-radius:var(--r-full);font-size:13.5px;font-weight:600;color:#1B3BFF;background:transparent;border:1.5px solid rgba(27,59,255,.45);
+.chat__chip{padding:9px 15px;border-radius:var(--r-full);font-size:13.5px;font-weight:600;color:var(--accent);background:transparent;border:1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
   cursor:pointer;transition:background-color var(--t-micro) var(--ease),color var(--t-micro) var(--ease)}
-.chat__chip:hover,.chat__chip:focus-visible{background:#1B3BFF;color:#fff;outline:none}
-.chat__chip--go{background:#1B3BFF;color:#fff;text-decoration:none}
+.chat__chip:hover,.chat__chip:focus-visible{background:var(--accent);color:#fff;outline:none}
+.chat__chip--go{background:var(--accent);color:#fff;text-decoration:none}
+/* dark mode: the lifted accent is light, so text on a filled pill goes dark */
+html[data-theme="dark"] .chat__chip:hover,html[data-theme="dark"] .chat__chip:focus-visible,html[data-theme="dark"] .chat__chip--go{color:#0B0C10}
 .faq--chat.is-typing .chat__chip{opacity:.5;pointer-events:none}
 @media(prefers-reduced-motion:reduce){ .msg{animation:none} }
 
