@@ -864,31 +864,6 @@
 
 
 
-  /* ── masthead CTA menu ──
-     Hover/focus is handled in CSS. This only covers the cases CSS can't:
-     touch (no hover), Escape, and clicking away. */
-  var mast = $('#mast'), mastTrigger = $('#mastTrigger');
-  if(mast && mastTrigger){
-    var noHover = function(){ return matchMedia('(hover: none)').matches; };
-    var closeMast = function(){
-      mast.classList.remove('open');
-      mastTrigger.setAttribute('aria-expanded','false');
-    };
-    mastTrigger.addEventListener('click', function(e){
-      if(!noHover()) return;          /* pointer devices: let the link work */
-      e.preventDefault();             /* first tap opens instead of jumping */
-      var open = !mast.classList.contains('open');
-      mast.classList.toggle('open', open);
-      mastTrigger.setAttribute('aria-expanded', String(open));
-    });
-    document.addEventListener('click', function(e){
-      if(!mast.contains(e.target)) closeMast();
-    });
-    document.addEventListener('keydown', function(e){
-      if(e.key === 'Escape') closeMast();
-    });
-  }
-
   /* ── nav ── */
   var nav = $('#nav'), burger = $('#burger'), sheet = $('#sheet');
   /* The nav only takes on a surface once it has left the hero — over the
@@ -2066,7 +2041,7 @@
    whichever agent is on screen. */
 (function(){
   'use strict';
-  var vids = [].slice.call(document.querySelectorAll('.work__vid'));
+  var vids = [].slice.call(document.querySelectorAll('.work__vid, .cap__v'));
   if(!vids.length) return;
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches ||
               (navigator.connection && navigator.connection.saveData);
@@ -2093,8 +2068,32 @@
     v.addEventListener('playing', sync);
   });
 
-  function play(v){ var p = v.play(); if(p && p.catch) p.catch(function(){}); }
-  if(!('IntersectionObserver' in window)){ vids.forEach(play); return; }
+  /* Autoplay can be refused even for muted video (iOS Low Power Mode).
+     Then the frame shows a play button, the first tap anywhere retries
+     every clip on screen, and a tap on a clip plays it instead of
+     following its link. */
+  var blocked = false;
+  function box(v){ return v.parentNode; }
+  function play(v){
+    var p = v.play();
+    if(p && p.then) p.then(function(){ box(v).classList.remove('is-tap'); }, function(err){
+      if(err && err.name === 'NotAllowedError'){ blocked = true; box(v).classList.add('is-tap'); }
+    });
+  }
+  function retry(){
+    if(!blocked) return;
+    vids.forEach(function(v){ if(v._inView && v.paused) play(v); });
+  }
+  document.addEventListener('touchend', retry, { passive: true });
+  document.addEventListener('click', retry, true);
+  vids.forEach(function(v){
+    box(v).addEventListener('click', function(e){
+      if(!box(v).classList.contains('is-tap')) return;
+      e.preventDefault();
+      play(v);
+    });
+  });
+  if(!('IntersectionObserver' in window)){ vids.forEach(function(v){ v._inView = true; play(v); }); return; }
   var io = new IntersectionObserver(function(es){
     es.forEach(function(e){
       e.target._inView = e.isIntersecting;
