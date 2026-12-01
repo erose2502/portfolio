@@ -761,31 +761,6 @@
 
 
 
-  /* ── masthead CTA menu ──
-     Hover/focus is handled in CSS. This only covers the cases CSS can't:
-     touch (no hover), Escape, and clicking away. */
-  var mast = $('#mast'), mastTrigger = $('#mastTrigger');
-  if(mast && mastTrigger){
-    var noHover = function(){ return matchMedia('(hover: none)').matches; };
-    var closeMast = function(){
-      mast.classList.remove('open');
-      mastTrigger.setAttribute('aria-expanded','false');
-    };
-    mastTrigger.addEventListener('click', function(e){
-      if(!noHover()) return;          /* pointer devices: let the link work */
-      e.preventDefault();             /* first tap opens instead of jumping */
-      var open = !mast.classList.contains('open');
-      mast.classList.toggle('open', open);
-      mastTrigger.setAttribute('aria-expanded', String(open));
-    });
-    document.addEventListener('click', function(e){
-      if(!mast.contains(e.target)) closeMast();
-    });
-    document.addEventListener('keydown', function(e){
-      if(e.key === 'Escape') closeMast();
-    });
-  }
-
   /* ── nav ── */
   var nav = $('#nav'), burger = $('#burger'), sheet = $('#sheet');
   /* The nav only takes on a surface once it has left the hero — over the
