@@ -130,43 +130,69 @@
       var stage = $('#reelStage'), ring = $('#reelRing'), box = $('#reelBox'), boxIn = $('#reelBoxIn');
       if(!stage || !ring) return;
       var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var items = [], rx = 0, ry = 0, fadeAt = .66;
+      /* Fixed slots around the calculator, Ozon style: a column or two of
+         cards on each side, tilted toward the centre, floating gently. Slots
+         are sized from the measured card and calculator so nothing overlaps;
+         every few seconds one slot fades to another ad so all of them show. */
+      var items = [], next = 0, mini = function(i){ return card(ADS[i], true).replace('class="lc', 'class="lc lc--mini'); };
       function lay(){
-        var phone = innerWidth < 700, n = phone ? 8 : 14;
-        fadeAt = innerWidth <= 900 ? .5 : .66;
-        var w = stage.clientWidth, h = stage.clientHeight;
-        rx = phone ? w * .62 : Math.min(w * .5, 760);
-        ry = phone ? h * .33 : h * .29;
+        var w = stage.clientWidth, h = stage.clientHeight, phone = innerWidth <= 900;
+        var calc = $('#calc'), half = calc && !phone ? calc.getBoundingClientRect().width / 2 : 0;
+        var cw = phone ? Math.min(150, Math.round((w - 40) / 2)) : Math.round(Math.max(140, Math.min(176, w / 8)));
+        var gap = phone ? 20 : 26;
+        if(!phone) stage.style.minHeight = '';
         seed = 11;
-        ring.innerHTML = ADS.slice(0, n).map(function(a){ return card(a, true).replace('class="lc', 'class="lc lc--mini'); }).join('');
-        var cw = phone ? 124 : Math.round(Math.max(140, Math.min(180, w / 8, h * .33)));
-        items = [].map.call(ring.children, function(el, i){
+        /* measure one card at this width */
+        ring.innerHTML = mini(0);
+        ring.firstChild.style.setProperty('--w', cw + 'px');
+        var H = ring.firstChild.offsetHeight;
+        var slots = [];
+        if(phone){
+          /* two rows of two: grow the stage to fit them */
+          stage.style.minHeight = Math.ceil(2 * H + gap + 36) + 'px';
+          h = stage.clientHeight;
+          var px = cw / 2 + gap / 2 + 4, py = H / 2 + gap / 2 + 4;
+          slots = [[-px,-py,8,-2],[px,-py,-8,2],[-px,py,8,1.5],[px,py,-8,-1.5]];
+        } else {
+          var ix = half + gap + cw / 2 + 10, ox = ix + cw + gap;
+          var iy = Math.max(0, Math.min(H / 2 + gap / 2, h / 2 - H / 2 - 8));
+          var st = Math.max(0, Math.min(H * .14, h / 2 - iy - H / 2 - 14));
+          slots = [[-ix,-iy-st,18,-3],[-ix,iy-st,18,2],[ix,-iy+st,-18,3],[ix,iy+st,-18,-2]];
+          if(ox + cw * .2 < w / 2) slots.push([-ox,-iy+st,28,2],[-ox,iy+st,28,-3],[ox,-iy-st,-28,-2],[ox,iy-st,-28,3]);
+        }
+        ring.innerHTML = slots.map(function(sl, k){ return mini(k % ADS.length); }).join('');
+        next = slots.length % ADS.length;
+        items = [].map.call(ring.children, function(el, k){
           el.style.setProperty('--w', cw + 'px');
-          el.setAttribute('data-i', i);
-          return { el:el, base:i / n * Math.PI * 2 - Math.PI / 2, lean:Math.sin(i * 1.9) * 8, tilt:30 + Math.cos(i * 1.3) * 8 };
+          el.setAttribute('data-i', k % ADS.length);
+          var sl = slots[k];
+          return { el:el, x:sl[0], y:sl[1], ry:sl[2], rz:sl[3], z:Math.abs(sl[2]) > 20 ? 40 : 0, ph:k * 1.7 };
         });
-        /* keep the lower arc inside the stage so no card reaches the calculator:
-           the deepest card sits at ry * 1.05 * 1.3 below centre, grown ~12% by
-           perspective, plus half its own height */
-        var tallest = 0;
-        items.forEach(function(c){ tallest = Math.max(tallest, c.el.offsetHeight); });
-        ryLow = Math.max(40, Math.min(ry * 1.05, (h / 2 - tallest * .62 - 12) / 1.3));
         place(0);
       }
-      var ryLow = 0;
       function place(t){
-        var spin = t * 2 * Math.PI / 140000;
         for(var i = 0; i < items.length; i++){
-          var c = items[i], a = c.base + spin, sx = Math.cos(a), sy = Math.sin(a);
-          /* the top arc rides higher than the bottom one so the centre copy stays clear */
-          var push = 1 + .3 * (1 - Math.abs(sx));   /* cards near the vertical axis swing wide of the copy */
-          c.el.style.transform = 'translate3d(' + (sx * rx).toFixed(1) + 'px,' + (sy * (sy < 0 ? ry * 1.18 : ryLow) * push).toFixed(1) + 'px,' + (sy * 120).toFixed(1) + 'px)' +
-            ' rotateY(' + (-sx * c.tilt).toFixed(2) + 'deg) rotateX(' + (sy * c.tilt * .7).toFixed(2) + 'deg) rotateZ(' + (sx * sy * 14 + c.lean).toFixed(2) + 'deg) translate(-50%,-50%)';
-          c.el.style.zIndex = Math.round((sy + 1) * 50);
-          var ax = Math.abs(sx);
-          c.el.style.opacity = ax < fadeAt ? Math.max(0, (ax - (fadeAt - .26)) / .26).toFixed(2) : '1';
-          c.el.style.pointerEvents = ax < fadeAt - .16 ? 'none' : '';
+          var c = items[i], bob = Math.sin(t / 2600 + c.ph) * 6;
+          c.el.style.transform = 'translate3d(' + c.x.toFixed(1) + 'px,' + (c.y + bob).toFixed(1) + 'px,' + c.z + 'px) rotateY(' + c.ry + 'deg) rotateZ(' + c.rz + 'deg) translate(-50%,-50%)';
         }
+      }
+      /* fade one slot to the next ad in the deck */
+      function swap(){
+        if(!items.length) return;
+        var c = items[Math.floor(Math.random() * items.length)];
+        if(c.el.matches(':hover')) return;
+        c.el.style.opacity = '0';
+        setTimeout(function(){
+          var i = next; next = (next + 1) % ADS.length;
+          var tmp = document.createElement('div'); tmp.innerHTML = mini(i);
+          var el = tmp.firstChild;
+          el.style.setProperty('--w', c.el.style.getPropertyValue('--w'));
+          el.setAttribute('data-i', i);
+          el.style.transform = c.el.style.transform;
+          el.style.opacity = '0';
+          ring.replaceChild(el, c.el); c.el = el;
+          requestAnimationFrame(function(){ el.style.opacity = '1'; });
+        }, 460);
       }
       lay();
       var lw = innerWidth;
@@ -185,7 +211,8 @@
 
       if(reduce) return;
       var raf = 0, t0 = performance.now(), held = 0, pausedAt = 0, on = false, hover = false;
-      function tick(now){ place(now - t0 - held); raf = requestAnimationFrame(tick); }
+      var lastSwap = 0;
+      function tick(now){ var t = now - t0 - held; place(t); if(t - lastSwap > 3200){ lastSwap = t; swap(); } raf = requestAnimationFrame(tick); }
       function run(go){
         if(go === on) return; on = go;
         if(go){ held += pausedAt ? performance.now() - pausedAt : 0; raf = requestAnimationFrame(tick); }
