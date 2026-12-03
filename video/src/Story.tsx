@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Img, interpolate, Sequence, staticFile, useCurrentFrame, Easing} from 'remotion';
+import {AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, Easing} from 'remotion';
 import {C, Captions, FilmLook, Label, rise, SANS, SERIF, Shot, useInOut, useLayout} from './ui';
 import {f, s, y, TOTAL_SECONDS, VO_2027_AT, VO_STORY_AT} from './timing';
 
@@ -98,54 +98,107 @@ const Phones: React.FC<{d: number; a: string; b: string; kicker: string; title: 
   );
 };
 
-/* ───────── six systems ───────── */
-// only projects that are live today (matches the portfolio site)
-const SYSTEMS = ['Kazi Orchestrate', 'Kazi Coder', 'Everon', 'Rhema', 'Meguaz'];
+/* ───────── six systems → the live projects, as the site's work cards ───────── */
+// only projects that are live today; media and copy come from the portfolio site
+type Proj = {name: string; kicker: string; note: string; icon: string; ib: string; video?: string; startSec?: number; img?: string; pos?: string};
+const PROJECTS: Proj[] = [
+  {name: 'Kazi Orchestrate', kicker: 'AI agents', note: 'Three agents, one job each.', icon: 'work/kazi-icon.webp', ib: '#000', video: 'work/work-agents.mp4', startSec: 1},
+  {name: 'Meguaz', kicker: 'AI travel', note: 'Your whole trip, door to door.', icon: 'work/meguaz-icon.webp', ib: '#fff', video: 'work/work-meguaz.mp4', startSec: 8},
+  {name: 'Kazi Coder', kicker: 'AI coding agent', note: 'A VS Code agent with memory.', icon: 'work/kazi-icon.webp', ib: '#000', img: 'photos/kazi-crew.jpg', pos: 'center 72%'},
+  {name: 'Everon', kicker: 'AI career coach', note: 'Resume, coaching and live voice.', icon: 'work/everon-icon.webp', ib: '#fff', img: 'photos/everon-proto.jpg', pos: 'center 35%'},
+  {name: 'Rhema', kicker: 'AI companion', note: 'A mobile-first spiritual companion.', icon: 'work/rhema-logo.webp', ib: '#fff', img: 'work/rhema.webp', pos: 'left top'},
+];
+
+const WorkCard: React.FC<{p: Proj; at: number; w: number; mediaH: number; showNote: boolean}> = ({p, at, w, mediaH, showNote}) => {
+  const frame = useCurrentFrame();
+  const {u} = useLayout();
+  const t = frame - at;
+  const z = interpolate(t, [0, 150], [1.12, 1.0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return (
+    <div style={{width: w, ...rise(frame, at, 60, 18)}}>
+      <div
+        style={{
+          position: 'relative', height: mediaH, borderRadius: 28 * u, overflow: 'hidden', background: '#14141A',
+          border: '1px solid rgba(244,243,239,.14)', boxShadow: '0 30px 70px -30px rgba(0,0,0,.8)',
+        }}
+      >
+        {p.video ? (
+          <Sequence from={at} layout="none">
+            <OffthreadVideo src={staticFile(p.video)} startFrom={Math.round((p.startSec ?? 0) * 30)} muted
+              style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1 + (z - 1) * 0.4})`}} />
+          </Sequence>
+        ) : (
+          <Img src={staticFile(p.img!)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: p.pos, transform: `scale(${z})`, transformOrigin: 'top left'}} />
+        )}
+        <div style={{position: 'absolute', top: 16 * u, left: 16 * u, display: 'flex', alignItems: 'center', gap: 8 * u, padding: `${6 * u}px ${14 * u}px`, borderRadius: 999,
+          background: 'rgba(11,11,16,.55)', border: '1px solid rgba(255,255,255,.22)', fontFamily: SANS, fontSize: 18 * u, fontWeight: 600, color: '#fff'}}>
+          <span style={{width: 9 * u, height: 9 * u, borderRadius: 99, background: C.live, boxShadow: `0 0 ${10 * u}px ${C.live}`}} />Live
+        </div>
+      </div>
+      <div style={{marginTop: 18 * u}}>
+        <div style={{fontFamily: SANS, fontSize: 16 * u, fontWeight: 700, letterSpacing: 3 * u, textTransform: 'uppercase', color: C.muted}}>{p.kicker}</div>
+        <div style={{display: 'flex', alignItems: 'center', gap: 12 * u, marginTop: 8 * u, fontFamily: SERIF, fontSize: 40 * u, lineHeight: 1.05, color: C.ink, whiteSpace: 'nowrap'}}>
+          <span style={{flex: 'none', width: 44 * u, height: 44 * u, borderRadius: 11 * u, background: p.ib, border: '1px solid rgba(255,255,255,.16)', display: 'grid', placeItems: 'center', overflow: 'hidden'}}>
+            <Img src={staticFile(p.icon)} style={{width: '80%', height: '80%', objectFit: 'contain'}} />
+          </span>
+          {p.name}
+        </div>
+        {showNote && <div style={{marginTop: 8 * u, fontFamily: SANS, fontSize: 19 * u, lineHeight: 1.4, color: C.ink2}}>{p.note}</div>}
+      </div>
+    </div>
+  );
+};
+
 const Six: React.FC<{d: number}> = ({d}) => {
   const frame = useCurrentFrame();
-  const {portrait, u} = useLayout();
-  const o = useInOut(d, 8, 8);
+  const {portrait, u, width, height} = useLayout();
+  const o = useInOut(d, 8, 10);
   const rel = (sec: number) => f(s(sec)) - f(s(36.95));
-  const n = Math.round(interpolate(frame, [rel(37.2), rel(38.6)], [1, 6], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}));
-  const solo = interpolate(frame, [rel(40.2), rel(40.2) + 6], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+  const n = Math.round(interpolate(frame, [rel(37.2), rel(38.6)], [1, 6], clamp));
+  // the big number lifts into a header, then the cards come up beneath it
+  const lift = interpolate(frame, [rel(38.9), rel(39.6)], [0, 1], {...clamp, easing: ease});
+  const solo = interpolate(frame, [rel(40.2), rel(40.2) + 6], [0, 1], clamp);
+  const cardsAt = rel(39.4);
+
+  const pad = (portrait ? 56 : 90) * u, gap = (portrait ? 36 : 28) * u;
+  const cols = portrait ? 2 : 5;
+  const cardW = (width - pad * 2 - gap * (cols - 1)) / cols;
+  const mediaH = portrait ? 300 * u : 420 * u;
+  const headTop = portrait ? 150 * u : 70 * u;
+  const headScale = interpolate(lift, [0, 1], [1, portrait ? 0.42 : 0.36]);
+  const centerY = height / 2 - (portrait ? 330 : 300) * u;
+  const headY = interpolate(lift, [0, 1], [centerY, headTop]);
+
   return (
     <AbsoluteFill style={{background: C.bg, opacity: o}}>
-      <AbsoluteFill style={{opacity: 0.14, transform: `scale(${interpolate(frame, [0, d], [1.1, 1])})`, filter: 'blur(6px)'}}>
-        <Img src={staticFile('photos/kazi.webp')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-      </AbsoluteFill>
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(11,11,16,.6), rgba(11,11,16,.95))'}} />
-      <AbsoluteFill style={{flexDirection: portrait ? 'column' : 'row', alignItems: 'center', justifyContent: 'center', gap: (portrait ? 30 : 110) * u, padding: 80 * u}}>
-        <div style={{textAlign: 'center', ...rise(frame, 0)}}>
-          <div style={{fontFamily: SERIF, fontSize: (portrait ? 420 : 460) * u, lineHeight: 0.85, color: C.ink}}>{n}</div>
-          <div style={{fontFamily: SANS, fontSize: 34 * u, letterSpacing: 8 * u, textTransform: 'uppercase', color: C.ink2}}>AI systems · 12 months</div>
-          <div
-            style={{
-              display: 'inline-block', marginTop: 30 * u, fontFamily: SERIF, fontStyle: 'italic', fontSize: 96 * u, color: C.accent, opacity: solo,
-              transform: `scale(${interpolate(solo, [0, 1], [1.6, 1])}) rotate(-4deg)`, border: `${3 * u}px solid ${C.accent}`, borderRadius: 18 * u, padding: `0 ${34 * u}px`,
-            }}
-          >
-            Solo.
-          </div>
-        </div>
-        <div style={{display: 'flex', flexDirection: 'column', gap: 18 * u, alignItems: portrait ? 'center' : 'flex-start'}}>
-          <div style={{...rise(frame, rel(37.3), 20, 12), fontFamily: SANS, fontSize: 26 * u, letterSpacing: 6 * u, textTransform: 'uppercase', color: C.ink2, marginBottom: 6 * u}}>
-            <span style={{display: 'inline-block', width: 12 * u, height: 12 * u, borderRadius: 99, background: C.live, marginRight: 12 * u, boxShadow: `0 0 ${12 * u}px ${C.live}`}} />
-            Live today
-          </div>
-          {SYSTEMS.map((name, i) => (
-            <div
-              key={name}
-              style={{
-                ...rise(frame, rel(37.5) + i * 5, 30, 14), fontFamily: SANS, fontWeight: 500, fontSize: (portrait ? 40 : 38) * u, color: C.ink,
-                background: 'rgba(244,243,239,.07)', border: '1px solid rgba(244,243,239,.16)', borderRadius: 999, padding: `${12 * u}px ${30 * u}px`,
-              }}
-            >
-              <span style={{color: C.accent, marginRight: 14 * u}}>0{i + 1}</span>
-              {name}
-            </div>
-          ))}
-        </div>
-      </AbsoluteFill>
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 0%, rgba(100,122,255,.16), rgba(11,11,16,0) 60%)'}} />
+      {/* header: 6 · AI systems · 12 months · Solo */}
+      <div style={{position: 'absolute', left: 0, right: 0, top: headY, display: 'flex', flexDirection: 'column', alignItems: 'center', transformOrigin: 'top center', transform: `scale(${headScale})`, opacity: interpolate(frame, [0, 10], [0, 1], {extrapolateRight: 'clamp'})}}>
+        <div style={{fontFamily: SERIF, fontSize: 460 * u, lineHeight: 0.85, color: C.ink}}>{n}</div>
+        <div style={{fontFamily: SANS, fontSize: 34 * u * (1 + lift * 1.4), letterSpacing: 8 * u, textTransform: 'uppercase', color: C.ink2, whiteSpace: 'nowrap'}}>AI systems · 12 months</div>
+      </div>
+      <div
+        style={{
+          position: 'absolute', top: portrait ? headTop + 260 * u : headTop + 70 * u, left: portrait ? 0 : width / 2 + 300 * u, right: portrait ? 0 : 'auto',
+          display: 'flex', justifyContent: 'center', opacity: solo,
+        }}
+      >
+        <div style={{fontFamily: SERIF, fontStyle: 'italic', fontSize: 72 * u, color: C.accent, transform: `scale(${interpolate(solo, [0, 1], [1.6, 1])}) rotate(-4deg)`,
+          border: `${3 * u}px solid ${C.accent}`, borderRadius: 16 * u, padding: `0 ${26 * u}px`}}>Solo.</div>
+      </div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: portrait ? headTop + 380 * u : headTop + 230 * u, textAlign: 'center', ...rise(frame, cardsAt - 4, 16, 12),
+        fontFamily: SANS, fontSize: 24 * u, letterSpacing: 6 * u, textTransform: 'uppercase', color: C.ink2}}>
+        <span style={{display: 'inline-block', width: 11 * u, height: 11 * u, borderRadius: 99, background: C.live, marginRight: 12 * u, boxShadow: `0 0 ${12 * u}px ${C.live}`}} />
+        Live today
+      </div>
+      {/* cards */}
+      <div style={{position: 'absolute', left: pad, right: pad, top: portrait ? headTop + 450 * u : headTop + 300 * u,
+        display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: gap, rowGap: (portrait ? 40 : 0) * u}}>
+        {PROJECTS.map((p, i) => (
+          <WorkCard key={p.name} p={p} at={cardsAt + i * 5} w={cardW} mediaH={mediaH} showNote={!portrait} />
+        ))}
+      </div>
     </AbsoluteFill>
   );
 };
@@ -408,9 +461,7 @@ export const Story: React.FC = () => {
       <At from={s(35.6)} to={s(37.0)}><Shot src="photos/meetup.jpg" dur={dur(s(35.6), s(37.0))} kicker="Built from scratch" title="Everon, live" side="left" focus="center 60%" /></At>
 
       {/* F · six systems, then the tool that finds the work */}
-      <At from={s(36.95)} to={s(41.0)}><Six d={dur(s(36.95), s(41.0))} /></At>
-      <At from={s(40.95)} to={s(42.15)}><Shot src="photos/kazi-welcome.jpg" dur={dur(s(40.95), s(42.15))} kicker="Voice agents" title="Kazi" focus="center 40%" /></At>
-      <At from={s(42.1)} to={s(43.75)}><Shot src="photos/kazi-crew.jpg" dur={dur(s(42.1), s(43.75))} kicker="Multi-agent platform" title="Kazi Orchestrate" side="left" focus="center 25%" /></At>
+      <At from={s(36.95)} to={s(43.75)}><Six d={dur(s(36.95), s(43.75))} /></At>
       <At from={s(43.7)} to={s(46.7)}><Shot src="photos/everlance.jpg" dur={dur(s(43.7), s(46.7))} kicker="Finds the work · writes the proposals" title="Everlance" focus="center 30%" /></At>
 
       {/* G · today */}
@@ -431,7 +482,7 @@ export const Story: React.FC = () => {
       {/* captions hide where the big type already says the line */}
       <Captions
         hide={[
-          [0, s(5.2)], [s(12.15), s(14.4)], [s(36.95), s(41.0)], [s(19.75), s(26.85)], [s(51.45), s(55.5)],
+          [0, s(5.2)], [s(12.15), s(14.4)], [s(36.95), s(43.75)], [s(19.75), s(26.85)], [s(51.45), s(55.5)],
           [y(-0.2), end],
         ]}
       />
