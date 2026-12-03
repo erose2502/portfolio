@@ -99,7 +99,8 @@ const Phones: React.FC<{d: number; a: string; b: string; kicker: string; title: 
 };
 
 /* ───────── six systems ───────── */
-const SYSTEMS = ['Kazi Orchestrate', 'Relay', 'Upwork Powerhouse', 'Bethesda Shelter Agent', 'Kazi Coder', 'Everon'];
+// only projects that are live today (matches the portfolio site)
+const SYSTEMS = ['Kazi Orchestrate', 'Kazi Coder', 'Everon', 'Rhema', 'Meguaz'];
 const Six: React.FC<{d: number}> = ({d}) => {
   const frame = useCurrentFrame();
   const {portrait, u} = useLayout();
@@ -127,6 +128,10 @@ const Six: React.FC<{d: number}> = ({d}) => {
           </div>
         </div>
         <div style={{display: 'flex', flexDirection: 'column', gap: 18 * u, alignItems: portrait ? 'center' : 'flex-start'}}>
+          <div style={{...rise(frame, rel(37.3), 20, 12), fontFamily: SANS, fontSize: 26 * u, letterSpacing: 6 * u, textTransform: 'uppercase', color: C.ink2, marginBottom: 6 * u}}>
+            <span style={{display: 'inline-block', width: 12 * u, height: 12 * u, borderRadius: 99, background: C.live, marginRight: 12 * u, boxShadow: `0 0 ${12 * u}px ${C.live}`}} />
+            Live today
+          </div>
           {SYSTEMS.map((name, i) => (
             <div
               key={name}
