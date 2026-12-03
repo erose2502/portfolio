@@ -1,5 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, Easing} from 'remotion';
+import {Lottie} from '@remotion/lottie';
+import everonStartup from './everon-startup.json';
 import {C, Captions, FilmLook, Label, rise, SANS, SERIF, Shot, useInOut, useLayout} from './ui';
 import {f, s, y, TOTAL_SECONDS, VO_2027_AT, VO_STORY_AT} from './timing';
 
@@ -100,14 +102,35 @@ const Phones: React.FC<{d: number; a: string; b: string; kicker: string; title: 
 
 /* ───────── six systems → the live projects, as the site's work cards ───────── */
 // only projects that are live today; media and copy come from the portfolio site
-type Proj = {name: string; kicker: string; note: string; icon: string; ib: string; video?: string; startSec?: number; img?: string; pos?: string};
+type Proj = {name: string; kicker: string; note: string; icon: string; ib: string; iconFill?: boolean; video?: string; startSec?: number; pillarboxed?: boolean; fitContent?: boolean; pos?: string; img?: string; everon?: boolean};
 const PROJECTS: Proj[] = [
   {name: 'Kazi Orchestrate', kicker: 'AI agents', note: 'Three agents, one job each.', icon: 'work/kazi-icon.webp', ib: '#000', video: 'work/work-agents.mp4', startSec: 1},
   {name: 'Meguaz', kicker: 'AI travel', note: 'Your whole trip, door to door.', icon: 'work/meguaz-icon.webp', ib: '#fff', video: 'work/work-meguaz.mp4', startSec: 8},
-  {name: 'Kazi Coder', kicker: 'AI coding agent', note: 'A VS Code agent with memory.', icon: 'work/kazi-icon.webp', ib: '#000', img: 'photos/kazi-crew.jpg', pos: 'center 72%'},
-  {name: 'Everon', kicker: 'AI career coach', note: 'Resume, coaching and live voice.', icon: 'work/everon-icon.webp', ib: '#fff', img: 'photos/everon-proto.jpg', pos: 'center 35%'},
-  {name: 'Rhema', kicker: 'AI companion', note: 'A mobile-first spiritual companion.', icon: 'work/rhema-logo.webp', ib: '#fff', img: 'work/rhema.webp', pos: 'left top'},
+  {name: 'Kazi Coder', kicker: 'AI coding agent', note: 'A VS Code agent with memory.', icon: 'work/kazi-icon.webp', ib: '#000', video: 'work/cody-wave.mp4', startSec: 0.5, pillarboxed: true, pos: 'center 30%'},
+  {name: 'Everon', kicker: 'AI career coach', note: 'Resume, coaching and live voice.', icon: 'work/everon-icon.webp', ib: '#16213e', iconFill: true, everon: true},
+  {name: 'Rhema', kicker: 'AI companion', note: 'A mobile-first spiritual companion.', icon: 'work/rhema-icon.png', ib: '#0f172a', iconFill: true, video: 'work/rhema-intro.mp4', startSec: 1.5, pillarboxed: true, fitContent: true},
 ];
+
+/** Everon's own startup screen (StartupAnimation.tsx + App.css), sized to a card */
+const EveronStartup: React.FC<{h: number}> = ({h}) => {
+  const frame = useCurrentFrame();
+  const k = h / 420; // card media height → scale
+  const up = (delaySec: number, dist: number) => {
+    const p = interpolate(frame, [delaySec * 30, (delaySec + 0.8) * 30], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+    return {opacity: p, transform: `translateY(${(1 - p) * dist * k}px)`};
+  };
+  return (
+    <AbsoluteFill style={{background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f0f 100%)', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
+      fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", opacity: interpolate(frame, [0, 15], [0, 1], {extrapolateRight: 'clamp'})}}>
+      <div style={{width: 210 * k, height: 210 * k}}>
+        <Lottie animationData={everonStartup as never} loop style={{width: '100%', height: '100%'}} />
+      </div>
+      <div style={{...up(0.5, 30), fontSize: 44 * k, fontWeight: 700, color: '#fff', letterSpacing: 2 * k, margin: `${14 * k}px 0 ${6 * k}px`}}>Everon</div>
+      <div style={{...up(0.7, 20), fontSize: 17 * k, color: 'rgba(255,255,255,.7)', fontWeight: 300, letterSpacing: 1 * k}}>AI Career Coach</div>
+      <div style={{...up(0.9, 20), fontSize: 14 * k, color: 'rgba(32,178,170,.8)', fontStyle: 'italic', letterSpacing: 0.5 * k, marginTop: 12 * k}}>Created by Elijah Rose</div>
+    </AbsoluteFill>
+  );
+};
 
 const WorkCard: React.FC<{p: Proj; at: number; w: number; mediaH: number; showNote: boolean}> = ({p, at, w, mediaH, showNote}) => {
   const frame = useCurrentFrame();
@@ -122,10 +145,26 @@ const WorkCard: React.FC<{p: Proj; at: number; w: number; mediaH: number; showNo
           border: '1px solid rgba(244,243,239,.14)', boxShadow: '0 30px 70px -30px rgba(0,0,0,.8)',
         }}
       >
-        {p.video ? (
+        {p.everon ? (
+          <Sequence from={at} layout="none"><EveronStartup h={mediaH} /></Sequence>
+        ) : p.video ? (
           <Sequence from={at} layout="none">
+            {/* pillarboxed clips: scale up past the black side bars (and the corner watermark).
+                fitContent (a logo that must not be cropped) shrinks into narrow cards over a blurred copy */}
+            {p.fitContent && w / mediaH < 1 && (
+              <OffthreadVideo src={staticFile(p.video)} startFrom={Math.round((p.startSec ?? 0) * 30)} muted
+                style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.6)', filter: 'blur(18px) brightness(.8)'}} />
+            )}
+            {p.fitContent && w / mediaH < 1 ? (
+              // full 16:9 frame, centred and shrunk so the logo and its line fit the card's width
+              <OffthreadVideo src={staticFile(p.video)} startFrom={Math.round((p.startSec ?? 0) * 30)} muted
+                style={{position: 'absolute', top: 0, height: '100%', width: mediaH * 16 / 9, left: (w - mediaH * 16 / 9) / 2,
+                  transform: `scale(${Math.min(1, (w / mediaH) / 1.2)})`}} />
+            ) : (
             <OffthreadVideo src={staticFile(p.video)} startFrom={Math.round((p.startSec ?? 0) * 30)} muted
-              style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1 + (z - 1) * 0.4})`}} />
+              style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: p.pos ?? 'center',
+                transform: `scale(${(p.pillarboxed ? Math.max(1.05, w / mediaH) : 1) * (1 + (z - 1) * 0.4)})`, transformOrigin: p.pos ?? 'center'}} />
+            )}
           </Sequence>
         ) : (
           <Img src={staticFile(p.img!)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: p.pos, transform: `scale(${z})`, transformOrigin: 'top left'}} />
@@ -139,7 +178,7 @@ const WorkCard: React.FC<{p: Proj; at: number; w: number; mediaH: number; showNo
         <div style={{fontFamily: SANS, fontSize: 16 * u, fontWeight: 700, letterSpacing: 3 * u, textTransform: 'uppercase', color: C.muted}}>{p.kicker}</div>
         <div style={{display: 'flex', alignItems: 'center', gap: 12 * u, marginTop: 8 * u, fontFamily: SERIF, fontSize: 40 * u, lineHeight: 1.05, color: C.ink, whiteSpace: 'nowrap'}}>
           <span style={{flex: 'none', width: 44 * u, height: 44 * u, borderRadius: 11 * u, background: p.ib, border: '1px solid rgba(255,255,255,.16)', display: 'grid', placeItems: 'center', overflow: 'hidden'}}>
-            <Img src={staticFile(p.icon)} style={{width: '80%', height: '80%', objectFit: 'contain'}} />
+            <Img src={staticFile(p.icon)} style={p.iconFill ? {width: '100%', height: '100%', objectFit: 'cover'} : {width: '80%', height: '80%', objectFit: 'contain'}} />
           </span>
           {p.name}
         </div>
