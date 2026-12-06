@@ -38,7 +38,10 @@
      Each column holds its cards twice so the drift loops without a seam. */
   (function adWall(){
     var host = $('#adLib');
-    if(!host) return;
+    /* service pages have the ad gallery + calculator but no hero wall:
+       run the gallery against a detached host and skip the tunnel */
+    var noWall = !host;
+    if(noWall){ if(!$('#reelStage')) return; host = document.createElement('div'); }
     var IC = {
       cut:'<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12M20 4 8.12 15.88M14.8 14.8 20 20"/><circle cx="6" cy="18" r="3"/>',
       pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
@@ -153,6 +156,7 @@
     var PH = ['northside-barber-co','lumen-yoga-studio','brightwell-plumbing','copper-kettle-bakery','tidewater-homes','fernbrook-auto-care','moxie-strength-club','willow-lane-flowers','summit-roofing','saltline-coffee','harbor-smile-dental','ironleaf-landscaping','velvet-room-salon','bluecrest-mortgage','little-orbit-daycare','pinecrest-physio'];
     var SHAPES = ['4/5', '1', '3/4', '5/4', '4/5', '1'];
     function layTunnel(){
+      if(noWall) return;
       /* the copy is hidden while an audit runs; lay out again when it returns */
       var pl = host.closest ? host.closest('.plate') : null;
       if(pl && pl.classList.contains('is-audit')) return;
@@ -2111,7 +2115,8 @@
     select(active);
   })();
 
-  /* ══ STAGED INTAKE FLOW ══ */
+  /* ══ STAGED INTAKE FLOW ══ (service pages have no intake form) */
+  if(!$('#form')) return;
   var form = $('#form'), msg = $('#formMsg'), submit = $('#submit');
   var steps = Array.prototype.slice.call(form.querySelectorAll('.pane-step'));
   var flowN = $('#flowN'), flowBar = $('#flowBar'), flowTtl = $('#flowTtl');
