@@ -86,7 +86,7 @@ page = f'''<!DOCTYPE html>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <meta property="og:title" content="AI Agents and Resources | Elijah Rose">
-<meta property="og:image" content="https://www.elijahrose.us/images/og.jpg">
+<meta property="og:image" content="https://www.elijahrose.us/images/og-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
