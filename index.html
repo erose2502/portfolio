@@ -213,9 +213,9 @@ body.watching .wbar{display:block}
 .svc--inset::after{background:linear-gradient(to top,rgba(8,9,12,.6),transparent 30%)}
 .svc--inset .amb{position:absolute;z-index:-3;inset:0;background:var(--still) center/cover no-repeat;filter:blur(70px) saturate(1.2);opacity:.38;transform:scale(1.2);pointer-events:none}
 @media (max-width:860px){
-  .svc--inset video{top:64px;left:50%;right:auto;transform:translateX(-50%);height:46%;width:auto;max-width:calc(100% - 32px);aspect-ratio:9/16;object-fit:cover;border-radius:24px;
-    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 10%,#000 80%,transparent 100%);-webkit-mask-composite:source-in;
-    mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 10%,#000 80%,transparent 100%);mask-composite:intersect}
+  .svc--inset video{top:64px;left:12px;right:12px;transform:none;width:calc(100% - 24px);height:auto;max-width:none;aspect-ratio:16/9;object-fit:cover;border-radius:18px;
+    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);mask-composite:intersect}
   .svc--inset .amb{opacity:.5}
   .cf__try{min-height:44px}
   .cf.is-tight .cf__c h3{display:none}
@@ -500,7 +500,7 @@ var track = $('#track'), cards = [].slice.call(track.children), dotsEl = $('#dot
 var portrait = matchMedia('(max-aspect-ratio: 1/1)');
 $('#cAll').textContent = String(cards.length).padStart(2,'0');
 /* portrait screens get the 9:16 cut when there is one */
-function pick(v, k){ return (portrait.matches && v.dataset[k.replace('d','m')]) || v.dataset[k]; }
+function pick(v, k){ var inset = v.closest('.svc--inset'); return (!inset && portrait.matches && v.dataset[k.replace('d','m')]) || v.dataset[k]; }
 function prime(v){ if(v && !v.getAttribute('src')){ v.src = pick(v,'d'); } }
 cards.forEach(function(c,i){
   var d = document.createElement('button');
@@ -624,7 +624,7 @@ $('#snd').addEventListener('click', function(){
       var inn = c.querySelector('.svc__in'), v = c.querySelector('.svc--inset video') || (c.classList.contains('svc--inset') ? c.querySelector('video') : null), cf = c.querySelector('.cf');
       if(!inn) return;
       var space = inn.getBoundingClientRect().top - c.getBoundingClientRect().top - 64 - 14;
-      if(v){ v.style.height = phone ? Math.max(120, space) + 'px' : ''; v.style.aspectRatio = phone ? (v.dataset.m ? '9/16' : '16/9') : ''; }
+      if(v){ var h = (c.clientWidth - 24) * 9 / 16; v.style.top = phone ? (64 + Math.max(0, (space - h) / 2)) + 'px' : ''; v.style.height = ''; v.style.aspectRatio = ''; }
       if(cf){ cf.style.height = phone ? Math.max(130, space - 8) + 'px' : ''; cf.classList.toggle('is-tight', phone && space < 260); }
     });
   }
