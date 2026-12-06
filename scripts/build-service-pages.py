@@ -192,12 +192,12 @@ build_head = f'''<section class="psec wrap shead">
     {BACK}
     <span class="tag">AI product build</span>
     <h2 class="h2" style="margin-top:14px"><img class="ttl__ic ttl__ic--av" src="images/opt/avatar-face.webp" alt="" width="88" height="88">Idea to<br><em>live product</em></h2>
-    <p class="lede">I design, build and launch AI products in weeks, not quarters. Meguaz, my travel planner, went from idea to real users this way.</p>
+    <p class="lede">I design and build production-grade AI apps: tested on every screen size, secure by default and ready to launch. Meguaz, my travel planner, was built this way.</p>
     <div class="shead__cta"><a class="btn btn--sig" href="#proposal">Build my proposal {ARR}</a><a class="btn btn--line" href="https://www.meguaz.com" target="_blank" rel="noopener">Try Meguaz</a><a class="btn btn--line" href="https://www.facebook.com/profile.php?id=61593183039260" target="_blank" rel="noopener"><img src="/images/brands/facebook.svg" alt="" width="16" height="16">Meguaz on Facebook</a></div>
   </div>
   <div class="shead__vid"><video src="media/promo/build-d.mp4" data-m="media/promo/build-m.mp4" poster="media/promo/build-d.jpg" data-pm="media/promo/build-m.jpg" muted loop playsinline autoplay preload="metadata" aria-label="How Elijah builds AI products: six shipped apps, the stack, the process, priorities and working style"></video></div>
 </section>'''
 (R / 'build.html').write_text(page('build', 'AI Product Builds | Elijah Rose',
-    'Elijah Rose designs, builds and launches AI products in weeks. Scope it, see the estimate, build your proposal, start today.',
+    'Elijah Rose designs and builds production-grade AI apps. Scope it, see the estimate, build your proposal, start today.',
     build_head + '\n\n' + prop('build', build_tools, 'Scope your <em>build</em>')))
 print('ok')
