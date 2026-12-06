@@ -195,7 +195,7 @@ build_head = f'''<section class="psec wrap shead">
     <p class="lede">I design and build production-grade AI apps: tested on every screen size, secure by default and ready to launch. Meguaz, my travel planner, was built this way.</p>
     <div class="shead__cta"><a class="btn btn--sig" href="#proposal">Build my proposal {ARR}</a><a class="btn btn--line" href="https://www.meguaz.com" target="_blank" rel="noopener">Try Meguaz</a><a class="btn btn--line" href="https://www.facebook.com/profile.php?id=61593183039260" target="_blank" rel="noopener"><img src="/images/brands/facebook.svg" alt="" width="16" height="16">Meguaz on Facebook</a></div>
   </div>
-  <div class="shead__vid"><video src="media/promo/build-d.mp4" data-m="media/promo/build-m.mp4" poster="media/promo/build-d.jpg" data-pm="media/promo/build-m.jpg" muted loop playsinline autoplay preload="metadata" aria-label="How Elijah builds AI products: six shipped apps, the stack, the process, priorities and working style"></video></div>
+  <div class="shead__vid"><video src="media/promo/build2-d.mp4" data-m="media/promo/build2-m.mp4" poster="media/promo/build2-d.jpg" data-pm="media/promo/build2-m.jpg" muted loop playsinline autoplay preload="metadata" aria-label="How Elijah builds AI products: six shipped apps, the stack, the process, priorities and working style"></video></div>
 </section>'''
 (R / 'build.html').write_text(page('build', 'AI Product Builds | Elijah Rose',
     'Elijah Rose designs and builds production-grade AI apps. Scope it, see the estimate, build your proposal, start today.',
