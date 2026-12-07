@@ -416,18 +416,19 @@
   })();
 
   /* ══ Booking panel ══
-     The "Available Now" badge drops down a Calendly calendar. The iframe
-     loads on first open so the hero never waits on Calendly. */
+     The "Available Now" badge drops down a booking calendar. The iframe
+     loads on first open so the hero never waits on it. */
   (function booking(){
     var t = $('#bookT'), p = $('#bookP'), f = $('#bookF'), x = $('#bookX');
     if(!t || !p) return;
     /* the hero gets transforms, which would trap a fixed panel, so it lives in <body> */
     document.body.appendChild(p);
     /* the audit is the Meta ads service, so it books the Plaith call (assets/pricing.mjs) */
-    var BOOK = 'https://calendly.com/elijahrose/discovery-call';
+    var BOOK = 'https://cal.com/elijahrose/meta-ads-strategy-call';
     try{ import('/assets/pricing.mjs').then(function(m){ if(!m.BOOKING || !m.BOOKING.plaith) return; BOOK = m.BOOKING.plaith; var a = p.querySelector('.book__h a'); if(a) a.href = BOOK; }).catch(function(){}); }catch(e){}
-    var embed = function(){ return BOOK + '?embed_type=Inline&embed_domain=' + encodeURIComponent(location.hostname) +
-              '&hide_gdpr_banner=1&background_color=ffffff&primary_color=1b3bff'; };
+    /* The plain booking page goes in the iframe. Cal.com's /embed route stays
+       blank until its own embed script on the parent page signals it. */
+    var embed = function(){ return BOOK + '?theme=light&layout=month_view'; };
     var loaded = false, openY = 0;
     function place(){
       var r = t.getBoundingClientRect();

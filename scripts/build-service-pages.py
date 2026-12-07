@@ -204,7 +204,7 @@ def page(slug, title, desc, body):
     return (h + nav('/' + slug) + '\n<main id="top">\n' + body + '\n\n' + faq_sec(slug) + '\n\n' + CONTACT.replace('%BOOK%', BOOK[slug]) + '\n</main>\n\n' + footer + '\n\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
-        + inline + '\n<script src="/assets/site.js?v=20261207b" defer></script>\n<script type="module" src="/assets/proposal.js?v=7"></script>\n</body>\n</html>\n')
+        + inline + '\n<script src="/assets/site.js?v=20261207c" defer></script>\n<script type="module" src="/assets/proposal.js?v=8"></script>\n</body>\n</html>\n')
 
 # ── PLAITH ──
 r = reel.replace('<section class="sec wrap reel" id="ads"', '<section class="sec wrap reel" id="ads" style="padding-top:clamp(110px,12vw,150px)"')
@@ -338,5 +338,5 @@ h = h.replace('</head>', '<link rel="stylesheet" href="/assets/proposal.css?v=5"
 (R / 'thanks.html').write_text(h + nav('/thanks') + '\n<main id="top">\n' + thanks_body + '\n</main>\n\n' + footer + '\n\n'
     + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
     + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
-    + inline + '\n<script src="/assets/site.js?v=20261207b" defer></script>\n' + thanks_js + '\n</body>\n</html>\n')
+    + inline + '\n<script src="/assets/site.js?v=20261207c" defer></script>\n' + thanks_js + '\n</body>\n</html>\n')
 print('ok')

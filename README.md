@@ -27,4 +27,4 @@ Built as a static site using React (CDN), Babel standalone, and vanilla CSS. No 
 
 - Email: info@elijahrose.us
 - LinkedIn: [elijah-rose](https://www.linkedin.com/in/elijah-rogito)
-- Book a call: [Calendly](https://calendly.com/elijahrose/discovery-call)
+- Book a call: [Cal.com](https://cal.com/elijahrose)
