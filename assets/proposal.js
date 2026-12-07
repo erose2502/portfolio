@@ -1,9 +1,10 @@
 /* Proposal builder for /plaith, /agents and /build.
    The visitor's choices feed a live proposal (same pricing file the server
    charges from). "Send me this proposal" emails the full proposal and their
-   details to Elijah through Formspree; "Accept and pay" sends it too, then
+   details to Elijah through Formspree; "Accept proposal" sends it too, then
    opens Stripe Checkout for the upfront amount (or, with no Stripe key yet,
-   tells them an invoice is coming). */
+   tells them an invoice is coming). Choices are kept in sessionStorage so a
+   reload or a trip to the FAQ does not wipe the form. */
 import { quote, usd, AGENTS, BUILD } from '/assets/pricing.mjs';
 
 const FORMSPREE = 'https://formspree.io/f/xqaqodgw';
@@ -18,6 +19,8 @@ if(form && doc){
   let src = {};
   try{ src = JSON.parse(sessionStorage.getItem('er-src') || '{}') || {}; }catch(e){}
   if(!src.referrer) src.referrer = document.referrer || 'direct';
+
+  const tr = (n, p) => { try{ window.track && window.track(n, Object.assign({ service }, p || {})); }catch(e){} };
 
   const STEPS = {
     plaith: ['Kickoff call: your offer, customers and numbers', 'Week 1: account access, tracking checked, first AI ads made', 'Week 2: ads live, you approve every one first', 'Every week after: new ads tested, winners get the budget'],
@@ -46,6 +49,7 @@ if(form && doc){
       return '';
     }
     if(service === 'agents' && q.sel.modules.indexOf('jordan') > -1 && q.sel.modules.indexOf('sam') < 0) return 'Add Sam so every draft Jordan writes gets a quality check before it reaches you.';
+    if(service === 'agents' && form.leads && form.leads.value === '1,000+') return 'Over 1,000 leads a month is priced with you first. I confirm the monthly fee in your final proposal before you pay anything.';
     if(service === 'agents' && q.sel.modules.length === 3) return 'One more agent makes it the full crew and takes the bundle from 15% to 20% off.';
     if(service === 'build' && q.sel.features.length >= 5) return 'That is a big first version. I may suggest launching the core first and adding the rest in a second round, so you get users sooner.';
     return '';
@@ -55,6 +59,23 @@ if(form && doc){
   $$('[data-agent]', form).forEach(el => { const m = AGENTS.modules[el.dataset.agent]; el.textContent = usd(m.setup) + ' + ' + usd(m.monthly) + '/mo'; });
   $$('[data-type]', form).forEach(el => { el.textContent = 'from ' + usd(BUILD.types[el.dataset.type].base); });
   $$('[data-feat]', form).forEach(el => { el.textContent = '+' + usd(BUILD.features[el.dataset.feat].add); });
+
+  /* keep the visitor's choices for this tab */
+  const KEY = 'er-prop-' + service, calcEl = $('#calc');
+  const fields = () => $$('[name]', form).filter(f => f.name !== 'company_url').concat(calcEl ? $$('input', calcEl) : []);
+  const fid = f => (f.name || f.id) + (f.type === 'radio' || f.type === 'checkbox' ? '=' + f.value : '');
+  function save(){
+    const o = {};
+    fields().forEach(f => { o[fid(f)] = f.type === 'radio' || f.type === 'checkbox' ? f.checked : f.value; });
+    try{ sessionStorage.setItem(KEY, JSON.stringify(o)); }catch(e){}
+  }
+  try{
+    const o = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    if(o){
+      fields().forEach(f => { const v = o[fid(f)]; if(v === undefined) return; if(f.type === 'radio' || f.type === 'checkbox') f.checked = !!v; else f.value = v; });
+      if(calcEl) calcEl.dispatchEvent(new Event('input', { bubbles:true }));
+    }
+  }catch(e){}
 
   /* deep link from a crew card: /agents?mod=outreach */
   const want = new URLSearchParams(location.search).get('mod');
@@ -75,7 +96,40 @@ if(form && doc){
     $('#docSteps').innerHTML = STEPS[service].map(s => '<li>' + esc(s) + '</li>').join('');
     const n = note(q); $('#docNote').hidden = !n; $('#docNote').textContent = n;
     $('#docPay').firstChild.textContent = 'Accept proposal ';
+    if(bar){
+      bar.querySelector('[data-up]').textContent = usd(q.upfront);
+      bar.querySelector('[data-mok]').textContent = q.total ? 'Est. total' : 'Monthly';
+      bar.querySelector('[data-mo]').textContent = usd(q.total || q.monthly);
+    }
   }
+
+  /* On phones the proposal sits under a long form, so a slim bar keeps the
+     price in view while they choose and jumps to the proposal. */
+  let bar = null;
+  if('IntersectionObserver' in window){
+    bar = document.createElement('div');
+    bar.className = 'pbar'; bar.hidden = true;
+    bar.innerHTML = '<span><small>Upfront</small><b data-up></b></span><span><small data-mok>Monthly</small><b data-mo></b></span><a class="btn btn--sig btn--sm" href="#propDoc">Review</a>';
+    document.body.appendChild(bar);
+    const seen = { form:false, doc:false };
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => { seen[e.target === form ? 'form' : 'doc'] = e.isIntersecting; });
+      bar.hidden = !(seen.form && !seen.doc);
+    });
+    io.observe(form); io.observe(doc);
+  }
+
+  /* an agents proposal needs at least one agent */
+  form.addEventListener('change', e => {
+    if(e.target.name !== 'mod') return;
+    const none = !$$('input[name="mod"]:checked', form).length;
+    if(none) e.target.checked = true;
+    $('#docMsg').textContent = none ? 'Keep at least one agent in the proposal.' : '';
+  });
+  let started = false;
+  form.addEventListener('input', () => { save(); if(!started){ started = true; tr('Proposal started'); } });
+  form.addEventListener('change', save);
+  if(calcEl) calcEl.addEventListener('input', save);
   form.addEventListener('input', render);
   form.addEventListener('change', render);
   const calc = $('#calc'); if(calc){ calc.addEventListener('input', render); calc.addEventListener('change', render); }
@@ -107,9 +161,9 @@ if(form && doc){
   }
 
   $('#docSend').addEventListener('click', e => {
-    if(!valid()) return;
+    if(!valid() || form.company_url.value) return;
     const b = e.currentTarget; b.disabled = true; b.textContent = 'Sending…';
-    send('proposal').then(() => done('Proposal sent', 'I have it. You will get my final proposal at ' + form.email.value.trim() + ' within one business day.'))
+    send('proposal').then(() => { tr('Proposal sent', { upfront: usd(q.upfront) }); done('Proposal sent', 'I have it. You will get my final proposal at ' + form.email.value.trim() + ' within one business day.'); })
       .catch(() => { b.disabled = false; b.textContent = 'Send me this proposal'; $('#docMsg').textContent = 'That did not send. Email info@elijahrose.us and I will reply today.'; });
   });
 
@@ -118,9 +172,12 @@ if(form && doc){
     const b = e.currentTarget; b.disabled = true;
     const label = b.innerHTML; b.textContent = 'Sending…';
     const lead = { name: form.name.value, email: form.email.value, phone: form.phone.value, company: form.company.value, website: form.website.value, timeline: form.timeline.value, goals: form.goals.value };
-    send('accept').catch(() => {}).then(() => fetch('/api/checkout', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ kind:'proposal', service, sel: q.sel, lead }) }))
-      .then(r => r.json().catch(() => ({}))).then(j => {
-        if(j.url){ location.href = j.url; return; }
+    let sent = true;
+    send('accept').catch(() => { sent = false; }).then(() => fetch('/api/checkout', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ kind:'proposal', service, sel: q.sel, lead }) }).then(r => r.json()).catch(() => ({})))
+      .then(j => {
+        if(j.url){ tr('Proposal accepted', { upfront: usd(q.upfront), pay: 'stripe' }); location.href = j.url; return; }
+        if(!sent) throw 0;
+        tr('Proposal accepted', { upfront: usd(q.upfront), pay: 'invoice' });
         done('You are in, ' + lead.name.trim().split(' ')[0], 'Your proposal is accepted. The ' + usd(q.upfront) + ' invoice and kickoff steps land in ' + lead.email.trim() + ' within one business day.');
       }).catch(() => { b.disabled = false; b.innerHTML = label; $('#docMsg').textContent = 'That did not go through. Email info@elijahrose.us and I will reply today.'; });
   });

@@ -187,11 +187,11 @@ def page(slug, title, desc, body):
     h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', h)
     h = h.replace('https://www.elijahrose.us/audit', f'https://www.elijahrose.us/{slug}')
     h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
-    h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=3">\n</head>')
+    h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=4">\n</head>')
     return (h + nav('/' + slug) + '\n<main id="top">\n' + body + '\n\n' + faq_sec(slug) + '\n\n' + CONTACT + '\n</main>\n\n' + footer + '\n\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
-        + inline + '\n<script src="/assets/site.js?v=20261207a" defer></script>\n<script type="module" src="/assets/proposal.js?v=4"></script>\n</body>\n</html>\n')
+        + inline + '\n<script src="/assets/site.js?v=20261207a" defer></script>\n<script type="module" src="/assets/proposal.js?v=5"></script>\n</body>\n</html>\n')
 
 # ── PLAITH ──
 r = reel.replace('<section class="sec wrap reel" id="ads"', '<section class="sec wrap reel" id="ads" style="padding-top:clamp(110px,12vw,150px)"')
