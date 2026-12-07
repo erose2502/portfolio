@@ -106,3 +106,14 @@
 @media (max-width:560px){
   .tiles,.pr2,.doc__big{grid-template-columns:1fr}
 }
+
+/* FAQ + contact on the service pages */
+.faqs{padding-top:0}
+.doc__fine a{white-space:nowrap}
+.pend .cta{border-radius:var(--r-3xl) var(--r-3xl) 0 0}
+.abt{display:flex;gap:16px;align-items:flex-start;padding:20px 22px;margin-bottom:var(--sp-5);border-radius:28px;border:1px solid var(--hair-plate);background:color-mix(in srgb, var(--on-plate) 6%, transparent)}
+.abt img{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover}
+.abt p{font-size:15px;line-height:1.6;color:var(--on-plate-2)}
+.abt b{display:block;margin-bottom:4px;color:var(--on-plate);font-weight:600}
+.abt__cta{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:900px){.pend .cta__g{grid-template-columns:1fr}}

@@ -1,7 +1,7 @@
 """Builds plaith.html, agents.html and build.html from audit.html's shell
 (head styles, nav, footer, scripts) so the service pages share the original
 design. Re-run after editing audit.html's styles:  python3 scripts/build-service-pages.py"""
-import re, pathlib
+import re, json, html, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 A = (R / 'audit.html').read_text()
 
@@ -60,17 +60,17 @@ DOC = '''    <aside class="doc" id="propDoc" aria-live="polite">
         <div><h3 id="docTitle">Proposal for <em>your business</em></h3><p class="doc__for" id="docFor"></p></div>
         <div class="doc__lines" id="docLines"></div>
         <div class="doc__big">
-          <div><small>Upfront today</small><b id="docUp">$0</b><span id="docUpL"></span></div>
+          <div><small>Upfront</small><b id="docUp">$0</b><span id="docUpL"></span></div>
           <div><small id="docMoK">Then monthly</small><b id="docMo">$0</b><span id="docMoL"></span></div>
         </div>
         <p class="doc__note" id="docNote" hidden></p>
         <div class="doc__plan"><b>What happens next</b><ol id="docSteps"></ol></div>
         <div class="doc__act">
-          <button class="btn btn--sig" type="button" id="docPay">Accept and pay ''' + ARR + '''</button>
+          <button class="btn btn--sig" type="button" id="docPay">Accept proposal ''' + ARR + '''</button>
           <button class="btn btn--line" type="button" id="docSend">Send me this proposal</button>
         </div>
         <p class="doc__msg" id="docMsg" role="alert"></p>
-        <p class="doc__fine">Secure checkout by Stripe. Rather talk it through? <a href="https://calendly.com/elijahrose/discovery-call" target="_blank" rel="noopener">Book a call</a></p>
+        <p class="doc__fine">Accepting charges nothing on this page. Your invoice arrives by email within one business day and work starts when it is paid. <a href="#faq">Common questions</a> or <a href="https://calendly.com/elijahrose/discovery-call" target="_blank" rel="noopener">book a call</a>.</p>
       </div>
     </aside>'''
 
@@ -90,16 +90,108 @@ def prop(service, tools, title='Build your <em>proposal</em>', note='Pick what f
   </div>
 </section>'''
 
+# ── FAQ + ABOUT ──
+# Answers a buyer asks before paying. Plaith facts are from plaith.ai/pricing.
+# The cancel, refund, ownership and volume answers are Elijah's terms: change
+# them here, then re-run this script.
+MAIL = '<a class="ul" href="mailto:info@elijahrose.us">info@elijahrose.us</a>'
+WHO = ('Who am I working with?', "I'm Elijah Rose, an AI marketing developer in Lancaster, PA. I built Kazi Orchestrate, Kazi Coder and Meguaz, and I'm a Plaith partner for paid social. You work with me directly from the first call, and I reply within a day at " + MAIL + '.')
+ACCEPT = ('What happens when I accept?', 'Accepting sends me your proposal and charges nothing on this page. I email the invoice and the kickoff steps within one business day, and work starts when the invoice is paid. If the final scope differs from the live estimate, I confirm it with you first.')
+FAQ = {
+  'plaith': [
+    WHO,
+    ('What is Plaith, and what do you do?', "Plaith runs paid social on Facebook and Instagram. It launches new ads every week, keeps the winners running and replaces the rest, and a person checks every ad before it goes live. I'm a Plaith partner, so I set you up and stay your contact while Plaith's team runs the ads. The prices here are Plaith's published prices with nothing added."),
+    ('What is the difference between the plans?', 'Start covers one campaign theme and up to 4 new AI videos a month, up to 15 seconds each. Growth covers three themes and up to 12 videos, up to 30 seconds. Scale covers ten themes, up to 40 videos of up to 60 seconds, and an hour of strategy each week with a dedicated contact. Every plan includes ongoing image variations and fresh ad creative. Prices exclude tax.'),
+    ('What does the setup fee cover?', 'A kickoff call of 30 to 60 minutes, a review of your offer, goals and existing materials, the route your enquiries will take, checked with a test enquiry, and agreed budgets and approvals. It is charged once.'),
+    ('Do I keep my ad account and my data?', "Yes. The ad account and payment method stay yours and Plaith only gets partner access. Your ad budget goes to Meta directly. When we're done you keep the ad accounts and the data."),
+    ('I already run ads. What changes?', 'The ads run in your own ad account, so your history and audiences stay where they are. Budgets and approvals are agreed with you at kickoff, and you approve every ad before it runs.'),
+    ('Do I need a website?', 'Not necessarily. For many services people can fill in a form right on Facebook or Instagram. If you have a site, the connection is set up with you and checked with a test. A new enquiry page is a possible add-on, agreed before you pay.'),
+    ('Will the ads show my real products?', 'Yes. It starts from your own product photos and your offer. The ads on this page were made for invented businesses to show the style, and they are not client work.'),
+    ('Do I have to sign a long contract?', 'No. Plaith plans cancel monthly. The 6 and 12 month terms trade a commitment for 5% or 10% off the plan price.'),
+    ('Do you guarantee results?', 'No, and nobody honest can. Results depend on your offer, market, budget and how enquiries are handled. What you get is new ads tested every week, with the budget moved to what works.'),
+    ACCEPT,
+  ],
+  'agents': [
+    WHO,
+    ('Is this for my existing leads or cold outreach?', 'Both, by email. Give the agents leads you already have, like a CRM export, or a list of people you want to reach. They research each one, write the message and check it. They do not answer phones, run a live chat or book meetings on their own.'),
+    ('Which agents do I need?', 'Most businesses start with Riley, Jordan and Sam: research, writing and a quality check. Add Alex if you want your brand voice set first. Jordan can work alone from notes you supply. Sam only judges drafts, so pair Sam with Jordan.'),
+    ('Where do the messages send from?', 'From your own Gmail address, so replies come straight to you. Nothing sends until you approve it.'),
+    ('How much of my time does it take?', 'Sam cuts three drafts down to one, so you read one message per lead and approve or reject it. You also get a weekly report of what the agents handled.'),
+    ('What does the monthly fee cover?', 'Hosting, monitoring and tuning, for up to 1,000 leads a month. Above that I confirm the price in your final proposal before you pay anything.'),
+    ('Where does my lead data go?', "Into your agents and nowhere else. Research runs on Perplexity and OpenAI models, writing on Anthropic's Claude, and the agents' memory sits in a Supabase database. I don't sell or share it, and I delete it on request when we stop."),
+    ('Is there a contract?', 'No long contract. It runs month to month and you can cancel before the next billing date. Setup is paid once and is not refunded after setup work starts.'),
+    ('Do you guarantee replies or sales?', 'No. Results depend on your offer, your list and your market. What I do promise is that nothing goes out without your approval, and every claim Riley makes comes with its source.'),
+    ACCEPT,
+  ],
+  'build': [
+    WHO,
+    ('Do I own the code?', "Yes. Once the final invoice is paid, the code, designs and accounts are yours, in your own GitHub and hosting. I'm happy to sign an NDA before you share the idea."),
+    ('What does it cost to run after launch?', "The proposal shows no monthly fee because I don't charge a retainer. Hosting and AI usage are billed by the providers to your own accounts, and I estimate both in your final proposal."),
+    ('Is the price fixed?', 'Yes, for the scope in your final proposal. If you want to add something mid-build, I price it before I start it.'),
+    ('What is in the core build?', 'The main thing your app does, designed, built, tested on phones and desktop, and put live. The items in step 02 are add-ons. Your final proposal lists every screen.'),
+    ('How do payments work?', 'Half to start and half on delivery, which means the app is live and you have used it. The deposit is not refunded once the design round starts, and everything made up to that point is yours.'),
+    ('Is it just you, and how much is AI?', 'Just me. I use AI coding agents to write and review code faster, and I read and test everything before it ships.'),
+    ('Can a mobile app really be live in five weeks?', 'The build can. Apple and Google then review it on their own clock, usually a few days. The store accounts are opened in your name: Apple charges $99 a year and Google $25 once.'),
+    ('What happens after launch?', 'Two weeks of fixes are included. After that I quote fixes and new features per piece, with no retainer.'),
+    ('What else have you built?', '<a class="ul" href="https://www.meguaz.com" target="_blank" rel="noopener">Meguaz</a>, an AI travel planner, <a class="ul" href="https://www.kazi-orchestrate.com" target="_blank" rel="noopener">Kazi Orchestrate</a>, the outreach agents on this site, and Kazi Coder, a coding agent for VS Code.'),
+    ACCEPT,
+  ],
+}
+
+def faq_sec(slug):
+    rows = ''.join(f'\n      <details>\n        <summary>{q}<i aria-hidden="true"></i></summary>\n        <p class="faq__a">{a}</p>\n      </details>' for q, a in FAQ[slug])
+    return f'''<section class="psec wrap faqs" id="faq">
+  <div class="sec__head">
+    <span class="tag sec__num">Questions</span>
+    <h2 class="h2 sec__ttl">Before you<br><em>decide</em></h2>
+    <p class="lede sec__note">What people ask me before they pay. Tap a question.</p>
+  </div>
+  <div class="faq faq--chat">
+      <div class="faq__head"><img src="images/opt/avatar-face.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><span><b>Elijah Rose</b><small><i></i>Usually replies within a day</small></span></div>{rows}
+  </div>
+</section>'''
+
+def faq_ld(slug):
+    strip = lambda h: html.unescape(re.sub(r'<[^>]+>', '', h))
+    return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': strip(a)}} for q, a in FAQ[slug]]}) + '</script>\n'
+
+# Not a direct child of <main>: site.js turns "main > .cta" into a sticky card.
+CONTACT = '''<div class="pend">
+<section class="cta" id="contact">
+  <div class="wrap">
+    <span class="tag">Contact</span>
+    <h2 class="h2" style="margin-top:22px">Ask me<br><em>anything</em></h2>
+    <div class="cta__g">
+      <div>
+        <p class="cta__lede">Not ready for a proposal? Email me or book a free call. I reply within a day.</p>
+        <div class="abt__cta"><a class="btn btn--sig" href="mailto:info@elijahrose.us">Email me ''' + ARR + '''</a><a class="btn btn--line" href="https://calendly.com/elijahrose/discovery-call" target="_blank" rel="noopener">Book a call</a></div>
+      </div>
+      <div>
+        <div class="abt"><img src="images/opt/avatar-face.webp" alt="Elijah Rose" width="64" height="64" loading="lazy" decoding="async">
+          <p><b>You work with me, not an account team.</b> I'm Elijah Rose, an AI marketing developer. I built Kazi Orchestrate, Kazi Coder and Meguaz, and I'm a Plaith partner for paid social.</p></div>
+        <dl class="dl">
+          <a href="mailto:info@elijahrose.us"><dt>Email</dt><dd>info@elijahrose.us</dd></a>
+          <a href="https://www.linkedin.com/in/elijah-rogito" target="_blank" rel="noopener"><dt>LinkedIn</dt><dd>elijah-rogito</dd></a>
+          <a href="https://plaith.ai/elijahrose" target="_blank" rel="noopener"><dt>Partner</dt><dd>Plaith</dd></a>
+          <div><dt>Based in</dt><dd>Lancaster, PA</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+</div>'''
+
 def page(slug, title, desc, body):
     h = head.replace('<title>Free Meta Ads Audit | Elijah Rose</title>', f'<title>{title}</title>')
     h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', h)
     h = h.replace('https://www.elijahrose.us/audit', f'https://www.elijahrose.us/{slug}')
     h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
-    h = h.replace('</head>', '<link rel="stylesheet" href="/assets/proposal.css?v=2">\n</head>')
-    return (h + nav('/' + slug) + '\n<main id="top">\n' + body + '\n</main>\n\n' + footer + '\n\n'
+    h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=3">\n</head>')
+    return (h + nav('/' + slug) + '\n<main id="top">\n' + body + '\n\n' + faq_sec(slug) + '\n\n' + CONTACT + '\n</main>\n\n' + footer + '\n\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
-        + inline + '\n<script src="/assets/site.js?v=20261206a" defer></script>\n<script type="module" src="/assets/proposal.js?v=3"></script>\n</body>\n</html>\n')
+        + inline + '\n<script src="/assets/site.js?v=20261206a" defer></script>\n<script type="module" src="/assets/proposal.js?v=4"></script>\n</body>\n</html>\n')
 
 # ── PLAITH ──
 r = reel.replace('<section class="sec wrap reel" id="ads"', '<section class="sec wrap reel" id="ads" style="padding-top:clamp(110px,12vw,150px)"')
@@ -155,13 +247,13 @@ agents_head = f'''<section class="psec wrap shead">
     {BACK}
     <span class="tag">AI agents</span>
     <h2 class="h2" style="margin-top:14px"><img class="ttl__ic ttl__ic--av" src="images/opt/avatar-face.webp" alt="" width="88" height="88">Elijah<br><em>&times; <img class="ttl__ic ttl__ic--logo" src="images/opt/kazi-icon.webp" alt="" width="96" height="96" style="border-radius:22px">Kazi</em></h2>
-    <p class="lede">The same agents I run my own outreach with, set up for your business. They research, write, reply and book, and you approve how they sound before anything goes out.</p>
+    <p class="lede">The same agents I run my own outreach with, set up for your business. They research each lead, write the email and check it. Nothing sends until you approve it.</p>
     <div class="shead__cta"><a class="btn btn--sig" href="#proposal">Build my proposal {ARR}</a><a class="btn btn--line" href="https://www.kazi-orchestrate.com" target="_blank" rel="noopener">See Kazi live</a><a class="btn btn--line" href="https://www.facebook.com/kaziorchestrate" target="_blank" rel="noopener"><img src="/images/brands/facebook.svg" alt="" width="16" height="16">Kazi on Facebook</a></div>
   </div>
   <div class="shead__vid"><video src="media/promo/outreach-d.mp4" data-m="media/promo/outreach-m.mp4" poster="media/promo/outreach-d.jpg" data-pm="media/promo/outreach-m.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Kazi Orchestrate promo"></video>{SND}</div>
 </section>'''
 (R / 'agents.html').write_text(page('agents', 'AI Agents | Elijah Rose',
-    'AI outreach, lead reply, support and voice agents, set up for your business by Elijah Rose. Price it, build your proposal, start today.',
+    'AI agents that research your leads, write the outreach email and check it before you approve. Set up for your business by Elijah Rose.',
     agents_head + '\n\n' + prop('agents', agents_tools)))
 
 # ── BUILD ──

@@ -74,7 +74,7 @@ if(form && doc){
     else { $('#docMoK').textContent = 'Then monthly'; $('#docMo').textContent = usd(q.monthly); $('#docMoL').textContent = service === 'plaith' ? 'Includes your ad budget, paid to Meta' : 'Hosting, monitoring and tuning'; }
     $('#docSteps').innerHTML = STEPS[service].map(s => '<li>' + esc(s) + '</li>').join('');
     const n = note(q); $('#docNote').hidden = !n; $('#docNote').textContent = n;
-    $('#docPay').firstChild.textContent = 'Accept and pay ' + usd(q.upfront) + ' ';
+    $('#docPay').firstChild.textContent = 'Accept proposal ';
   }
   form.addEventListener('input', render);
   form.addEventListener('change', render);
@@ -116,13 +116,13 @@ if(form && doc){
   $('#docPay').addEventListener('click', e => {
     if(!valid() || form.company_url.value) return;
     const b = e.currentTarget; b.disabled = true;
-    const label = b.innerHTML; b.textContent = 'Opening secure checkout…';
+    const label = b.innerHTML; b.textContent = 'Sending…';
     const lead = { name: form.name.value, email: form.email.value, phone: form.phone.value, company: form.company.value, website: form.website.value, timeline: form.timeline.value, goals: form.goals.value };
     send('accept').catch(() => {}).then(() => fetch('/api/checkout', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ kind:'proposal', service, sel: q.sel, lead }) }))
       .then(r => r.json().catch(() => ({}))).then(j => {
         if(j.url){ location.href = j.url; return; }
         done('You are in, ' + lead.name.trim().split(' ')[0], 'Your proposal is accepted. The ' + usd(q.upfront) + ' invoice and kickoff steps land in ' + lead.email.trim() + ' within one business day.');
-      }).catch(() => { b.disabled = false; b.innerHTML = label; $('#docMsg').textContent = 'Checkout did not open. Your proposal was sent; I will email an invoice.'; });
+      }).catch(() => { b.disabled = false; b.innerHTML = label; $('#docMsg').textContent = 'That did not go through. Email info@elijahrose.us and I will reply today.'; });
   });
 
   /* promo video sound toggle on agents/build heads */
