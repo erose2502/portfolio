@@ -20,6 +20,10 @@ import { summaryOf } from './_lib/report-pdf.mjs';
 
 const HS = 'https://api.hubapi.com/crm/v3/objects/contacts';
 const CAL = 'https://plaith.ai/elijahrose/booking';
+/* the ER logo and name at the top of every email (the image is served by this site) */
+const BRAND = '<table role="presentation" style="border-collapse:collapse;margin:0 0 22px"><tr>' +
+  '<td style="padding:0 12px 0 0"><img src="https://www.elijahrose.us/images/email-logo.png" width="44" height="44" alt="Elijah Rose" style="display:block;border-radius:50%;border:1px solid #e6e6e2"></td>' +
+  '<td style="font-size:15px;line-height:1.3;color:#111;font-weight:600">Elijah Rose<br><span style="font-weight:400;font-size:13px;color:#888">AI Marketing Developer</span></td></tr></table>';
 const RATE = { windowMs: 60 * 60 * 1000, max: 5 };
 const PER_EMAIL = { windowMs: 24 * 60 * 60 * 1000, max: 3 };
 const hits = new Map(), sent = new Map();
@@ -102,6 +106,7 @@ async function sendReport(email, name, d, pdfUrl, canAttach){
     '<span style="color:#555">' + esc(c.fix) + '</span></td></tr>').join('');
   const html =
     '<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#333;font-size:15px;line-height:1.55">' +
+      BRAND +
       '<p style="margin:0 0 4px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#1B3BFF;font-weight:700">Meta ads audit</p>' +
       '<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:400;font-size:28px;color:#111">' + esc(name) + ': ' + d.score + '/100</h1>' +
       '<p style="margin:0 0 16px">' + esc(d.grade) + '. ' + esc(summary) + '</p>' +

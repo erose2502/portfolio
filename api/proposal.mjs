@@ -19,6 +19,10 @@
 import { quote, usd, STEPS, BOOKING } from '../assets/pricing.mjs';
 
 const SENDER = 'https://api.sender.net/v2';
+/* the ER logo and name at the top of every email (the image is served by this site) */
+const BRAND = '<table role="presentation" style="border-collapse:collapse;margin:0 0 22px"><tr>' +
+  '<td style="padding:0 12px 0 0"><img src="https://www.elijahrose.us/images/email-logo.png" width="44" height="44" alt="Elijah Rose" style="display:block;border-radius:50%;border:1px solid #e6e6e2"></td>' +
+  '<td style="font-size:15px;line-height:1.3;color:#111;font-weight:600">Elijah Rose<br><span style="font-weight:400;font-size:13px;color:#888">AI Marketing Developer</span></td></tr></table>';
 const RATE = { windowMs: 60 * 60 * 1000, max: 6 };
 const PER_EMAIL = { windowMs: 24 * 60 * 60 * 1000, max: 4 };
 const hits = new Map(), sentTo = new Map();
@@ -95,6 +99,7 @@ async function send(email, name, company, service, q, accepted, origin){
     '</td><td style="padding:9px 0;border-top:1px solid #e6e6e2;text-align:right;white-space:nowrap;color:#111' + (strong ? ';font-weight:600' : '') + '">' + esc(v) + '</td></tr>';
   const html =
     '<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#333;font-size:15px;line-height:1.55">' +
+      BRAND +
       '<p style="margin:0 0 4px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#1B3BFF;font-weight:700">' + (accepted ? 'Proposal accepted' : 'Your proposal') + '</p>' +
       '<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:400;font-size:26px;color:#111">' + esc(q.name) + '</h1>' +
       '<p style="margin:0 0 18px">' + esc(intro) + '</p>' +
