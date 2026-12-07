@@ -86,6 +86,8 @@ export async function POST(request){
   }else{
     const q = quote(b.service, b.sel || {});
     if(!q) return json({ ok: false, message: 'Pick a service first.' }, 400);
+    /* Plaith bills its own setup and plan; this site never charges for them. */
+    if(b.service === 'plaith') return json({ ok: false, invoice: true, message: 'Plaith bills the setup and plan directly.' }, 409);
     const l = b.lead || {};
     email = clip(l.email, 254).toLowerCase();
     if(!emailOk(email) || !clip(l.name, 120)) return json({ ok: false, message: 'Add your name and email.' }, 400);

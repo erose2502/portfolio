@@ -73,7 +73,7 @@ export function quote(service, sel = {}){
       sel: { plan, term, budget },
       lines: [[p.label + ' plan' + (off ? ' (' + PLAITH.terms[term].label + ', -' + off * 100 + '%)' : ''), planM], ['Management', mgmt], ['Ad budget, paid to Meta', budget * 100]],
       monthly: planM + mgmt + budget * 100,
-      upfront: PLAITH.setup, upfrontLabel: 'One-time setup with kickoff call'
+      upfront: PLAITH.setup, upfrontLabel: 'One-time setup with kickoff call, billed by Plaith'
     };
   }
   if(service === 'agents'){
@@ -108,5 +108,12 @@ export function quote(service, sel = {}){
   }
   return null;
 }
+
+/* "What happens next", shown on the proposal, in the visitor's email copy and on /thanks. */
+export const STEPS = {
+  plaith: ['Kickoff call: your offer, customers and numbers', 'Week 1: account access, tracking checked, first AI ads made', 'Week 2: ads live, you approve every one first', 'Every week after: new ads tested, winners get the budget'],
+  agents: ['Kickoff call: your leads, tools and tone of voice', 'Week 1: agents trained on your business and connected', 'Week 2: test run on real leads, you approve the replies', 'Live, with a weekly report on what they handled'],
+  build:  ['Kickoff call: users, must-haves and what can wait', 'Week 1: clickable design you approve', 'Weeks 2 to 5: built in short rounds with a preview each time', 'Launch, plus two weeks of fixes included']
+};
 
 export const usd = c => (c < 0 ? '-' : '') + '$' + Math.round(Math.abs(c) / 100).toLocaleString('en-US');

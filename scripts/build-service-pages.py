@@ -43,18 +43,28 @@ def you():
           <div class="pf"><label for="pe">Email</label><input id="pe" name="email" type="email" autocomplete="email" required></div>
         </div>
         <div class="pr2">
-          <div class="pf"><label for="pc">Business name</label><input id="pc" name="company" autocomplete="organization" required></div>
+          <div class="pf"><label for="pc">Business name <i>(optional)</i></label><input id="pc" name="company" autocomplete="organization"></div>
           <div class="pf"><label for="pp">Phone <i>(optional)</i></label><input id="pp" name="phone" type="tel" autocomplete="tel"></div>
         </div>
         <div class="pr2">
           <div class="pf"><label for="pw">Website or social page <i>(optional)</i></label><input id="pw" name="website" inputmode="url" placeholder="yourbusiness.com"></div>
           <div class="pf"><label for="pt">When do you want to start?</label><select id="pt" name="timeline"><option>This week</option><option>In 2 to 4 weeks</option><option>Next month or later</option></select></div>
         </div>
-        <div class="pf"><label for="pg">What should this get you?</label><textarea id="pg" name="goals" required placeholder="What you sell, who buys it, and what a win looks like in 90 days."></textarea></div>
+        <div class="pf"><label for="pg">What should this get you? <i>(optional)</i></label><textarea id="pg" name="goals" placeholder="What you sell, who buys it, and what a win looks like in 90 days."></textarea></div>
         <input type="text" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
       </div>'''
 
-DOC = '''    <aside class="doc" id="propDoc" aria-live="polite">
+LINK_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+DOWN_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>'
+
+def doc(service):
+    pay = '<button class="btn %s" type="button" id="docPay">Accept proposal ' + ARR + '</button>'
+    snd = '<button class="btn %s" type="button" id="docSend">Send me this proposal</button>'
+    # a build is a big first step, so sending the proposal is the main action there
+    acts = snd % 'btn--sig' + '\n          ' + pay % 'btn--line' if service == 'build' else pay % 'btn--sig' + '\n          ' + snd % 'btn--line'
+    return DOC.replace('%ACTS%', acts)
+
+DOC = '''    <aside class="doc" id="propDoc">
       <div class="doc__top"><span>Live proposal</span><i>Updates as you choose</i></div>
       <div id="docBody" style="display:flex;flex-direction:column;gap:16px">
         <div><h3 id="docTitle">Proposal for <em>your business</em></h3><p class="doc__for" id="docFor"></p></div>
@@ -66,11 +76,11 @@ DOC = '''    <aside class="doc" id="propDoc" aria-live="polite">
         <p class="doc__note" id="docNote" hidden></p>
         <div class="doc__plan"><b>What happens next</b><ol id="docSteps"></ol></div>
         <div class="doc__act">
-          <button class="btn btn--sig" type="button" id="docPay">Accept proposal ''' + ARR + '''</button>
-          <button class="btn btn--line" type="button" id="docSend">Send me this proposal</button>
+          %ACTS%
         </div>
+        <div class="doc__keep"><button type="button" id="docCopy">''' + LINK_IC + '''<span>Copy link</span></button><button type="button" id="docPdf">''' + DOWN_IC + '''<span>Save as PDF</span></button></div>
         <p class="doc__msg" id="docMsg" role="alert"></p>
-        <p class="doc__fine">Accepting charges nothing on this page. Your invoice arrives by email within one business day and work starts when it is paid. <a href="#faq">Common questions</a> or <a href="https://calendly.com/elijahrose/discovery-call" target="_blank" rel="noopener">book a call</a>.</p>
+        <p class="doc__fine"><span id="docFine">Accepting charges nothing on this page.</span> <a href="#faq">Common questions</a> or <a href="https://calendly.com/elijahrose/discovery-call" target="_blank" rel="noopener">book a call</a>.</p>
       </div>
     </aside>'''
 
@@ -86,7 +96,7 @@ def prop(service, tools, title='Build your <em>proposal</em>', note='Pick what f
 {tools}
 {you()}
     </form>
-{DOC}
+{doc(service)}
   </div>
 </section>'''
 
@@ -96,11 +106,12 @@ def prop(service, tools, title='Build your <em>proposal</em>', note='Pick what f
 # them here, then re-run this script.
 MAIL = '<a class="ul" href="mailto:info@elijahrose.us">info@elijahrose.us</a>'
 WHO = ('Who am I working with?', "I'm Elijah Rose, an AI marketing developer in Lancaster, PA. I built Kazi Orchestrate, Kazi Coder and Meguaz, and I'm a Plaith partner for paid social. You work with me directly from the first call, and I reply within a day at " + MAIL + '.')
-ACCEPT = ('What happens when I accept?', 'Accepting sends me your proposal and charges nothing on this page. I email the invoice and the kickoff steps within one business day, and work starts when the invoice is paid. If the final scope differs from the live estimate, I confirm it with you first.')
+ACCEPT = ('What happens when I accept?', 'Accepting sends me your proposal, and you get a copy by email. You then pay the upfront amount by invoice or secure card checkout, and work starts when it is paid. If the final scope differs from the live estimate, I confirm it with you first.')
+ACCEPT_PLAITH = ('What happens when I accept?', 'Accepting sends me your proposal and charges nothing on this page. Plaith bills the setup and the monthly plan, your ad budget goes straight to Meta, and I email your kickoff steps within one business day.')
 FAQ = {
   'plaith': [
     WHO,
-    ('What is Plaith, and what do you do?', "Plaith runs paid social on Facebook and Instagram. It launches new ads every week, keeps the winners running and replaces the rest, and a person checks every ad before it goes live. I'm a Plaith partner, so I set you up and stay your contact while Plaith's team runs the ads. The prices here are Plaith's published prices with nothing added."),
+    ('What is Plaith, and what do you do?', "Plaith runs paid social on Facebook and Instagram. It launches new ads every week, keeps the winners running and replaces the rest, and a person checks every ad before it goes live. I'm a Plaith partner, so I set you up and stay your contact while Plaith's team runs the ads. The prices here are Plaith's published prices with nothing added, and Plaith bills you directly."),
     ('What is the difference between the plans?', 'Start covers one campaign theme and up to 4 new AI videos a month, up to 15 seconds each. Growth covers three themes and up to 12 videos, up to 30 seconds. Scale covers ten themes, up to 40 videos of up to 60 seconds, and an hour of strategy each week with a dedicated contact. Every plan includes ongoing image variations and fresh ad creative. Prices exclude tax.'),
     ('What does the setup fee cover?', 'A kickoff call of 30 to 60 minutes, a review of your offer, goals and existing materials, the route your enquiries will take, checked with a test enquiry, and agreed budgets and approvals. It is charged once.'),
     ('Do I keep my ad account and my data?', "Yes. The ad account and payment method stay yours and Plaith only gets partner access. Your ad budget goes to Meta directly. When we're done you keep the ad accounts and the data."),
@@ -109,7 +120,7 @@ FAQ = {
     ('Will the ads show my real products?', 'Yes. It starts from your own product photos and your offer. The ads on this page were made for invented businesses to show the style, and they are not client work.'),
     ('Do I have to sign a long contract?', 'No. Plaith plans cancel monthly. The 6 and 12 month terms trade a commitment for 5% or 10% off the plan price.'),
     ('Do you guarantee results?', 'No, and nobody honest can. Results depend on your offer, market, budget and how enquiries are handled. What you get is new ads tested every week, with the budget moved to what works.'),
-    ACCEPT,
+    ACCEPT_PLAITH,
   ],
   'agents': [
     WHO,
@@ -187,11 +198,11 @@ def page(slug, title, desc, body):
     h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', h)
     h = h.replace('https://www.elijahrose.us/audit', f'https://www.elijahrose.us/{slug}')
     h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
-    h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=4">\n</head>')
+    h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=5">\n</head>')
     return (h + nav('/' + slug) + '\n<main id="top">\n' + body + '\n\n' + faq_sec(slug) + '\n\n' + CONTACT + '\n</main>\n\n' + footer + '\n\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
-        + inline + '\n<script src="/assets/site.js?v=20261207a" defer></script>\n<script type="module" src="/assets/proposal.js?v=5"></script>\n</body>\n</html>\n')
+        + inline + '\n<script src="/assets/site.js?v=20261207a" defer></script>\n<script type="module" src="/assets/proposal.js?v=6"></script>\n</body>\n</html>\n')
 
 # ── PLAITH ──
 r = reel.replace('<section class="sec wrap reel" id="ads"', '<section class="sec wrap reel" id="ads" style="padding-top:clamp(110px,12vw,150px)"')
@@ -292,4 +303,37 @@ build_head = f'''<section class="psec wrap shead">
 (R / 'build.html').write_text(page('build', 'AI Product Builds | Elijah Rose',
     'Elijah Rose designs and builds production-grade AI apps. Scope it, see the estimate, build your proposal, start today.',
     build_head + '\n\n' + prop('build', build_tools, 'Scope your <em>build</em>')))
+# ── THANKS ── where Stripe sends a client after paying (/thanks?session=...)
+thanks_body = f"""<section class="psec wrap thx">
+  <span class="tag">Thank you</span>
+  <h2 class="h2" id="thxT" style="margin-top:14px">Got it,<br><em>thank you</em></h2>
+  <p class="lede" id="thxP">I have your details and I reply within one business day.</p>
+  <div class="thx__next" id="thxN" hidden><b>What happens next</b><ol id="thxS"></ol></div>
+  <div class="abt__cta"><a class="btn btn--sig" href="https://calendly.com/elijahrose/discovery-call" target="_blank" rel="noopener">Book your kickoff call {ARR}</a><a class="btn btn--line" href="/">Back to services</a></div>
+</section>"""
+thanks_js = """<script type="module">
+import { STEPS } from '/assets/pricing.mjs';
+const id = new URLSearchParams(location.search).get('session');
+const T = document.getElementById('thxT'), P = document.getElementById('thxP');
+const say = (a, b, p) => { T.innerHTML = a + '<br><em>' + b + '</em>'; P.textContent = p; };
+if(id){
+  say('One', 'moment', 'Checking your payment.');
+  fetch('/api/checkout?session=' + encodeURIComponent(id)).then(r => r.json()).then(j => {
+    if(!j.paid){ say('Not paid', 'yet', 'Your payment has not come through. If your card was charged, email info@elijahrose.us and I will sort it out today.'); return; }
+    say('You are', 'in', 'Payment received' + (j.name ? ' for ' + j.name : '') + '. Stripe has emailed your receipt' + (j.email ? ' to ' + j.email : '') + ', and I will be in touch within one business day to set up the kickoff call.');
+    const steps = STEPS[j.item];
+    if(steps){ document.getElementById('thxS').innerHTML = steps.map(s => '<li></li>').join(''); [...document.querySelectorAll('#thxS li')].forEach((li, i) => { li.textContent = steps[i]; }); document.getElementById('thxN').hidden = false; }
+    try{ window.track && window.track('Payment confirmed', { service: j.item }); }catch(e){}
+  }).catch(() => say('Thank', 'you', 'I could not confirm the payment from here, but Stripe emails a receipt when it goes through. Email info@elijahrose.us with any question.'));
+}
+</script>"""
+h = head.replace('<title>Free Meta Ads Audit | Elijah Rose</title>', '<title>Thank you | Elijah Rose</title>')
+h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Thank you. Your details are with Elijah Rose.">\n<meta name="robots" content="noindex">', h, count=1)
+h = h.replace('https://www.elijahrose.us/audit', 'https://www.elijahrose.us/thanks')
+h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
+h = h.replace('</head>', '<link rel="stylesheet" href="/assets/proposal.css?v=5">\n</head>')
+(R / 'thanks.html').write_text(h + nav('/thanks') + '\n<main id="top">\n' + thanks_body + '\n</main>\n\n' + footer + '\n\n'
+    + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
+    + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
+    + inline + '\n<script src="/assets/site.js?v=20261207a" defer></script>\n' + thanks_js + '\n</body>\n</html>\n')
 print('ok')
