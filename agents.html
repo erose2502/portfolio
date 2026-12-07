@@ -2937,7 +2937,7 @@ html[data-theme="dark"] .chat__chip:hover,html[data-theme="dark"] .chat__chip:fo
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Who am I working with?", "acceptedAnswer": {"@type": "Answer", "text": "I'm Elijah Rose, an AI marketing developer in Lancaster, PA. I built Kazi Orchestrate, Kazi Coder and Meguaz, and I'm a Plaith partner for paid social. You work with me directly from the first call, and I reply within a day at info@elijahrose.us."}}, {"@type": "Question", "name": "Is this for my existing leads or cold outreach?", "acceptedAnswer": {"@type": "Answer", "text": "Both, by email. Give the agents leads you already have, like a CRM export, or a list of people you want to reach. They research each one, write the message and check it. They do not answer phones, run a live chat or book meetings on their own."}}, {"@type": "Question", "name": "Which agents do I need?", "acceptedAnswer": {"@type": "Answer", "text": "Most businesses start with Riley, Jordan and Sam: research, writing and a quality check. Add Alex if you want your brand voice set first. Jordan can work alone from notes you supply. Sam only judges drafts, so pair Sam with Jordan."}}, {"@type": "Question", "name": "Where do the messages send from?", "acceptedAnswer": {"@type": "Answer", "text": "From your own Gmail address, so replies come straight to you. Nothing sends until you approve it."}}, {"@type": "Question", "name": "How much of my time does it take?", "acceptedAnswer": {"@type": "Answer", "text": "Sam cuts three drafts down to one, so you read one message per lead and approve or reject it. You also get a weekly report of what the agents handled."}}, {"@type": "Question", "name": "What does the monthly fee cover?", "acceptedAnswer": {"@type": "Answer", "text": "Hosting, monitoring and tuning, for up to 1,000 leads a month. Above that I confirm the price in your final proposal before you pay anything."}}, {"@type": "Question", "name": "Where does my lead data go?", "acceptedAnswer": {"@type": "Answer", "text": "Into your agents and nowhere else. Research runs on Perplexity and OpenAI models, writing on Anthropic's Claude, and the agents' memory sits in a Supabase database. I don't sell or share it, and I delete it on request when we stop."}}, {"@type": "Question", "name": "Is there a contract?", "acceptedAnswer": {"@type": "Answer", "text": "No long contract. It runs month to month and you can cancel before the next billing date. Setup is paid once and is not refunded after setup work starts."}}, {"@type": "Question", "name": "Do you guarantee replies or sales?", "acceptedAnswer": {"@type": "Answer", "text": "No. Results depend on your offer, your list and your market. What I do promise is that nothing goes out without your approval, and every claim Riley makes comes with its source."}}, {"@type": "Question", "name": "What happens when I accept?", "acceptedAnswer": {"@type": "Answer", "text": "Accepting sends me your proposal, and you get a copy by email. You then pay the upfront amount by invoice or secure card checkout, and work starts when it is paid. If the final scope differs from the live estimate, I confirm it with you first."}}]}</script>
-<link rel="stylesheet" href="/assets/proposal.css?v=5">
+<link rel="stylesheet" href="/assets/proposal.css?v=6">
 </head>
 <body>
 
@@ -2965,6 +2965,33 @@ html[data-theme="dark"] .chat__chip:hover,html[data-theme="dark"] .chat__chip:fo
     <div class="shead__cta"><a class="btn btn--sig" href="#proposal">Build my proposal <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn--line" href="https://www.kazi-orchestrate.com" target="_blank" rel="noopener">See Kazi live</a><a class="btn btn--line" href="https://www.facebook.com/kaziorchestrate" target="_blank" rel="noopener"><img src="/images/brands/facebook.svg" alt="" width="16" height="16">Kazi on Facebook</a></div>
   </div>
   <div class="shead__vid"><video src="media/promo/outreach-d.mp4" data-m="media/promo/outreach-m.mp4" poster="media/promo/outreach-d.jpg" data-pm="media/promo/outreach-m.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Kazi Orchestrate promo"></video><button class="shead__snd" type="button" aria-pressed="false" aria-label="Turn sound on"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button></div>
+</section>
+
+<section class="psec wrap tools" id="tools">
+  <div class="sec__head">
+    <span class="tag sec__num">Free tools</span>
+    <h2 class="h2 sec__ttl">See it on <em>your leads</em></h2>
+    <p class="lede sec__note">Work out what slow replies cost you, then watch the crew write one real message. Both are free, and neither asks for your email.</p>
+  </div>
+  <div class="tools__g">
+    <form class="pcard tool" id="tLost" novalidate>
+      <div class="pcard__h"><span class="n">Calculator</span><b>What are cold leads costing you?</b></div>
+      <p class="hint">Put in your own numbers. The last figure uses the crew you pick in the proposal below.</p>
+      <div class="pr2"><div class="pf"><label for="tlL">New leads a month</label><input id="tlL" name="leads" type="number" inputmode="decimal" min="0" max="1000000" step="1" value="100"></div><div class="pf"><label for="tlC">Get a late reply or none (%)</label><input id="tlC" name="cold" type="number" inputmode="decimal" min="0" max="100" step="1" value="30"></div></div>
+      <div class="pr2"><div class="pf"><label for="tlR">You close when you reply fast (%)</label><input id="tlR" name="rate" type="number" inputmode="decimal" min="0" max="100" step="1" value="20"></div><div class="pf"><label for="tlS">Average sale ($)</label><input id="tlS" name="sale" type="number" inputmode="decimal" min="1" max="1000000" step="1" value="500"></div></div>
+      
+      <div class="tool__out" aria-live="polite" hidden></div>
+    </form>
+    <form class="pcard tool" id="tMsg" novalidate>
+      <div class="pcard__h"><span class="n">Live demo</span><b>Watch the crew write one</b></div>
+      <p class="hint">Name a business you would like as a customer. Riley reads their website for a real reason to reach out, and Jordan writes the email. Nothing is sent.</p>
+      <div class="pf"><label for="tmS">Their website</label><input id="tmS" name="site" inputmode="url" autocomplete="off" placeholder="theirbusiness.com"></div>
+      <div class="pf"><label for="tmO">What you sell, in a few words</label><input id="tmO" name="offer" maxlength="200" autocomplete="off" placeholder="Commercial cleaning for offices in Harrisburg"></div>
+      <input type="text" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+      <div class="tool__act"><button class="btn btn--sig btn--sm" type="submit">Write one message <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><small id="tMsgLeft">3 messages a day</small></div>
+      <div class="tool__out" aria-live="polite" hidden></div>
+    </form>
+  </div>
 </section>
 
 <section class="psec wrap prop" id="proposal">
@@ -3171,5 +3198,6 @@ document.addEventListener('click', function(e){
 </script>
 <script src="/assets/site.js?v=20261207c" defer></script>
 <script type="module" src="/assets/proposal.js?v=8"></script>
+<script type="module" src="/assets/tools.js?v=1"></script>
 </body>
 </html>

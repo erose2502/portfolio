@@ -195,16 +195,67 @@ CONTACT = '''<div class="pend">
 </section>
 </div>'''
 
+# ── FREE TOOLS ── one section per service page, driven by assets/tools.js
+HP = '<input type="text" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">'
+def tool(fid, tag, title, hint, fields, button=None, extra=''):
+    btn = f'<div class="tool__act"><button class="btn btn--sig btn--sm" type="submit">{button} {ARR}</button>{extra}</div>' if button else ''
+    return f"""    <form class="pcard tool" id="{fid}" novalidate>
+      <div class="pcard__h"><span class="n">{tag}</span><b>{title}</b></div>
+      <p class="hint">{hint}</p>
+{fields}
+      {btn}
+      <div class="tool__out" aria-live="polite" hidden></div>
+    </form>"""
+def nfield(fid, name, label, value, lo, hi, step=1):
+    return f'<div class="pf"><label for="{fid}">{label}</label><input id="{fid}" name="{name}" type="number" inputmode="decimal" min="{lo}" max="{hi}" step="{step}" value="{value}"></div>'
+
+TOOLS = {
+  'plaith': ('Run your <em>numbers</em>', 'Two quick checks before you decide. Both are free, and neither asks for your email.', [
+    tool('tBreak', 'Calculator', 'Will it pay for itself?', 'Uses the plan and ad budget you set in the calculator above. Change those and this follows.',
+      '      <div class="pr2">' + nfield('tbW', 'worth', 'One customer is worth ($)', 500, 1, 1000000) + nfield('tbR', 'rate', 'Leads that become customers (%)', 20, 1, 100) + '</div>'),
+    tool('tAds', 'Lookup', 'What is your competitor running?', 'Paste a competitor&#x27;s Facebook page and see the ads they have live right now, read from Meta&#x27;s public Ad Library.',
+      '      <div class="pf"><label for="taP">Competitor&#x27;s Facebook page</label><input id="taP" name="page" inputmode="url" autocomplete="off" placeholder="facebook.com/theirbusiness"></div>',
+      'See their ads'),
+  ]),
+  'agents': ('See it on <em>your leads</em>', 'Work out what slow replies cost you, then watch the crew write one real message. Both are free, and neither asks for your email.', [
+    tool('tLost', 'Calculator', 'What are cold leads costing you?', 'Put in your own numbers. The last figure uses the crew you pick in the proposal below.',
+      '      <div class="pr2">' + nfield('tlL', 'leads', 'New leads a month', 100, 0, 1000000) + nfield('tlC', 'cold', 'Get a late reply or none (%)', 30, 0, 100) + '</div>\n'
+      '      <div class="pr2">' + nfield('tlR', 'rate', 'You close when you reply fast (%)', 20, 0, 100) + nfield('tlS', 'sale', 'Average sale ($)', 500, 1, 1000000) + '</div>'),
+    tool('tMsg', 'Live demo', 'Watch the crew write one', 'Name a business you would like as a customer. Riley reads their website for a real reason to reach out, and Jordan writes the email. Nothing is sent.',
+      '      <div class="pf"><label for="tmS">Their website</label><input id="tmS" name="site" inputmode="url" autocomplete="off" placeholder="theirbusiness.com"></div>\n'
+      '      <div class="pf"><label for="tmO">What you sell, in a few words</label><input id="tmO" name="offer" maxlength="200" autocomplete="off" placeholder="Commercial cleaning for offices in Harrisburg"></div>\n      ' + HP,
+      'Write one message', '<small id="tMsgLeft">3 messages a day</small>'),
+  ]),
+  'build': ('Turn the idea into a <em>one-page spec</em>', 'Describe what you want in your own words. You get a first version, what can wait, and what it needs, ready to drop into your proposal. Free, no email.', [
+    tool('tSpec', 'Planner', 'Scope my idea', 'Two or three sentences is enough. It plans only; nothing is built from here.',
+      '      <div class="pf"><label for="tsI">What should the app do?</label><textarea id="tsI" name="idea" maxlength="600" placeholder="A booking app for my mobile car detailing business. Customers pick a package, a time and pay a deposit, and my two crews see their day on their phones."></textarea></div>\n'
+      '      <div class="pf"><label for="tsU">Who will use it? <i>(optional)</i></label><input id="tsU" name="users" maxlength="160" placeholder="Car owners in my area, and my crews"></div>\n      ' + HP,
+      'Scope my idea'),
+  ]),
+}
+def tools_sec(slug):
+    title, note, cards = TOOLS[slug]
+    return f"""<section class="psec wrap tools" id="tools">
+  <div class="sec__head">
+    <span class="tag sec__num">Free tools</span>
+    <h2 class="h2 sec__ttl">{title}</h2>
+    <p class="lede sec__note">{note}</p>
+  </div>
+  <div class="tools__g{' tools__g--one' if len(cards) == 1 else ''}">
+""" + '\n'.join(cards) + """
+  </div>
+</section>"""
+
 def page(slug, title, desc, body):
     h = head.replace('<title>Free Meta Ads Audit | Elijah Rose</title>', f'<title>{title}</title>')
     h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', h)
     h = h.replace('https://www.elijahrose.us/audit', f'https://www.elijahrose.us/{slug}')
     h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
-    h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=5">\n</head>')
+    h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=6">\n</head>')
     return (h + nav('/' + slug) + '\n<main id="top">\n' + body + '\n\n' + faq_sec(slug) + '\n\n' + CONTACT.replace('%BOOK%', BOOK[slug]) + '\n</main>\n\n' + footer + '\n\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
-        + inline + '\n<script src="/assets/site.js?v=20261207c" defer></script>\n<script type="module" src="/assets/proposal.js?v=8"></script>\n</body>\n</html>\n')
+        + inline + '\n<script src="/assets/site.js?v=20261207c" defer></script>\n<script type="module" src="/assets/proposal.js?v=8"></script>\n<script type="module" src="/assets/tools.js?v=1"></script>\n</body>\n</html>\n')
 
 # ── PLAITH ──
 r = reel.replace('<section class="sec wrap reel" id="ads"', '<section class="sec wrap reel" id="ads" style="padding-top:clamp(110px,12vw,150px)"')
@@ -230,7 +281,7 @@ plaith_tools = f'''      <div class="pcard">
       </div>'''
 (R / 'plaith.html').write_text(page('plaith', 'Paid Social Ads with Plaith | Elijah Rose',
     'Elijah Rose x Plaith: AI-made Facebook and Instagram ads, tested every week. See the cost, build your proposal, start today.',
-    r + '\n\n' + prop('plaith', plaith_tools)))
+    r + '\n\n' + tools_sec('plaith') + '\n\n' + prop('plaith', plaith_tools)))
 
 # ── AGENTS ──
 def tile(name, val, img, title, desc, price_attr, checked=False, kind='checkbox'):
@@ -267,7 +318,7 @@ agents_head = f'''<section class="psec wrap shead">
 </section>'''
 (R / 'agents.html').write_text(page('agents', 'AI Agents | Elijah Rose',
     'AI agents that research your leads, write the outreach email and check it before you approve. Set up for your business by Elijah Rose.',
-    agents_head + '\n\n' + prop('agents', agents_tools)))
+    agents_head + '\n\n' + tools_sec('agents') + '\n\n' + prop('agents', agents_tools)))
 
 # ── BUILD ──
 type_tiles = ''.join(tile('ptype', k, None, t, d, f'data-type="{k}"', k == 'web', 'radio') for k, t, d in [
@@ -304,7 +355,7 @@ build_head = f'''<section class="psec wrap shead">
 </section>'''
 (R / 'build.html').write_text(page('build', 'AI Product Builds | Elijah Rose',
     'Elijah Rose designs and builds production-grade AI apps. Scope it, see the estimate, build your proposal, start today.',
-    build_head + '\n\n' + prop('build', build_tools, 'Scope your <em>build</em>')))
+    build_head + '\n\n' + tools_sec('build') + '\n\n' + prop('build', build_tools, 'Scope your <em>build</em>')))
 # ── THANKS ── where Stripe sends a client after paying (/thanks?session=...)
 thanks_body = f"""<section class="psec wrap thx">
   <span class="tag">Thank you</span>
@@ -334,7 +385,7 @@ h = head.replace('<title>Free Meta Ads Audit | Elijah Rose</title>', '<title>Tha
 h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Thank you. Your details are with Elijah Rose.">\n<meta name="robots" content="noindex">', h, count=1)
 h = h.replace('https://www.elijahrose.us/audit', 'https://www.elijahrose.us/thanks')
 h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
-h = h.replace('</head>', '<link rel="stylesheet" href="/assets/proposal.css?v=5">\n</head>')
+h = h.replace('</head>', '<link rel="stylesheet" href="/assets/proposal.css?v=6">\n</head>')
 (R / 'thanks.html').write_text(h + nav('/thanks') + '\n<main id="top">\n' + thanks_body + '\n</main>\n\n' + footer + '\n\n'
     + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
     + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
