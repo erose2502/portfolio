@@ -16,7 +16,7 @@
    Env: SENDER_API_TOKEN, REPORT_FROM_EMAIL (on a domain verified in Sender),
         REPORT_FROM_NAME (optional), SITE_URL (optional public origin). */
 
-import { quote, usd, STEPS, BOOKING } from '../assets/pricing.mjs';
+import { quote, usd, STEPS, BOOKING, AGENTS } from '../assets/pricing.mjs';
 
 const SENDER = 'https://api.sender.net/v2';
 /* the ER logo and name at the top of every email (the image is served by this site) */
@@ -95,7 +95,9 @@ async function send(email, name, company, service, q, accepted, origin){
   const steps = STEPS[service] || [];
   const subject = (accepted ? 'Accepted: ' : 'Your proposal: ') + q.name;
 
-  const row = (k, v, strong) => '<tr><td style="padding:9px 0;border-top:1px solid #e6e6e2;color:' + (strong ? '#111;font-weight:600' : '#555') + '">' + esc(k) +
+  /* PNG copies of the agent avatars, since some mail apps don't show WebP */
+  const av = a => a && AGENTS.modules[a] ? '<img src="https://www.elijahrose.us/images/kazi/email/' + a + '.png" width="28" height="28" alt="" style="border-radius:50%;vertical-align:middle;margin-right:10px">' : '';
+  const row = (k, v, strong, agent) => '<tr><td style="padding:9px 0;border-top:1px solid #e6e6e2;color:' + (strong ? '#111;font-weight:600' : '#555') + '">' + av(agent) + esc(k) +
     '</td><td style="padding:9px 0;border-top:1px solid #e6e6e2;text-align:right;white-space:nowrap;color:#111' + (strong ? ';font-weight:600' : '') + '">' + esc(v) + '</td></tr>';
   const html =
     '<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#333;font-size:15px;line-height:1.55">' +
@@ -104,7 +106,7 @@ async function send(email, name, company, service, q, accepted, origin){
       '<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:400;font-size:26px;color:#111">' + esc(q.name) + '</h1>' +
       '<p style="margin:0 0 18px">' + esc(intro) + '</p>' +
       '<table style="width:100%;border-collapse:collapse;font-size:14.5px">' +
-        q.lines.map(l => row(l[0], usd(l[1]) + per)).join('') +
+        q.lines.map(l => row(l[0], usd(l[1]) + per, false, l[2])).join('') +
         row('Upfront: ' + q.upfrontLabel, usd(q.upfront), true) + row(second[0], second[1], true) +
       '</table>' +
       '<p style="margin:18px 0">' + esc(pay) + '</p>' +

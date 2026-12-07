@@ -61,7 +61,8 @@ export const PRODUCTS = {};
 
 const pick = (obj, k, d) => Object.prototype.hasOwnProperty.call(obj, k) ? k : d;
 
-/* Each quote: { name, lines:[[label, cents]], upfront, upfrontLabel, monthly, total? } */
+/* Each quote: { name, lines:[[label, cents, agent?]], upfront, upfrontLabel, monthly, total? }
+   An agent's setup line carries its key (riley, jordan...) so the proposal can show its avatar. */
 export function quote(service, sel = {}){
   if(service === 'plaith'){
     const plan = pick(PLAITH.plans, sel.plan, 'start'), term = pick(PLAITH.terms, sel.term, 'monthly');
@@ -81,7 +82,7 @@ export function quote(service, sel = {}){
     const list = mods.length ? [...new Set(mods)] : ['riley'];
     const crm = pick(AGENTS.crm, sel.crm, 'none');
     let setup = list.reduce((s, m) => s + AGENTS.modules[m].setup, 0);
-    const lines = list.map(m => [AGENTS.modules[m].label + ' setup', AGENTS.modules[m].setup]);
+    const lines = list.map(m => [AGENTS.modules[m].label + ' setup', AGENTS.modules[m].setup, m]);
     const off = AGENTS.bundleOff(list.length);
     let monthly = list.reduce((s, m) => s + AGENTS.modules[m].monthly, 0);
     if(off){ const d = Math.round(setup * off), dm = Math.round(monthly * off); lines.push([(list.length === 4 ? 'Full crew' : list.length + ' agents') + ' bundle (-' + off * 100 + '%)', -d]); setup -= d; monthly -= dm; }

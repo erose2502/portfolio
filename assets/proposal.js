@@ -118,6 +118,9 @@ if(form && doc){
     : payNow() ? 'Secure card checkout by Stripe. Work starts as soon as the payment clears.'
     : 'Accepting charges nothing on this page. Your invoice arrives by email within one business day and work starts when it is paid.';
 
+  /* the agent's avatar, for a quote line that belongs to one */
+  const av = l => l[2] && AGENTS.modules[l[2]] ? '<img class="doc__av" src="/images/kazi/' + l[2] + '.webp" alt="" width="28" height="28">' : '';
+
   let q = null;
   function render(){
     q = quote(service, sel());
@@ -125,7 +128,7 @@ if(form && doc){
     const name = form.name && form.name.value.trim();
     $('#docTitle').innerHTML = 'Proposal for <em>' + esc(company) + '</em>';
     $('#docFor').textContent = (name ? 'Prepared for ' + name + ', ' : '') + new Date().toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
-    $('#docLines').innerHTML = q.lines.map(l => '<div><span>' + esc(l[0]) + '</span><b>' + usd(l[1]) + (service === 'plaith' ? '/mo' : '') + '</b></div>').join('');
+    $('#docLines').innerHTML = q.lines.map(l => '<div><span>' + av(l) + esc(l[0]) + '</span><b>' + usd(l[1]) + (service === 'plaith' ? '/mo' : '') + '</b></div>').join('');
     $('#docUp').textContent = usd(q.upfront);
     $('#docUpL').textContent = q.upfrontLabel;
     if(q.total){ $('#docMoK').textContent = 'Est. total'; $('#docMo').textContent = usd(q.total); $('#docMoL').textContent = 'Balance due on delivery'; }
@@ -190,10 +193,10 @@ if(form && doc){
     const company = (form.company && form.company.value.trim()) || '', name = form.name && form.name.value.trim();
     const second = q.total ? ['Estimated total', usd(q.total), 'Balance due on delivery'] : ['Then monthly', usd(q.monthly), $('#docMoL').textContent];
     el.innerHTML =
-      '<p class="pd__k">Proposal · Elijah Rose</p>' +
+      '<p class="pd__k"><img src="/images/email-logo.png" alt="" width="36" height="36">Proposal · Elijah Rose</p>' +
       '<h1>' + esc(q.name) + '</h1>' +
       '<p class="pd__for">' + esc([company && 'For ' + company, name && (company ? 'prepared for ' : 'Prepared for ') + name, new Date().toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' })].filter(Boolean).join(', ')) + '</p>' +
-      '<table>' + q.lines.map(l => '<tr><td>' + esc(l[0]) + '</td><td>' + usd(l[1]) + (service === 'plaith' ? '/mo' : '') + '</td></tr>').join('') +
+      '<table>' + q.lines.map(l => '<tr><td>' + av(l) + esc(l[0]) + '</td><td>' + usd(l[1]) + (service === 'plaith' ? '/mo' : '') + '</td></tr>').join('') +
         '<tr class="pd__t"><td>Upfront<small>' + esc(q.upfrontLabel) + '</small></td><td>' + usd(q.upfront) + '</td></tr>' +
         '<tr class="pd__t"><td>' + second[0] + '<small>' + esc(second[2]) + '</small></td><td>' + second[1] + '</td></tr></table>' +
       '<h2>What happens next</h2><ol>' + STEPS[service].map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' +

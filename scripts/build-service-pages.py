@@ -67,7 +67,7 @@ def doc(service):
     return DOC.replace('%ACTS%', acts).replace('%BOOK%', BOOK[service])
 
 DOC = '''    <aside class="doc" id="propDoc">
-      <div class="doc__top"><span>Live proposal</span><i>Updates as you choose</i></div>
+      <div class="doc__top"><span><img class="doc__logo" src="/images/email-logo.png" alt="" width="32" height="32">Elijah Rose<em> · Live proposal</em></span><i>Updates as you choose</i></div>
       <div id="docBody" style="display:flex;flex-direction:column;gap:16px">
         <div><h3 id="docTitle">Proposal for <em>your business</em></h3><p class="doc__for" id="docFor"></p></div>
         <div class="doc__lines" id="docLines"></div>
@@ -251,11 +251,11 @@ def page(slug, title, desc, body):
     h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', h)
     h = h.replace('https://www.elijahrose.us/audit', f'https://www.elijahrose.us/{slug}')
     h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
-    h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=8">\n</head>')
+    h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=9">\n</head>')
     return (h + nav('/' + slug) + '\n<main id="top">\n' + body + '\n\n' + faq_sec(slug) + '\n\n' + CONTACT.replace('%BOOK%', BOOK[slug]) + '\n</main>\n\n' + footer + '\n\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
-        + inline + '\n<script src="/assets/site.js?v=20261207c" defer></script>\n<script type="module" src="/assets/proposal.js?v=8"></script>\n<script type="module" src="/assets/tools.js?v=1"></script>\n</body>\n</html>\n')
+        + inline + '\n<script src="/assets/site.js?v=20261207c" defer></script>\n<script type="module" src="/assets/proposal.js?v=9"></script>\n<script type="module" src="/assets/tools.js?v=1"></script>\n</body>\n</html>\n')
 
 # ── PLAITH ──
 r = reel.replace('<section class="sec wrap reel" id="ads"', '<section class="sec wrap reel" id="ads" style="padding-top:clamp(110px,12vw,150px)"')
@@ -385,7 +385,7 @@ h = head.replace('<title>Free Meta Ads Audit | Elijah Rose</title>', '<title>Tha
 h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Thank you. Your details are with Elijah Rose.">\n<meta name="robots" content="noindex">', h, count=1)
 h = h.replace('https://www.elijahrose.us/audit', 'https://www.elijahrose.us/thanks')
 h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
-h = h.replace('</head>', '<link rel="stylesheet" href="/assets/proposal.css?v=8">\n</head>')
+h = h.replace('</head>', '<link rel="stylesheet" href="/assets/proposal.css?v=9">\n</head>')
 (R / 'thanks.html').write_text(h + nav('/thanks') + '\n<main id="top">\n' + thanks_body + '\n</main>\n\n' + footer + '\n\n'
     + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
     + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
