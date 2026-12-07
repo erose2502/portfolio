@@ -390,19 +390,19 @@
 
   /* ══ Elijah x Plaith cost calculator ══
      Plaith's published prices: plan (less 5% or 10% for a 6 or 12 month
-     term), a management fee on the ad budget (10% up to $2,250, 8% up to
-     $5,500, 6% above) and the ad budget itself, paid to Meta. Setup is a
+     term), a management fee on the ad budget (10% on the first $2,250, 8% on
+     the part up to $5,500, 6% on the part above, each rate on its own slice) and the ad budget itself, paid to Meta. Setup is a
      one-time $1,699. The total is an estimate and the page says so. */
   (function calc(){
     var root = $('#calc');
     if(!root) return;
     var bIn = $('#calcB');
     var fmt = function(n){ return '$' + Math.round(n).toLocaleString('en-US'); };
-    function rate(b){ return b <= 2250 ? .10 : b <= 5500 ? .08 : .06; }
+    function feeOf(b){ return Math.min(b, 2250) * .10 + Math.max(0, Math.min(b, 5500) - 2250) * .08 + Math.max(0, b - 5500) * .06; }
     function run(){
       var b = +bIn.value || 0;
       var pl = root.querySelector('input[name="cplan"]:checked'), tm = root.querySelector('input[name="cterm"]:checked');
-      var plan = +pl.value * (1 - +tm.value), fee = b * rate(b), tot = plan + fee + b;
+      var plan = +pl.value * (1 - +tm.value), fee = feeOf(b), tot = plan + fee + b;
       $('#calcBV').textContent = fmt(b);
       $('#calcT').textContent = fmt(tot);
       $('#calcBr').textContent = fmt(plan) + ' ' + pl.getAttribute('data-n') + ' + ' + fmt(fee) + ' management + ' + fmt(b) + ' ads';

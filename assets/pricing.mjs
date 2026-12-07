@@ -14,7 +14,8 @@ export const PLAITH = {
     scale:  { label: 'Scale',  monthly: 559900 }
   },
   terms: { monthly: { label: 'Monthly', off: 0 }, six: { label: '6 months', off: 0.05 }, twelve: { label: '12 months', off: 0.10 } },
-  mgmtRate: b => b <= 2250 ? 0.10 : b <= 5500 ? 0.08 : 0.06
+  /* Plaith's tiers are marginal: each rate applies only to its own slice of the budget (dollars in, dollars out). */
+  mgmtFee: b => Math.min(b, 2250) * 0.10 + Math.max(0, Math.min(b, 5500) - 2250) * 0.08 + Math.max(0, b - 5500) * 0.06
 };
 
 /* Per-agent prices. Benchmark (2026 agency guides): a single assistant or
@@ -66,7 +67,7 @@ export function quote(service, sel = {}){
     const plan = pick(PLAITH.plans, sel.plan, 'start'), term = pick(PLAITH.terms, sel.term, 'monthly');
     const budget = Math.max(250, Math.min(10000, Math.round((+sel.budget || 1000) / 250) * 250));
     const p = PLAITH.plans[plan], off = PLAITH.terms[term].off;
-    const planM = Math.round(p.monthly * (1 - off)), mgmt = Math.round(budget * 100 * PLAITH.mgmtRate(budget));
+    const planM = Math.round(p.monthly * (1 - off)), mgmt = Math.round(PLAITH.mgmtFee(budget) * 100);
     return {
       name: 'Paid social ads with Plaith, ' + p.label + ' plan',
       sel: { plan, term, budget },
