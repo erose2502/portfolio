@@ -251,7 +251,7 @@ def page(slug, title, desc, body):
     h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', h)
     h = h.replace('https://www.elijahrose.us/audit', f'https://www.elijahrose.us/{slug}')
     h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
-    h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=6">\n</head>')
+    h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=8">\n</head>')
     return (h + nav('/' + slug) + '\n<main id="top">\n' + body + '\n\n' + faq_sec(slug) + '\n\n' + CONTACT.replace('%BOOK%', BOOK[slug]) + '\n</main>\n\n' + footer + '\n\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
@@ -277,7 +277,7 @@ plaith_tools = f'''      <div class="pcard">
           <div class="pf"><label for="av">Average sale or customer value</label><select id="av" name="customerValue"><option>Under $100</option><option>$100 to $500</option><option>$500 to $2,000</option><option>$2,000+</option></select></div>
           <div class="pf"><label for="cs">Running Meta ads now?</label><select id="cs" name="currentAds"><option>No, starting fresh</option><option>Yes, under $1k a month</option><option>Yes, $1k to $5k a month</option><option>Yes, over $5k a month</option></select></div>
         </div>
-        <div class="pf"><label for="fb">Facebook or Instagram page <i>(optional)</i></label><input id="fb" name="socialPage" placeholder="facebook.com/yourbusiness"></div>
+        <div class="pf"><label for="fb">Facebook or Instagram page <i>(optional)</i></label><input id="fb" name="socialPage" placeholder="fb.com/yourbusiness"></div>
       </div>'''
 (R / 'plaith.html').write_text(page('plaith', 'Paid Social Ads with Plaith | Elijah Rose',
     'Elijah Rose x Plaith: AI-made Facebook and Instagram ads, tested every week. See the cost, build your proposal, start today.',
@@ -341,7 +341,7 @@ build_tools = f'''      <div class="pcard">
         <div class="pcard__h"><span class="n">02</span><b>What does it need?</b></div>
         <div class="tiles">{feat_tiles}</div>
         <label class="tog"><input type="checkbox" name="rush" value="yes"> I need it live in under 4 weeks (+20%)</label>
-        <div class="pf"><label for="us">Who will use it?</label><input id="us" name="users" placeholder="Busy travelers, my sales team, clinic patients…"></div>
+        <div class="pf"><label for="us">Who will use it?</label><input id="us" name="users" placeholder="Customers, my team"></div>
       </div>'''
 build_head = f'''<section class="psec wrap shead">
   <div>
@@ -385,7 +385,7 @@ h = head.replace('<title>Free Meta Ads Audit | Elijah Rose</title>', '<title>Tha
 h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Thank you. Your details are with Elijah Rose.">\n<meta name="robots" content="noindex">', h, count=1)
 h = h.replace('https://www.elijahrose.us/audit', 'https://www.elijahrose.us/thanks')
 h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
-h = h.replace('</head>', '<link rel="stylesheet" href="/assets/proposal.css?v=6">\n</head>')
+h = h.replace('</head>', '<link rel="stylesheet" href="/assets/proposal.css?v=8">\n</head>')
 (R / 'thanks.html').write_text(h + nav('/thanks') + '\n<main id="top">\n' + thanks_body + '\n</main>\n\n' + footer + '\n\n'
     + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
     + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'

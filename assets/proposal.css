@@ -195,10 +195,10 @@
 .tstat span{display:block;margin-top:3px;font-size:12px;line-height:1.4;color:var(--muted)}
 .tlist{list-style:none;display:grid;gap:0;border-top:1px solid var(--hair)}
 .tlist li{display:flex;justify-content:space-between;gap:16px;padding:10px 2px;border-bottom:1px solid var(--hair);font-size:14px}
-.tlist li span{color:var(--muted);min-width:0}
+.tlist li span{color:var(--muted);flex:none;max-width:46%;overflow-wrap:normal} /* labels break between words, never inside one */
 .tlist li b{font-weight:600;text-align:right}
 .tlist--ads li{flex-direction:column;gap:2px}
-.tlist--ads li span{color:var(--ink)}
+.tlist--ads li span{color:var(--ink);max-width:none;overflow-wrap:anywhere}
 .tlist--ads li b{text-align:left;font-weight:400;font-size:12.5px;color:var(--muted)}
 .tmsg{padding:16px 18px;border-radius:22px;background:var(--surface);border:1px solid var(--hair);display:flex;flex-direction:column;gap:8px}
 .tmsg__who{display:flex;align-items:center;gap:10px;font-size:13px}
@@ -212,6 +212,10 @@
 .tspec ol li b{display:block;font-weight:600}
 .tspec ol li span{color:var(--muted)}
 .tspec .tool__k{margin-top:8px}
-@media (max-width:960px){ .tools__g{grid-template-columns:1fr} }
+/* a long unbroken word (a website name, a big number) must wrap inside its card, never widen it */
+.tool{min-width:0}
+.tool .pcard__h .n{flex:none}
+.tool__out,.tstat b,.tool .hint{min-width:0;overflow-wrap:anywhere}
+@media (max-width:960px){ .tools__g{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:560px){ .tstats{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){ .tool__out.is-wait p::before{animation:none;opacity:1} }

@@ -104,11 +104,11 @@ export async function POST(request){
   const { left } = quota(ip, true);
   try{
     const client = new Anthropic();
-    const res = await client.beta.messages.parse({
-      model: 'claude-opus-5-5',
+    /* Haiku: fast and cheap, which suits a short public demo. It has no
+       server-side refusal fallback, so a refusal is handled below. */
+    const res = await client.messages.parse({
+      model: 'claude-haiku-5-5',
       max_tokens: MAX_TOKENS,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
       output_config: { effort: 'low', format: zodOutputFormat(Draft) },
       system: SYSTEM,
       messages: [{ role: 'user', content: JSON.stringify({
