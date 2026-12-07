@@ -1,9 +1,11 @@
 """Builds plaith.html, agents.html and build.html from audit.html's shell
 (head styles, nav, footer, scripts) so the service pages share the original
 design. Re-run after editing audit.html's styles:  python3 scripts/build-service-pages.py"""
-import re, json, html, pathlib
+import re, json, html, pathlib, subprocess
 R = pathlib.Path(__file__).resolve().parent.parent
 A = (R / 'audit.html').read_text()
+# one booking link per service, set in assets/pricing.mjs
+BOOK = json.loads(subprocess.check_output(['node', '-e', "import('./assets/pricing.mjs').then(m=>console.log(JSON.stringify(m.BOOKING)))"], cwd=R))
 
 def between(a, b, s=A, incl=True):
     i = s.index(a); j = s.index(b, i) + (len(b) if incl else 0)
@@ -62,7 +64,7 @@ def doc(service):
     snd = '<button class="btn %s" type="button" id="docSend">Send me this proposal</button>'
     # a build is a big first step, so sending the proposal is the main action there
     acts = snd % 'btn--sig' + '\n          ' + pay % 'btn--line' if service == 'build' else pay % 'btn--sig' + '\n          ' + snd % 'btn--line'
-    return DOC.replace('%ACTS%', acts)
+    return DOC.replace('%ACTS%', acts).replace('%BOOK%', BOOK[service])
 
 DOC = '''    <aside class="doc" id="propDoc">
       <div class="doc__top"><span>Live proposal</span><i>Updates as you choose</i></div>
@@ -80,7 +82,7 @@ DOC = '''    <aside class="doc" id="propDoc">
         </div>
         <div class="doc__keep"><button type="button" id="docCopy">''' + LINK_IC + '''<span>Copy link</span></button><button type="button" id="docPdf">''' + DOWN_IC + '''<span>Save as PDF</span></button></div>
         <p class="doc__msg" id="docMsg" role="alert"></p>
-        <p class="doc__fine"><span id="docFine">Accepting charges nothing on this page.</span> <a href="#faq">Common questions</a> or <a href="https://calendly.com/elijahrose/discovery-call" target="_blank" rel="noopener">book a call</a>.</p>
+        <p class="doc__fine"><span id="docFine">Accepting charges nothing on this page.</span> <a href="#faq">Common questions</a> or <a href="%BOOK%" target="_blank" rel="noopener">book a call</a>.</p>
       </div>
     </aside>'''
 
@@ -176,7 +178,7 @@ CONTACT = '''<div class="pend">
     <div class="cta__g">
       <div>
         <p class="cta__lede">Not ready for a proposal? Email me or book a free call. I reply within a day.</p>
-        <div class="abt__cta"><a class="btn btn--sig" href="mailto:info@elijahrose.us">Email me ''' + ARR + '''</a><a class="btn btn--line" href="https://calendly.com/elijahrose/discovery-call" target="_blank" rel="noopener">Book a call</a></div>
+        <div class="abt__cta"><a class="btn btn--sig" href="mailto:info@elijahrose.us">Email me ''' + ARR + '''</a><a class="btn btn--line" href="%BOOK%" target="_blank" rel="noopener">Book a call</a></div>
       </div>
       <div>
         <div class="abt"><img src="images/opt/avatar-face.webp" alt="Elijah Rose" width="64" height="64" loading="lazy" decoding="async">
@@ -199,10 +201,10 @@ def page(slug, title, desc, body):
     h = h.replace('https://www.elijahrose.us/audit', f'https://www.elijahrose.us/{slug}')
     h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
     h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=5">\n</head>')
-    return (h + nav('/' + slug) + '\n<main id="top">\n' + body + '\n\n' + faq_sec(slug) + '\n\n' + CONTACT + '\n</main>\n\n' + footer + '\n\n'
+    return (h + nav('/' + slug) + '\n<main id="top">\n' + body + '\n\n' + faq_sec(slug) + '\n\n' + CONTACT.replace('%BOOK%', BOOK[slug]) + '\n</main>\n\n' + footer + '\n\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
         + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
-        + inline + '\n<script src="/assets/site.js?v=20261207a" defer></script>\n<script type="module" src="/assets/proposal.js?v=6"></script>\n</body>\n</html>\n')
+        + inline + '\n<script src="/assets/site.js?v=20261207b" defer></script>\n<script type="module" src="/assets/proposal.js?v=7"></script>\n</body>\n</html>\n')
 
 # ── PLAITH ──
 r = reel.replace('<section class="sec wrap reel" id="ads"', '<section class="sec wrap reel" id="ads" style="padding-top:clamp(110px,12vw,150px)"')
@@ -309,10 +311,10 @@ thanks_body = f"""<section class="psec wrap thx">
   <h2 class="h2" id="thxT" style="margin-top:14px">Got it,<br><em>thank you</em></h2>
   <p class="lede" id="thxP">I have your details and I reply within one business day.</p>
   <div class="thx__next" id="thxN" hidden><b>What happens next</b><ol id="thxS"></ol></div>
-  <div class="abt__cta"><a class="btn btn--sig" href="https://calendly.com/elijahrose/discovery-call" target="_blank" rel="noopener">Book your kickoff call {ARR}</a><a class="btn btn--line" href="/">Back to services</a></div>
+  <div class="abt__cta"><a class="btn btn--sig" id="thxB" href="{BOOK["default"]}" target="_blank" rel="noopener">Book your kickoff call {ARR}</a><a class="btn btn--line" href="/">Back to services</a></div>
 </section>"""
 thanks_js = """<script type="module">
-import { STEPS } from '/assets/pricing.mjs';
+import { STEPS, BOOKING } from '/assets/pricing.mjs';
 const id = new URLSearchParams(location.search).get('session');
 const T = document.getElementById('thxT'), P = document.getElementById('thxP');
 const say = (a, b, p) => { T.innerHTML = a + '<br><em>' + b + '</em>'; P.textContent = p; };
@@ -322,6 +324,7 @@ if(id){
     if(!j.paid){ say('Not paid', 'yet', 'Your payment has not come through. If your card was charged, email info@elijahrose.us and I will sort it out today.'); return; }
     say('You are', 'in', 'Payment received' + (j.name ? ' for ' + j.name : '') + '. Stripe has emailed your receipt' + (j.email ? ' to ' + j.email : '') + ', and I will be in touch within one business day to set up the kickoff call.');
     const steps = STEPS[j.item];
+    if(BOOKING[j.item]) document.getElementById('thxB').href = BOOKING[j.item];
     if(steps){ document.getElementById('thxS').innerHTML = steps.map(s => '<li></li>').join(''); [...document.querySelectorAll('#thxS li')].forEach((li, i) => { li.textContent = steps[i]; }); document.getElementById('thxN').hidden = false; }
     try{ window.track && window.track('Payment confirmed', { service: j.item }); }catch(e){}
   }).catch(() => say('Thank', 'you', 'I could not confirm the payment from here, but Stripe emails a receipt when it goes through. Email info@elijahrose.us with any question.'));
@@ -335,5 +338,5 @@ h = h.replace('</head>', '<link rel="stylesheet" href="/assets/proposal.css?v=5"
 (R / 'thanks.html').write_text(h + nav('/thanks') + '\n<main id="top">\n' + thanks_body + '\n</main>\n\n' + footer + '\n\n'
     + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>\n'
     + '<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>\n'
-    + inline + '\n<script src="/assets/site.js?v=20261207a" defer></script>\n' + thanks_js + '\n</body>\n</html>\n')
+    + inline + '\n<script src="/assets/site.js?v=20261207b" defer></script>\n' + thanks_js + '\n</body>\n</html>\n')
 print('ok')

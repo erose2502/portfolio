@@ -109,6 +109,18 @@ export function quote(service, sel = {}){
   return null;
 }
 
+/* Booking links, one per service. This is the only place they are set: the
+   service pages, the homepage "Prefer a call?" link, the audit page's booking
+   panel, /thanks and the proposal emails all read from here. Each URL must be
+   a live Calendly event before it goes in, or visitors hit a 404. After a
+   change, re-run scripts/build-service-pages.py. */
+export const BOOKING = {
+  default: 'https://calendly.com/elijahrose/discovery-call',
+  plaith:  'https://calendly.com/elijahrose/discovery-call',
+  agents:  'https://calendly.com/elijahrose/discovery-call',
+  build:   'https://calendly.com/elijahrose/discovery-call'
+};
+
 /* "What happens next", shown on the proposal, in the visitor's email copy and on /thanks. */
 export const STEPS = {
   plaith: ['Kickoff call: your offer, customers and numbers', 'Week 1: account access, tracking checked, first AI ads made', 'Week 2: ads live, you approve every one first', 'Every week after: new ads tested, winners get the budget'],

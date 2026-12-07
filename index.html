@@ -519,6 +519,10 @@ function go(i, instant){
   var c = cards[i];
   track.scrollTo({ left: c.offsetLeft, behavior: (instant||reduce) ? 'auto' : 'smooth' });
 }
+/* "Prefer a call?" books the call for the service on screen (assets/pricing.mjs) */
+var BOOK = {};
+function setCall(){ var c = cards[active], u = BOOK[c && c.getAttribute('data-svc')] || BOOK['default']; if(u) $('.call').href = u; }
+try{ import('/assets/pricing.mjs').then(function(m){ BOOK = m.BOOKING || {}; setCall(); }).catch(function(){}); }catch(e){}
 function setActive(i){
   if(i===active) return;
   if(typeof unwatch==='function') unwatch();
@@ -541,6 +545,7 @@ function setActive(i){
   $('#prev').disabled = i===0; $('#next').disabled = i===cards.length-1;
   var s = cards[i].getAttribute('data-svc');
   try{ history.replaceState(null,'', i ? '?s='+s : location.pathname); }catch(e){}
+  setCall();
 }
 function nearest(){
   var mid = track.scrollLeft + track.clientWidth/2, best=0, bd=1e9;

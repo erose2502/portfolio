@@ -2961,7 +2961,7 @@ html[data-theme="dark"] .chat__chip:hover,html[data-theme="dark"] .chat__chip:fo
   <h2 class="h2" id="thxT" style="margin-top:14px">Got it,<br><em>thank you</em></h2>
   <p class="lede" id="thxP">I have your details and I reply within one business day.</p>
   <div class="thx__next" id="thxN" hidden><b>What happens next</b><ol id="thxS"></ol></div>
-  <div class="abt__cta"><a class="btn btn--sig" href="https://calendly.com/elijahrose/discovery-call" target="_blank" rel="noopener">Book your kickoff call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn--line" href="/">Back to services</a></div>
+  <div class="abt__cta"><a class="btn btn--sig" id="thxB" href="https://calendly.com/elijahrose/discovery-call" target="_blank" rel="noopener">Book your kickoff call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn--line" href="/">Back to services</a></div>
 </section>
 </main>
 
@@ -3028,9 +3028,9 @@ document.addEventListener('click', function(e){
   else if(/buy\.stripe\.com/.test(h)) track('Checkout click', { from:from });
 }, true);
 </script>
-<script src="/assets/site.js?v=20261207a" defer></script>
+<script src="/assets/site.js?v=20261207b" defer></script>
 <script type="module">
-import { STEPS } from '/assets/pricing.mjs';
+import { STEPS, BOOKING } from '/assets/pricing.mjs';
 const id = new URLSearchParams(location.search).get('session');
 const T = document.getElementById('thxT'), P = document.getElementById('thxP');
 const say = (a, b, p) => { T.innerHTML = a + '<br><em>' + b + '</em>'; P.textContent = p; };
@@ -3040,6 +3040,7 @@ if(id){
     if(!j.paid){ say('Not paid', 'yet', 'Your payment has not come through. If your card was charged, email info@elijahrose.us and I will sort it out today.'); return; }
     say('You are', 'in', 'Payment received' + (j.name ? ' for ' + j.name : '') + '. Stripe has emailed your receipt' + (j.email ? ' to ' + j.email : '') + ', and I will be in touch within one business day to set up the kickoff call.');
     const steps = STEPS[j.item];
+    if(BOOKING[j.item]) document.getElementById('thxB').href = BOOKING[j.item];
     if(steps){ document.getElementById('thxS').innerHTML = steps.map(s => '<li></li>').join(''); [...document.querySelectorAll('#thxS li')].forEach((li, i) => { li.textContent = steps[i]; }); document.getElementById('thxN').hidden = false; }
     try{ window.track && window.track('Payment confirmed', { service: j.item }); }catch(e){}
   }).catch(() => say('Thank', 'you', 'I could not confirm the payment from here, but Stripe emails a receipt when it goes through. Email info@elijahrose.us with any question.'));

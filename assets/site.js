@@ -423,8 +423,11 @@
     if(!t || !p) return;
     /* the hero gets transforms, which would trap a fixed panel, so it lives in <body> */
     document.body.appendChild(p);
-    var URL = 'https://calendly.com/elijahrose/discovery-call?embed_type=Inline&embed_domain=' + encodeURIComponent(location.hostname) +
-              '&hide_gdpr_banner=1&background_color=ffffff&primary_color=1b3bff';
+    /* the audit is the Meta ads service, so it books the Plaith call (assets/pricing.mjs) */
+    var BOOK = 'https://calendly.com/elijahrose/discovery-call';
+    try{ import('/assets/pricing.mjs').then(function(m){ if(!m.BOOKING || !m.BOOKING.plaith) return; BOOK = m.BOOKING.plaith; var a = p.querySelector('.book__h a'); if(a) a.href = BOOK; }).catch(function(){}); }catch(e){}
+    var embed = function(){ return BOOK + '?embed_type=Inline&embed_domain=' + encodeURIComponent(location.hostname) +
+              '&hide_gdpr_banner=1&background_color=ffffff&primary_color=1b3bff'; };
     var loaded = false, openY = 0;
     function place(){
       var r = t.getBoundingClientRect();
@@ -439,7 +442,7 @@
       if(open && !loaded){
         loaded = true;
         var fr = document.createElement('iframe');
-        fr.src = URL; fr.title = 'Book a free call with Elijah';
+        fr.src = embed(); fr.title = 'Book a free call with Elijah';
         fr.addEventListener('load', function(){ var l = f.querySelector('.book__ld'); if(l) l.remove(); });
         f.appendChild(fr);
         if(typeof track === 'function') track('Booking panel opened');

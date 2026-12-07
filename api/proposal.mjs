@@ -16,10 +16,9 @@
    Env: SENDER_API_TOKEN, REPORT_FROM_EMAIL (on a domain verified in Sender),
         REPORT_FROM_NAME (optional), SITE_URL (optional public origin). */
 
-import { quote, usd, STEPS } from '../assets/pricing.mjs';
+import { quote, usd, STEPS, BOOKING } from '../assets/pricing.mjs';
 
 const SENDER = 'https://api.sender.net/v2';
-const CAL = 'https://calendly.com/elijahrose/discovery-call';
 const RATE = { windowMs: 60 * 60 * 1000, max: 6 };
 const PER_EMAIL = { windowMs: 24 * 60 * 60 * 1000, max: 4 };
 const hits = new Map(), sentTo = new Map();
@@ -81,6 +80,7 @@ function payLine(service, q, accepted){
 
 async function send(email, name, company, service, q, accepted, origin){
   const first = name.split(' ')[0];
+  const CAL = BOOKING[service] || BOOKING.default;
   const link = origin + '/' + service + '?p=' + encodeURIComponent(Buffer.from(JSON.stringify(q.sel)).toString('base64'));
   const per = service === 'plaith' ? '/mo' : '';
   const second = q.total ? ['Estimated total', usd(q.total)] : ['Then monthly', usd(q.monthly)];
