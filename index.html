@@ -36,6 +36,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="/assets/work.css">
 <style>
 :root{
   --serif:'Instrument Serif',Georgia,serif;
@@ -163,6 +164,10 @@ html[data-theme="dark"] .tt__moon{display:block}
 .svc.on .svc__in>*:nth-child(4){transition-delay:.18s}
 .svc.on .svc__in>*:nth-child(5){transition-delay:.24s}
 .svc.on .svc__in>*:nth-child(6){transition-delay:.30s}
+/* GSAP owns the motion once it loads (html.gs); the CSS above is the fallback */
+.gs .svc__in>*,.gs .svc.on .svc__in>*{opacity:1;transform:none;transition:none}
+.gs .cf__c{transition:none}
+.svc__q .w-mask{padding-bottom:.08em;margin-bottom:-.08em}
 
 /* watch mode: everything but the video steps aside */
 .btn--watch svg{width:12px;height:12px}
@@ -245,7 +250,41 @@ body.watching .wbar{display:block}
 .arr[disabled]{opacity:.3;cursor:default}
 .arr svg{width:16px;height:16px}
 .sep{width:1px;height:22px;background:rgba(244,243,239,.18)}
-.call{font-size:12px;color:rgba(244,243,239,.72);text-decoration:underline;text-underline-offset:3px;padding:0 6px}
+/* "Available now" opens a booking card above the dock (hover on desktop, tap on phones); preview only until online booking is live */
+button.dock__s{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:6px 4px;margin:-6px -4px;border-radius:999px;text-align:left}
+button.dock__s:hover b,button.dock__s[aria-expanded="true"] b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(244,243,239,.4)}
+.bk{position:fixed;z-index:60;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 74px);width:min(380px,calc(100vw - 24px));padding:18px;border-radius:28px;background:rgba(18,18,24,.78);border:1px solid rgba(244,243,239,.16);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);box-shadow:0 40px 80px -30px rgba(0,0,0,.85);color:var(--on-v);display:flex;flex-direction:column;gap:14px;visibility:hidden;opacity:0;transform-origin:20% 100%}
+.bk.is-open{visibility:visible;opacity:1}
+.bk::after{content:"";position:absolute;left:0;right:0;bottom:-20px;height:20px}
+.bk__who{display:flex;align-items:center;gap:12px}
+.bk__who img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.bk__who span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bk__who b{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1}
+.bk__who small{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:rgba(244,243,239,.66)}
+.bk__who small i{width:7px;height:7px;border-radius:999px;background:var(--ok);box-shadow:0 0 0 3px rgba(62,211,122,.22)}
+.bk__ev{display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px solid rgba(244,243,239,.1)}
+.bk__k{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,243,239,.55)}
+.bk__ev h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.02}
+.bk__ev p{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:rgba(244,243,239,.66)}
+.bk__ev p svg{width:15px;height:15px}
+.bk__days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.bk__days button,.bk__slots button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;border-radius:16px;border:1px solid rgba(244,243,239,.14);background:rgba(244,243,239,.05);color:var(--on-v);font-size:12px;font-weight:600;transition:background .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease)}
+.bk__days button{min-height:56px}
+.bk__days small{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(244,243,239,.55)}
+.bk__days b{font-size:17px;font-weight:600}
+.bk__slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bk__slots button{border-radius:999px}
+.bk__days button:hover,.bk__slots button:hover{border-color:rgba(244,243,239,.4)}
+.bk__days button.on,.bk__slots button.on{background:var(--on-v);border-color:var(--on-v);color:#101013}
+.bk__days button.on small{color:rgba(16,16,19,.6)}
+.bk__soon{display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:999px;background:rgba(62,211,122,.1);color:#7FE3A6;font-size:12px;font-weight:600}
+.bk__soon svg{width:15px;height:15px}
+.bk__go{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.bk__go:hover{background:var(--accent-hover)}
+.bk__go svg{width:15px;height:15px;transition:transform .3s var(--ease)}
+.bk__go:hover svg{transform:translateX(3px)}
+body.watching .bk,body.in-work .bk{visibility:hidden!important}
+@media (max-width:640px){.bk{left:12px!important;right:12px;width:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 64px);padding:16px;gap:12px}.bk__ev h3{font-size:24px}}
 
 /* ═══ HIRE SHEET ═══ */
 dialog.sheet{margin:auto;width:min(560px,calc(100vw - 24px));max-height:min(760px,calc(100dvh - 24px));border:1px solid var(--hair);border-radius:var(--r-2xl);background:var(--sheet);color:var(--ink);padding:0;overflow:hidden;box-shadow:0 40px 120px -20px rgba(0,0,0,.6)}
@@ -299,7 +338,7 @@ dialog.sheet form{display:flex;flex-direction:column;min-height:0;flex:1}
 .hp{position:absolute;left:-9999px}
 
 @media (max-width:860px){
-  .nav__l,.dock__s small,.call,.sep--c{display:none}
+  .nav__l,.dock__s small{display:none}
   .soc__a{width:36px;height:36px}
 }
 @media (max-width:640px){
@@ -448,6 +487,23 @@ dialog.sheet form{display:flex;flex-direction:column;min-height:0;flex:1}
 
 </main>
 
+<section class="work" id="work" aria-label="Web designs" aria-hidden="true">
+  <div class="wk__top"><span>Selected web designs</span><span><b id="wkNow">01</b> / <span id="wkAll">06</span></span></div>
+  <div class="wk__stage" id="wkStage" aria-roledescription="carousel" aria-label="Web designs">
+      <a class="wk__c" href="https://www.meguaz.com" target="_blank" rel="noopener" data-i="0" data-name="Meguaz" data-type="AI travel planner" aria-label="Meguaz, AI travel planner. Opens the live site"><picture><source media="(max-width:860px)" srcset="images/work/meguaz-m.webp"><img src="images/work/meguaz-d.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"></picture><span class="wk__visit">Visit site <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <a class="wk__c" href="https://www.kazi-orchestrate.com" target="_blank" rel="noopener" data-i="1" data-name="Kazi Orchestrate" data-type="AI agent platform" aria-label="Kazi Orchestrate, AI agent platform. Opens the live site"><picture><source media="(max-width:860px)" srcset="images/work/kazi-m.webp"><img src="images/work/kazi-d.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"></picture><span class="wk__visit">Visit site <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <a class="wk__c" href="https://ever-rose-fashion.vercel.app" target="_blank" rel="noopener" data-i="2" data-name="Ever Rose Fashion" data-type="Fashion drop store" aria-label="Ever Rose Fashion, Fashion drop store. Opens the live site"><picture><source media="(max-width:860px)" srcset="images/work/everrose-m.webp"><img src="images/work/everrose-d.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"></picture><span class="wk__visit">Visit site <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      <div class="wk__c" role="group" tabindex="-1" data-i="3" data-name="Civil trial attorney" data-type="Concept redesign" aria-label="Civil trial attorney, concept redesign"><picture><source media="(max-width:860px)" srcset="images/work/trial-m.webp"><img src="images/work/trial-d.webp" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture><span class="wk__visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Concept</span></div>
+      <div class="wk__c" role="group" tabindex="-1" data-i="4" data-name="Criminal defense attorney" data-type="Concept redesign" aria-label="Criminal defense attorney, concept redesign"><picture><source media="(max-width:860px)" srcset="images/work/defense-m.webp"><img src="images/work/defense-d.webp" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture><span class="wk__visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Concept</span></div>
+      <div class="wk__c" role="group" tabindex="-1" data-i="5" data-name="Film production studio" data-type="Landing page concept" aria-label="Film production studio, landing page concept"><picture><source media="(max-width:860px)" srcset="images/work/studio-m.webp"><img src="images/work/studio-d.webp" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture><span class="wk__visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Concept</span></div>
+  </div>
+  <div class="wk__cap" aria-live="polite"><h2 class="wk__name" id="wkName">Meguaz</h2><p class="wk__type" id="wkType">{ AI travel planner }</p></div>
+  <div class="wk__bar">
+    <button class="wk__back" id="wkBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Services</button>
+    <div class="wk__arrows"><button class="wk__b" id="wkPrev" type="button" aria-label="Previous design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><button class="wk__b" id="wkNext" type="button" aria-label="Next design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </div>
+</section>
+
 <button class="wx" id="wx" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Back to services</button>
 <div class="wbar" id="wbar" aria-hidden="true"></div>
 <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Turn sound on">
@@ -456,18 +512,29 @@ dialog.sheet form{display:flex;flex-direction:column;min-height:0;flex:1}
 </button>
 
 <div class="dock" id="dock">
-  <span class="dock__s"><i></i><b>Available now</b><small>United States &middot; replies within a day</small></span>
+  <button class="dock__s" id="bkT" type="button" aria-expanded="false" aria-controls="bk"><i></i><b>Available now</b><small>United States &middot; replies within a day</small></button>
   <span class="sep"></span>
   <div class="dots" id="dots" role="tablist" aria-label="Services"></div>
+
+
   <span class="count" aria-hidden="true"><b id="cNow">01</b> / <span id="cAll">04</span></span>
   <button class="arr" id="prev" type="button" aria-label="Previous service"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
   <button class="arr" id="next" type="button" aria-label="Next service"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <span class="sep sep--c"></span>
-  <a class="call" href="https://cal.com/elijahrose/meta-ads-strategy-call" target="_blank" rel="noopener">Prefer a call?</a>
+</div>
+
+<div class="bk" id="bk" role="dialog" aria-label="Book a call with Elijah" aria-hidden="true">
+  <div class="bk__who"><img src="images/opt/avatar-face.webp" alt="" width="48" height="48"><span><b>Elijah Rose</b><small><i></i>Available now &middot; replies within a day</small></span></div>
+  <div class="bk__ev"><span class="bk__k">Book a call</span><h3 id="bkTitle">Meta ads strategy call</h3><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>Google Meet &middot; United States</p></div>
+  <div class="bk__days" id="bkDays" role="group" aria-label="Day (preview)"></div>
+  <div class="bk__slots" id="bkSlots" role="group" aria-label="Time (preview)"><button type="button" class="on">10:00 AM</button><button type="button">1:00 PM</button><button type="button">3:30 PM</button></div>
+  <div class="bk__soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Online booking opens soon. Times shown are a preview.</div>
+  <a class="bk__go" id="bkGo" href="/plaith#contact">Message me instead <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>
 
 
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <script>
 var FORMSPREE = 'https://formspree.io/f/xqaqodgw';
 var $ = function(s,r){ return (r||document).querySelector(s); };
@@ -519,10 +586,6 @@ function go(i, instant){
   var c = cards[i];
   track.scrollTo({ left: c.offsetLeft, behavior: (instant||reduce) ? 'auto' : 'smooth' });
 }
-/* "Prefer a call?" books the call for the service on screen (assets/pricing.mjs) */
-var BOOK = {};
-function setCall(){ var c = cards[active], u = BOOK[c && c.getAttribute('data-svc')] || BOOK['default']; if(u) $('.call').href = u; }
-try{ import('/assets/pricing.mjs').then(function(m){ BOOK = m.BOOKING || {}; setCall(); }).catch(function(){}); }catch(e){}
 function setActive(i){
   if(i===active) return;
   if(typeof unwatch==='function') unwatch();
@@ -542,10 +605,14 @@ function setActive(i){
   });
   var sv = cards[i].querySelector('video'); $('#snd').hidden = !sv || sv.hasAttribute('data-silent');
   $('#cNow').textContent = String(i+1).padStart(2,'0');
-  $('#prev').disabled = i===0; $('#next').disabled = i===cards.length-1;
+  $('#prev').disabled = i===0;
+  /* on the last service the next arrow turns down and leads into the web designs */
+  var last = i===cards.length-1;
+  $('#next').disabled = last && !window.__work; $('#next').classList.toggle('to-work', last);
+  $('#next').setAttribute('aria-label', last ? 'See my web designs' : 'Next service');
   var s = cards[i].getAttribute('data-svc');
   try{ history.replaceState(null,'', i ? '?s='+s : location.pathname); }catch(e){}
-  setCall();
+  if(window.__bkSet) window.__bkSet();
 }
 function nearest(){
   var mid = track.scrollLeft + track.clientWidth/2, best=0, bd=1e9;
@@ -554,7 +621,7 @@ function nearest(){
 }
 var raf; track.addEventListener('scroll', function(){ cancelAnimationFrame(raf); raf=requestAnimationFrame(function(){ setActive(nearest()); }); }, {passive:true});
 $('#prev').addEventListener('click', function(){ go(active-1); });
-$('#next').addEventListener('click', function(){ go(active+1); });
+$('#next').addEventListener('click', function(){ if(active===cards.length-1 && window.__work) window.__work.open(); else go(active+1); });
 
 /* vertical wheel or trackpad scroll moves to the next service.
    One swipe = one slide: a trackpad keeps firing momentum events for a
@@ -565,24 +632,38 @@ $('#next').addEventListener('click', function(){ go(active+1); });
 var wheelAcc = 0, wheelLocked = false, wheelIdle = 0, wheelMin = 0, target = 0;
 addEventListener('wheel', function(e){
   if(watching){ e.preventDefault(); return; }
-  if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // native horizontal swipe
+  var W = window.__work, workOn = W && W.isOpen(), horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+  if(!workOn && horiz) return; // native horizontal swipe
   e.preventDefault();
   var now = Date.now();
   clearTimeout(wheelIdle);
   wheelIdle = setTimeout(function(){ if(Date.now() >= wheelMin){ wheelLocked = false; wheelAcc = 0; } else { wheelIdle = setTimeout(function(){ wheelLocked = false; wheelAcc = 0; }, wheelMin - Date.now()); } }, 220);
   if(wheelLocked) return;
-  wheelAcc += e.deltaY;
+  wheelAcc += horiz ? e.deltaX : e.deltaY;
   if(Math.abs(wheelAcc) < 30) return;
-  target = Math.max(0, Math.min(cards.length - 1, active + (wheelAcc > 0 ? 1 : -1)));
-  go(target);
+  var dir = wheelAcc > 0 ? 1 : -1;
+  /* web designs: scroll up goes back to the services, anything else steps the designs */
+  if(workOn){ if(!horiz && dir < 0 && W.atStart()) W.close(); else W.step(dir); }
+  /* past the last service, scroll down into the web designs */
+  else if(W && dir > 0 && active === cards.length - 1) W.open();
+  else { target = Math.max(0, Math.min(cards.length - 1, active + dir)); go(target); }
   wheelAcc = 0; wheelLocked = true; wheelMin = now + 700;
 }, {passive:false});
 addEventListener('keydown', function(e){
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  var W = window.__work;
+  if(W && W.isOpen()){
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'){ e.preventDefault(); W.step(1); }
+    if(e.key==='ArrowLeft'){ e.preventDefault(); W.step(-1); }
+    if(e.key==='ArrowUp'||e.key==='PageUp'||e.key==='Escape'){ e.preventDefault(); W.close(); }
+    return;
+  }
+  if(W && active===cards.length-1 && (e.key==='ArrowDown'||e.key==='PageDown')){ e.preventDefault(); W.open(); return; }
   if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'){ e.preventDefault(); go(active+1); }
   if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){ e.preventDefault(); go(active-1); }
 });
 
+window.__startWork = new URLSearchParams(location.search).get('s') === 'work';
 var start = Math.max(0, cards.findIndex(function(c){ return c.getAttribute('data-svc') === new URLSearchParams(location.search).get('s'); }));
 setActive(start);
 requestAnimationFrame(function(){ go(start, true); });
@@ -621,6 +702,43 @@ $('#snd').addEventListener('click', function(){
 
 
 
+/* ── "Available now" booking card: hover on desktop, tap on phones. Preview only:
+   no online booking yet, so the button goes to the service page's contact form ── */
+(function(){
+  var t = $('#bkT'), bk = $('#bk'), days = $('#bkDays'), slots = $('#bkSlots'), dock = $('#dock'), isOpen = false, hide = 0;
+  var TITLE = { plaith: 'Meta ads strategy call', agents: 'AI agents strategy call', build: 'AI product build scoping call', resources: 'Intro call' };
+  var GO = { plaith: '/plaith#contact', agents: '/agents#contact', build: '/build#contact', resources: 'mailto:info@elijahrose.us' };
+  /* the next five weekdays */
+  var d = new Date(), out = [], W = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  while(out.length < 5){ d.setDate(d.getDate() + 1); if(d.getDay() % 6) out.push(new Date(d)); }
+  days.innerHTML = out.map(function(x, i){ return '<button type="button"' + (i ? '' : ' class="on"') + ' aria-pressed="' + !i + '"><small>' + W[x.getDay()] + '</small><b>' + x.getDate() + '</b></button>'; }).join('');
+  [days, slots].forEach(function(g){ g.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; [].forEach.call(g.children, function(c){ c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); }); });
+  window.__bkSet = function(){ var s = cards[active] && cards[active].getAttribute('data-svc'); $('#bkTitle').textContent = TITLE[s] || 'Intro call'; $('#bkGo').href = GO[s] || GO.plaith; };
+  window.__bkSet();
+  function place(){ if(innerWidth > 640) bk.style.left = dock.getBoundingClientRect().left + 'px'; }
+  function open(){
+    clearTimeout(hide); if(isOpen) return; isOpen = true; place();
+    bk.classList.add('is-open'); bk.setAttribute('aria-hidden', 'false'); t.setAttribute('aria-expanded', 'true');
+    if(window.gsap && !reduce){
+      gsap.fromTo(bk, { autoAlpha: 0, y: 18, scale: .94 }, { autoAlpha: 1, y: 0, scale: 1, duration: .55, ease: 'expo.out', overwrite: 'auto' });
+      gsap.fromTo(bk.children, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'expo.out', stagger: .04, delay: .05, overwrite: 'auto' });
+    }
+  }
+  function close(){
+    if(!isOpen) return; isOpen = false; t.setAttribute('aria-expanded', 'false'); bk.setAttribute('aria-hidden', 'true');
+    if(window.gsap && !reduce) gsap.to(bk, { autoAlpha: 0, y: 12, scale: .97, duration: .25, ease: 'power2.in', overwrite: 'auto', onComplete: function(){ if(!isOpen) bk.classList.remove('is-open'); } });
+    else bk.classList.remove('is-open');
+  }
+  function later(){ clearTimeout(hide); hide = setTimeout(close, 220); }
+  if(matchMedia('(hover: hover) and (pointer: fine)').matches){
+    [t, bk].forEach(function(el){ el.addEventListener('mouseenter', open); el.addEventListener('mouseleave', later); });
+  }
+  t.addEventListener('click', function(){ isOpen ? close() : open(); });
+  document.addEventListener('click', function(e){ if(isOpen && !bk.contains(e.target) && !t.contains(e.target)) close(); });
+  addEventListener('keydown', function(e){ if(isOpen && e.key === 'Escape'){ close(); t.focus(); } });
+  addEventListener('resize', function(){ if(isOpen) place(); });
+})();
+
 /* phones: the promo (or the agent carousel) fills exactly the space between
    the nav and the copy, whatever the phone's height; the blurred still frame
    behind each inset promo blends it into the page */
@@ -643,13 +761,22 @@ $('#snd').addEventListener('click', function(){
 (function(){
   var cf = document.getElementById('cf'); if(!cf) return;
   var cs = [].slice.call(cf.querySelectorAll('.cf__c')), n = cs.length, at = 0, timer = null, cache = {}, loaded = false;
-  function lay(){
+  function lay(instant){
     cs.forEach(function(c, i){
       var o = ((i - at) % n + n) % n; if(o > n/2) o -= n;
       var a = Math.abs(o), x = o * 58, sc = a === 0 ? 1 : a === 1 ? .84 : .7, ry = -o * 16;
-      c.style.transform = 'translate(-50%,-50%) translateX(' + x + '%) scale(' + sc + ') rotateY(' + ry + 'deg)';
-      c.style.opacity = a > 2 ? 0 : a === 2 ? .3 : a === 1 ? .65 : 1;
-      c.style.zIndex = 10 - a; c.style.filter = a ? 'brightness(.7)' : 'none';
+      var op = a > 2 ? 0 : a === 2 ? .3 : a === 1 ? .65 : 1;
+      if(window.gsap && document.documentElement.classList.contains('gs')){
+        /* drop the CSS-fallback transform so GSAP does not read it back as a pixel offset */
+        if(c.style.transform && !c._gsap){ c.style.transform = ''; }
+        /* GSAP: interruptible, so fast clicks glide instead of jumping */
+        gsap.to(c, { x: 0, y: 0, xPercent: -50 + x, yPercent: -50, scale: sc, rotationY: ry, opacity: op, filter: a ? 'brightness(0.7)' : 'brightness(1)', duration: instant ? 0 : .95, ease: 'expo.out', overwrite: 'auto' });
+        c.style.zIndex = 10 - a;
+      }else{
+        c.style.transform = 'translate(-50%,-50%) translateX(' + x + '%) scale(' + sc + ') rotateY(' + ry + 'deg)';
+        c.style.opacity = op;
+        c.style.zIndex = 10 - a; c.style.filter = a ? 'brightness(.7)' : 'none';
+      }
       c.classList.toggle('is-front', a === 0);
       c.setAttribute('aria-hidden', a ? 'true' : 'false');
       c.querySelectorAll('a').forEach(function(l){ l.tabIndex = a ? -1 : 0; });
@@ -681,7 +808,10 @@ $('#snd').addEventListener('click', function(){
   new MutationObserver(function(){ var on = cf.closest('.svc').classList.contains('on'); if(on){ load(); auto(true); } else auto(false); }).observe(cf.closest('.svc'), { attributes:true, attributeFilter:['class'] });
   if(cf.closest('.svc').classList.contains('on')){ load(); auto(true); }
   lay();
+  window.__cfLay = lay;
 })();
 </script>
+<script src="/assets/motion.js"></script>
+<script src="/assets/work.js"></script>
 </body>
 </html>
