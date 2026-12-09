@@ -128,12 +128,23 @@ svg{{flex:none}}
 .kc__row{{display:flex;flex-direction:column;gap:6px;align-items:center}}
 .kc__k{{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,243,239,.5)}}
 .lgs{{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}}
-.lg{{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 6px;border-radius:var(--r-full);background:#F4F3EF;color:#15151a;font-size:11.5px;font-weight:600;white-space:nowrap}}
-.lg img{{width:16px;height:16px}}
+.lg{{display:inline-flex;align-items:center;gap:6px;min-height:28px;max-width:100%;padding:0 10px 0 6px;border-radius:var(--r-full);background:#F4F3EF;color:#15151a;font-size:11.5px;font-weight:600;white-space:nowrap}}
+.lg img{{width:16px;height:16px;flex:none}}
 .lg--t{{padding:0 10px;background:rgba(244,243,239,.12);color:var(--on-v)}}
 .kc .btn{{margin-top:6px;min-height:44px;font-size:10.5px}}
 .kc__price{{font-size:13px;font-weight:700;color:var(--on-v);margin-top:4px}}
 .kc__price--inc{{font-weight:500;color:var(--on-v-2)}}
+/* Cards in a row share their rows, so names, chips, prices and buttons line up
+   across cards however many chips each one has. Without subgrid the price and
+   button still sit at the bottom of the card. */
+.kc .kc__row:last-of-type{{margin-bottom:auto}}
+@supports (grid-template-rows:subgrid){{
+  .kc{{display:grid;grid-template-rows:subgrid;grid-row:span 8;row-gap:0}}
+  .kc__in{{display:grid;grid-template-rows:subgrid;grid-row:span 7;row-gap:10px;align-items:start}}
+  .kc__in>*{{min-width:0}}
+  .kc .kc__row:last-of-type{{margin-bottom:0}}
+  .kc .btn{{align-self:end}}
+}}
 
 /* free agents */
 .free{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:clamp(60px,8vw,110px)}}
@@ -165,6 +176,8 @@ svg{{flex:none}}
   .nav{{grid-template-columns:auto 1fr auto;padding:12px 14px}}.nav__name{{font-size:24px;text-align:center}}.logo img{{height:28px}}.res{{padding:0 14px}}.res small{{display:none}}.soc{{display:none}}
   .crew{{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}.free{{grid-template-columns:1fr}}
   .kc__in{{padding:14px 12px 16px}}.kc__d{{display:none}}
+  .lg{{white-space:normal;line-height:1.2;padding-block:5px;text-align:left}}
+  @supports (grid-template-rows:subgrid){{.kc{{grid-row:span 7}}.kc__in{{grid-row:span 6}}}}
 }}
 @media (prefers-reduced-motion:reduce){{.kc,.tryb{{transition:none}}}}
 </style>

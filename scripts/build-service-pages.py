@@ -153,7 +153,7 @@ FAQ = {
     ('Is it just you, and how much is AI?', 'Just me. I use AI coding agents to write and review code faster, and I read and test everything before it ships.'),
     ('Can a mobile app really be live in five weeks?', 'The build can. Apple and Google then review it on their own clock, usually a few days. The store accounts are opened in your name: Apple charges $99 a year and Google $25 once.'),
     ('What happens after launch?', 'Two weeks of fixes are included. After that I quote fixes and new features per piece, with no retainer.'),
-    ('What else have you built?', '<a class="ul" href="https://www.meguaz.com" target="_blank" rel="noopener">Meguaz</a>, an AI travel planner, <a class="ul" href="https://www.kazi-orchestrate.com" target="_blank" rel="noopener">Kazi Orchestrate</a>, the outreach agents on this site, and Kazi Coder, a coding agent for VS Code.'),
+    ('What else have you built?', '<a class="ul" href="https://www.meguaz.com" target="_blank" rel="noopener">Meguaz</a>, a community for life abroad launching in 2027, <a class="ul" href="https://www.kazi-orchestrate.com" target="_blank" rel="noopener">Kazi Orchestrate</a>, the outreach agents on this site, and Kazi Coder, a coding agent for VS Code.'),
     ACCEPT,
   ],
 }
@@ -357,8 +357,8 @@ build_head = f'''<section class="psec wrap shead">
     {BACK}
     <span class="tag">AI product build</span>
     <h2 class="h2" style="margin-top:14px"><img class="ttl__ic ttl__ic--av" src="images/opt/avatar-face.webp" alt="" width="88" height="88">Idea to<br><em>live product</em></h2>
-    <p class="lede">I design and build production-grade AI apps: tested on every screen size, secure by default and ready to launch. Meguaz, my travel planner, was built this way.</p>
-    <div class="shead__cta"><a class="btn btn--sig" href="#proposal">Build my proposal {ARR}</a><a class="btn btn--line" href="https://www.meguaz.com" target="_blank" rel="noopener">Try Meguaz</a><a class="btn btn--line" href="https://www.facebook.com/profile.php?id=61593183039260" target="_blank" rel="noopener"><img src="/images/brands/facebook.svg" alt="" width="16" height="16">Meguaz on Facebook</a></div>
+    <p class="lede">I design and build production-grade AI apps: tested on every screen size, secure by default and ready to launch. Meguaz, my community for life abroad, was built this way.</p>
+    <div class="shead__cta"><a class="btn btn--sig" href="#proposal">Build my proposal {ARR}</a><a class="btn btn--line" href="https://www.meguaz.com" target="_blank" rel="noopener">See Meguaz</a><a class="btn btn--line" href="https://www.facebook.com/profile.php?id=61593183039260" target="_blank" rel="noopener"><img src="/images/brands/facebook.svg" alt="" width="16" height="16">Meguaz on Facebook</a></div>
   </div>
   <div class="shead__vid"><video src="media/promo/build2-d.mp4" data-m="media/promo/build2-m.mp4" poster="media/promo/build2-d.jpg" data-pm="media/promo/build2-m.jpg" muted loop playsinline autoplay preload="metadata" aria-label="How Elijah builds AI products: six shipped apps, the stack, the process, priorities and working style"></video></div>
 </section>'''
