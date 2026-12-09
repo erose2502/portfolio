@@ -21,15 +21,21 @@ ARR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 BACK = '<a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>All services</a>'
 SND = '<button class="shead__snd" type="button" aria-pressed="false" aria-label="Turn sound on"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>'
 
+# Plaith is hidden from the site for now (2026-12-09). Set this to True and re-run to bring
+# back the nav link, the partner mentions and plaith.html. See also index.html and vercel.json.
+PLAITH_ON = False
+
 def nav(cur):
     links = [('/plaith', 'Plaith ads'), ('/agents', 'AI agents'), ('/build', 'Product builds'), ('/resources', 'Resources')]
+    if not PLAITH_ON: links = links[1:]
+    half = (len(links) + 1) // 2
     a = lambda h, t: '<a class="nav__l" href="%s"%s>%s</a>' % (h, ' aria-current="true"' if h == cur else '', t)
     sheet = ''.join('<a href="%s">%s <b>%02d</b></a>' % (h, t, i + 1) for i, (h, t) in enumerate([('/', 'All services')] + links))
     tt = between('<button class="tt" id="themeToggle"', '</button>')
     return f'''<header class="nav stuck" id="nav">
-  <nav class="nav__side nav__side--l" aria-label="Primary">{a(*links[0])}{a(*links[1])}</nav>
+  <nav class="nav__side nav__side--l" aria-label="Primary">{''.join(a(*l) for l in links[:half])}</nav>
   <div class="mast" id="mast"><h1 class="nav__name" id="h1"><a href="/"><span class="clip"><span>Elijah Rose</span></span></a></h1></div>
-  <nav class="nav__side nav__side--r" aria-label="Secondary">{a(*links[2])}{a(*links[3])}
+  <nav class="nav__side nav__side--r" aria-label="Secondary">{''.join(a(*l) for l in links[half:])}
   {tt}
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><span></span><span></span><span></span></button>
   </nav>
@@ -106,8 +112,9 @@ def prop(service, tools, title='Build your <em>proposal</em>', note='Pick what f
 # Answers a buyer asks before paying. Plaith facts are from plaith.ai/pricing.
 # The cancel, refund, ownership and volume answers are Elijah's terms: change
 # them here, then re-run this script.
+PART = ", and I'm a Plaith partner for paid social."
 MAIL = '<a class="ul" href="mailto:info@elijahrose.us">info@elijahrose.us</a>'
-WHO = ('Who am I working with?', "I'm Elijah Rose, an AI marketing developer in Lancaster, PA. I built Kazi Orchestrate, Kazi Coder and Meguaz, and I'm a Plaith partner for paid social. You work with me directly from the first call, and I reply within a day at " + MAIL + '.')
+WHO = ('Who am I working with?', "I'm Elijah Rose, an AI marketing developer in Lancaster, PA. I built Kazi Orchestrate, Kazi Coder and Meguaz" + (PART if PLAITH_ON else '.') + " You work with me directly from the first call, and I reply within a day at " + MAIL + '.')
 ACCEPT = ('What happens when I accept?', 'Accepting sends me your proposal, and you get a copy by email. You then pay the upfront amount by invoice or secure card checkout, and work starts when it is paid. If the final scope differs from the live estimate, I confirm it with you first.')
 ACCEPT_PLAITH = ('What happens when I accept?', 'Accepting sends me your proposal and charges nothing on this page. Plaith bills the setup and the monthly plan, your ad budget goes straight to Meta, and I email your kickoff steps within one business day.')
 FAQ = {
@@ -182,12 +189,12 @@ CONTACT = '''<div class="pend">
       </div>
       <div>
         <div class="abt"><img src="images/opt/avatar-face.webp" alt="Elijah Rose" width="64" height="64" loading="lazy" decoding="async">
-          <p><b>You work with me, not an account team.</b> I'm Elijah Rose, an AI marketing developer. I built Kazi Orchestrate, Kazi Coder and Meguaz, and I'm a Plaith partner for paid social.</p></div>
+          <p><b>You work with me, not an account team.</b> I'm Elijah Rose, an AI marketing developer. I built Kazi Orchestrate, Kazi Coder and Meguaz''' + (PART if PLAITH_ON else '.') + '''</p></div>
         <dl class="dl">
           <a href="mailto:info@elijahrose.us"><dt>Email</dt><dd>info@elijahrose.us</dd></a>
           <a href="https://www.linkedin.com/in/elijah-rogito" target="_blank" rel="noopener"><dt>LinkedIn</dt><dd>elijah-rogito</dd></a>
-          <a href="https://plaith.ai/elijahrose" target="_blank" rel="noopener"><dt>Partner</dt><dd>Plaith</dd></a>
-          <div><dt>Based in</dt><dd>Lancaster, PA</dd></div>
+''' + ('''          <a href="https://plaith.ai/elijahrose" target="_blank" rel="noopener"><dt>Partner</dt><dd>Plaith</dd></a>
+''' if PLAITH_ON else '') + '''          <div><dt>Based in</dt><dd>Lancaster, PA</dd></div>
         </dl>
       </div>
     </div>
@@ -249,6 +256,7 @@ def tools_sec(slug):
 def page(slug, title, desc, body):
     h = head.replace('<title>Free Meta Ads Audit | Elijah Rose</title>', f'<title>{title}</title>')
     h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', h)
+    if not PLAITH_ON: h = re.sub(r'(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*(">)', lambda m: m.group(1) + desc + m.group(2), h)
     h = h.replace('https://www.elijahrose.us/audit', f'https://www.elijahrose.us/{slug}')
     h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
     h = h.replace('</head>', faq_ld(slug) + '<link rel="stylesheet" href="/assets/proposal.css?v=9">\n</head>')
@@ -280,7 +288,7 @@ plaith_tools = f'''      <div class="pcard">
         </div>
         <div class="pf"><label for="fb">Facebook or Instagram page <i>(optional)</i></label><input id="fb" name="socialPage" placeholder="fb.com/yourbusiness"></div>
       </div>'''
-(R / 'plaith.html').write_text(page('plaith', 'Paid Social Ads with Plaith | Elijah Rose',
+if PLAITH_ON: (R / 'plaith.html').write_text(page('plaith', 'Paid Social Ads with Plaith | Elijah Rose',
     'Elijah Rose x Plaith: AI-made Facebook and Instagram ads, tested every week. See the cost, build your proposal, start today.',
     r + '\n\n' + tools_sec('plaith') + '\n\n' + prop('plaith', plaith_tools)))
 
@@ -384,6 +392,7 @@ if(id){
 </script>"""
 h = head.replace('<title>Free Meta Ads Audit | Elijah Rose</title>', '<title>Thank you | Elijah Rose</title>')
 h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="Thank you. Your details are with Elijah Rose.">\n<meta name="robots" content="noindex">', h, count=1)
+if not PLAITH_ON: h = re.sub(r'(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*(">)', r'\1Thank you. Your details are with Elijah Rose.\2', h)
 h = h.replace('https://www.elijahrose.us/audit', 'https://www.elijahrose.us/thanks')
 h = re.sub(r'<link rel="preload" as="image" href="images/opt/plate.webp"[^>]*>\n', '', h)
 h = h.replace('</head>', '<link rel="stylesheet" href="/assets/proposal.css?v=9">\n</head>')
