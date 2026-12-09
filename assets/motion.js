@@ -31,7 +31,8 @@
     if(splits.has(s)) return splits.get(s);
     var q = s.querySelector('.svc__q'), w = null;
     if(q && window.SplitText){
-      w = SplitText.create(q, { type: 'words', mask: 'words', wordsClass: 'w', aria: 'auto' }).words;
+      /* chars too, so the letters can answer the pointer (assets/smooth.js) */
+      w = SplitText.create(q, { type: 'words,chars', mask: 'words', wordsClass: 'w', charsClass: 'ht-c', aria: 'auto' }).words;
     }
     splits.set(s, w);
     return w;

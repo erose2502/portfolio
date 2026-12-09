@@ -1,69 +1,157 @@
 /* Web designs section (GSAP). The homepage scrolls down into it from the last
-   service: the services sink back, the section rises over them and the cards
-   deal in. Desktop lays the cards out as a 3D coverflow; phones (<=860px) as
-   a vertical drum. index.html's wheel/key handlers call window.__work. */
+   service: the services sink back, the section rises over them and a rounded
+   frame opens on a wall of tiles. The wall is three rows that drift in opposite
+   directions; each design has two tiles (its desktop and its phone screenshot).
+   Picking a design (hover, tap, arrows, scroll) lights its tiles and glides them
+   to the middle of the frame. index.html's wheel/key handlers call window.__work. */
 (function(){
   var sec = document.getElementById('work');
   if(!sec || !window.gsap) return;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var phoneMQ = matchMedia('(max-width:860px)');
   var stage = document.getElementById('wkStage');
-  var cs = gsap.utils.toArray(stage.querySelectorAll('.wk__c')), n = cs.length;
-  var track = document.getElementById('track'), dock = document.getElementById('dock');
+  var track = document.getElementById('track');
   var nameEl = document.getElementById('wkName'), typeEl = document.getElementById('wkType'), nowEl = document.getElementById('wkNow');
-  var at = 0, open = false, busy = null, keepLeft = 0, prevO = cs.map(function(){ return null; });
+  var logoEl = document.getElementById('wkLogo'), nameRow = nameEl.parentNode;
+  var ROWS = 3, COPIES = 3, VISIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
   var D = function(t){ return reduce ? .01 : t; };
+  /* the opening push on each row, px/s at a 180px row; at the tick's decay a push of v travels v / 6.32 px */
+  var PUSH = 1700;
 
-  function off(i){ var o = ((i - at) % n + n) % n; if(o > n / 2) o -= n; return o; }
+  /* the designs, read from the cards written in the page */
+  var works = gsap.utils.toArray(stage.querySelectorAll('.wk__c')).map(function(c){
+    var img = c.querySelector('img'), src = c.querySelector('source');
+    return { name: c.getAttribute('data-name'), type: c.getAttribute('data-type'), href: c.getAttribute('href'), label: c.getAttribute('aria-label'),
+      logo: c.getAttribute('data-logo'), mono: c.getAttribute('data-mono'),
+      d: img.getAttribute('src'), m: src ? src.getAttribute('srcset') : img.getAttribute('src') };
+  });
+  var n = works.length;
+  if(!n) return;
+  var at = 0, open = false, busy = null, keepLeft = 0, hovering = false, running = false, frameW = 0;
 
-  /* card size from the stage, so it fits any window */
-  function size(){
-    var W = stage.clientWidth, H = stage.clientHeight, cw, ch;
-    if(phoneMQ.matches){ cw = Math.min(W * .7, H * .58 / 1.25); ch = cw * 1.25; }
-    else { cw = Math.min(W * .56, H * .92 * 1.6); ch = cw / 1.6; }
-    cs.forEach(function(c){ c.style.width = cw + 'px'; c.style.height = ch + 'px'; c.style.marginLeft = -cw / 2 + 'px'; c.style.marginTop = -ch / 2 + 'px'; });
-    return { cw: cw, ch: ch, W: W, H: H };
+  /* the order tiles are dealt into the rows: desktop and phone shots alternate,
+     and a design's two tiles always land in different rows */
+  var dSeq = n === 7 ? [0, 2, 1, 5, 4, 6, 3] : works.map(function(_, i){ return i; });
+  var mSeq = n === 7 ? [4, 6, 3, 0, 2, 1, 5] : works.map(function(_, i){ return (i + Math.ceil(n / 2)) % n; });
+  var seq = [];
+  for(var i = 0; i < n; i++){
+    seq.push({ w: dSeq[i], kind: 'd', ar: 1.6 });
+    seq.push({ w: mSeq[i], kind: 'm', ar: i % 2 ? 1 : .8 });
   }
 
-  /* where a card sits for offset o from the front */
-  function pose(o, k){
-    var a = Math.min(Math.abs(o), 3), s = o < 0 ? -1 : 1; /* 3 = parked out of view (six or more cards) */
-    if(phoneMQ.matches){
-      var ys = [0, k.ch * .66, k.ch * 1.08];
-      return { x: 0, y: s * (a < 3 ? ys[a] : k.ch * 1.4), rotationX: -s * [0, 48, 64, 72][a], rotationY: 0, scale: [1, .86, .74, .66][a], autoAlpha: [1, .75, .4, 0][a], zIndex: 10 - a, filter: 'brightness(' + [1, .7, .5, .4][a] + ')' };
+  var frame = document.createElement('div');
+  frame.className = 'wk__frame';
+  stage.textContent = '';
+  stage.appendChild(frame);
+  var rows = [];
+  for(var r = 0; r < ROWS; r++){
+    var rowEl = document.createElement('div');
+    rowEl.className = 'wk__row';
+    frame.appendChild(rowEl);
+    rows.push({ el: rowEl, tiles: [], x: 0, v: 0, dir: r % 2 ? 1 : -1, base: [16, 22, 13][r % 3], hold: false, set: 1, rh: 180, setX: gsap.quickSetter(rowEl, 'x', 'px') });
+  }
+  seq.forEach(function(t, k){ rows[k % ROWS].tiles.push(t); });
+  rows.forEach(function(row){
+    for(var c = 0; c < COPIES; c++){
+      row.tiles.forEach(function(t){
+        var w = works[t.w], node = document.createElement(w.href ? 'a' : 'div');
+        node.className = 'wk__t';
+        node.setAttribute('data-w', t.w);
+        if(w.href){ node.href = w.href; node.target = '_blank'; node.rel = 'noopener'; }
+        if(c === 0){ node.setAttribute('aria-label', w.label || w.name); if(!w.href){ node.setAttribute('role', 'group'); node.tabIndex = 0; } }
+        else { node.setAttribute('aria-hidden', 'true'); node.tabIndex = -1; }
+        var img = document.createElement('img');
+        img.src = t.kind === 'd' ? w.d : w.m; img.alt = ''; img.decoding = 'async'; img.draggable = false;
+        node.appendChild(img);
+        if(w.href && t.kind === 'd'){ var v = document.createElement('span'); v.className = 'wk__visit'; v.innerHTML = 'Visit site ' + VISIT; node.appendChild(v); }
+        row.el.appendChild(node);
+      });
     }
-    var xs = [0, k.cw * .74, k.cw * 1.2];
-    return { x: s * (a < 3 ? xs[a] : k.cw * 1.6), y: 0, rotationX: 0, rotationY: -s * [0, 38, 22, 14][a], scale: [1, .7, .6, .5][a], autoAlpha: [1, .8, .45, 0][a], zIndex: 10 - a, filter: 'brightness(' + [1, .62, .45, .4][a] + ')' };
-  }
+  });
 
-  function lay(instant){
-    var k = size();
-    cs.forEach(function(c, i){
-      var o = off(i), p = pose(o, k), jump = prevO[i] !== null && Math.abs(o - prevO[i]) > 1;
-      c.style.zIndex = p.zIndex; delete p.zIndex;
-      c.classList.toggle('is-front', o === 0);
-      c.tabIndex = o === 0 ? 0 : -1;
-      if(instant) gsap.set(c, p);
-      else if(jump){ /* wrapping from one end to the other: fade across instead of flying over */
-        var to = p.autoAlpha; p.autoAlpha = 0;
-        gsap.set(c, p); gsap.to(c, { autoAlpha: to, duration: D(.6), ease: 'power2.out', overwrite: 'auto' });
-      }
-      else gsap.to(c, Object.assign(p, { duration: D(.95), ease: 'expo.out', overwrite: 'auto' }));
-      prevO[i] = o;
+  function draw(row){ row.setX(gsap.utils.wrap(-row.set, 0, row.x)); }
+
+  /* frame and tile sizes from the stage, so the wall fits any window */
+  function layout(){
+    var W = stage.clientWidth, H = stage.clientHeight, phone = phoneMQ.matches, gap = phone ? 5 : 6, fw, fh;
+    if(phone){ fw = W; fh = H; } else { fh = Math.min(H, W * .92 * 9 / 16); fw = fh * 16 / 9; }
+    frame.style.width = fw + 'px'; frame.style.height = fh + 'px';
+    frameW = fw;
+    var rh = (fh - gap * (ROWS - 1)) / ROWS;
+    rows.forEach(function(row){
+      var x = 0;
+      row.tiles.forEach(function(t){ t.wpx = Math.round(t.ar * rh); t.left = x; x += t.wpx + gap; });
+      row.set = x; row.rh = rh;
+      for(var k = 0; k < row.el.children.length; k++) row.el.children[k].style.width = row.tiles[k % row.tiles.length].wpx + 'px';
+      draw(row);
     });
-    nowEl.textContent = String(at + 1).padStart(2, '0');
   }
 
+  /* the rows drift; a push (scroll, arrows, the opening) adds speed that dies away */
+  function tick(time, dt){
+    var s = Math.min(dt, 50) / 1000;
+    rows.forEach(function(row){
+      if(row.hold) return;
+      var drift = reduce ? 0 : row.dir * row.base * (row.rh / 180) * (hovering ? .15 : 1);
+      row.v *= Math.pow(.9, s * 60);
+      if(Math.abs(row.v) < .5) row.v = 0;
+      if(!drift && !row.v) return;
+      row.x += (drift + row.v) * s;
+      draw(row);
+    });
+  }
+  function run(on){
+    if(on === running) return;
+    running = on;
+    if(on) gsap.ticker.add(tick); else gsap.ticker.remove(tick);
+  }
+
+  /* glide a row so one of its tiles sits in the middle of the frame, the short way round */
+  function center(row, t){
+    var delta = gsap.utils.wrap(-row.set / 2, row.set / 2, frameW / 2 - (t.left + t.wpx / 2) - row.x);
+    row.hold = true; row.v = 0;
+    gsap.to(row, { x: row.x + delta, duration: D(.95), ease: 'expo.out', overwrite: true, onUpdate: function(){ draw(row); }, onComplete: function(){ row.hold = false; } });
+  }
+
+  /* the caption: the brand's logo (or monogram) beside its name, when it has one */
+  function paint(w){
+    nameEl.textContent = w.name; typeEl.textContent = '{ ' + w.type + ' }';
+    if(!logoEl) return;
+    logoEl.hidden = !(w.logo || w.mono);
+    logoEl.style.backgroundImage = w.logo ? 'url("' + w.logo + '")' : '';
+    logoEl.textContent = w.logo ? '' : (w.mono || '');
+    logoEl.classList.toggle('is-mono', !w.logo && !!w.mono);
+  }
+  var shown = -1;
   function caption(instant){
-    var c = cs[at], nm = c.getAttribute('data-name'), tp = '{ ' + c.getAttribute('data-type') + ' }';
-    if(instant || reduce){ nameEl.textContent = nm; typeEl.textContent = tp; return; }
+    var w = works[at];
+    nowEl.textContent = String(at + 1).padStart(2, '0');
+    if(shown === at) return;
+    shown = at;
+    if(instant || reduce){ paint(w); return; }
     gsap.timeline()
-      .to([nameEl, typeEl], { autoAlpha: 0, y: -10, duration: .22, ease: 'power2.in', stagger: .03, overwrite: 'auto' })
-      .add(function(){ nameEl.textContent = nm; typeEl.textContent = tp; })
-      .fromTo([nameEl, typeEl], { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'expo.out', stagger: .06 });
+      .to([nameRow, typeEl], { autoAlpha: 0, y: -10, duration: .22, ease: 'power2.in', stagger: .03, overwrite: 'auto' })
+      .add(function(){ paint(works[at]); })
+      .fromTo([nameRow, typeEl], { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'expo.out', stagger: .06 });
   }
 
-  function step(d){ at = (at + d + n) % n; lay(); caption(); }
+  /* pick a design: its tiles light up; `dim` fades the others, `glide` brings its
+     tiles to the middle and pushes the other rows the way of travel */
+  function select(i, o){
+    o = o || {};
+    at = (i % n + n) % n;
+    var tiles = frame.querySelectorAll('.wk__t');
+    for(var k = 0; k < tiles.length; k++) tiles[k].classList.toggle('is-on', +tiles[k].getAttribute('data-w') === at);
+    if(o.dim !== undefined) frame.classList.toggle('has-on', o.dim);
+    caption(o.instant);
+    if(o.glide) rows.forEach(function(row){
+      var t = row.tiles.filter(function(x){ return x.w === at; })[0];
+      if(t) center(row, t);
+      else if(!reduce) row.v += -(o.dir || 1) * 520 * (row.rh / 180);
+    });
+  }
+
+  function step(d){ select(at + d, { dim: true, glide: true, dir: d }); }
 
   /* the services sink back by moving the slide on screen: a transform on the
      scroll-snapped carousel itself makes Chrome reset it to the first slide */
@@ -77,28 +165,32 @@
     document.body.classList.add('in-work');
     sec.setAttribute('aria-hidden', 'false'); track.setAttribute('aria-hidden', 'true');
     var v = activeVideo(); if(v) v.pause();
-    var k = size();
     var tl = busy = gsap.timeline({ onComplete: function(){ busy = null; } });
     tl.set(sec, { autoAlpha: 1 });
-    if(instant){ tl.set(sec, { yPercent: 0, borderRadius: 0 }); lay(true); caption(true); tl.progress(1); return; }
+    layout(); lastW = stage.clientWidth; lastH = stage.clientHeight;
+    /* start with the picked design's tiles where the opening push will land them: mid-frame */
+    rows.forEach(function(row){
+      gsap.killTweensOf(row); row.hold = false; row.v = 0;
+      var t = row.tiles.filter(function(x){ return x.w === at; })[0];
+      if(t) row.x = frameW / 2 - (t.left + t.wpx / 2) - (instant || reduce ? 0 : row.dir * PUSH * (row.rh / 180) / 6.32);
+      draw(row);
+    });
+    select(at, { dim: false, instant: true });
+    run(true);
+    if(instant){ tl.set(sec, { yPercent: 0, borderRadius: 0 }); gsap.set([frame].concat(rows.map(function(x){ return x.el; })), { autoAlpha: 1, scale: 1 }); tl.progress(1); return; }
     /* the services sink back as the section rises over them */
     tl.fromTo(sec, { yPercent: 100, borderRadius: phoneMQ.matches ? 28 : 36 }, { yPercent: 0, duration: D(1.15), ease: 'expo.inOut' }, 0)
       .to(sec, { borderRadius: 0, duration: D(.5), ease: 'power2.out' }, D(.85))
       .to(curSlide(), { yPercent: -14, scale: .92, autoAlpha: .3, duration: D(1.15), ease: 'expo.inOut' }, 0);
-    /* cards deal into place */
-    prevO = cs.map(function(){ return null; });
-    lay(true);
-    cs.forEach(function(c, i){
-      var o = off(i), p = pose(o, k);
-      var from = phoneMQ.matches
-        ? { y: p.y + k.H * .7, rotationX: -70, scale: .7, autoAlpha: 0 }
-        : { x: p.x + k.W * .55, rotationY: -75, scale: p.scale * .8, autoAlpha: 0 };
-      tl.from(c, Object.assign(from, { duration: D(1.3), ease: 'expo.out', immediateRender: true }), D(.5) + (Math.abs(o) * .07 + (o > 0 ? .03 : 0)));
+    /* the frame opens up from a small card while its rows rush in from both sides and settle */
+    tl.fromTo(frame, { scale: .6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: D(1.3), ease: 'expo.out' }, D(.45));
+    rows.forEach(function(row, k){
+      tl.fromTo(row.el, { autoAlpha: 0 }, { autoAlpha: 1, duration: D(.7), ease: 'power2.out' }, D(.5 + k * .09));
+      if(!reduce) tl.add(function(){ row.v = row.dir * PUSH * (row.rh / 180); }, D(.5 + k * .09));
     });
     var top = sec.querySelector('.wk__top'), bar = sec.querySelector('.wk__bar');
-    nameEl.textContent = cs[at].getAttribute('data-name'); typeEl.textContent = '{ ' + cs[at].getAttribute('data-type') + ' }';
-    tl.fromTo([top, nameEl, typeEl, bar], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: D(.9), ease: 'expo.out', stagger: .07 }, D(.8));
-    tl.add(function(){ var f = cs[at]; if(f && document.activeElement && document.activeElement.closest('.dock')) f.focus({ preventScroll: true }); });
+    tl.fromTo([top, nameRow, typeEl, bar], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: D(.9), ease: 'expo.out', stagger: .07 }, D(.8));
+    tl.add(function(){ if(document.activeElement && document.activeElement.closest('.dock')){ var b = document.getElementById('wkNext'); if(b) b.focus({ preventScroll: true }); } });
     try{ history.replaceState(null, '', '?s=work'); }catch(e){}
   }
 
@@ -109,7 +201,7 @@
     document.body.classList.remove('in-work');
     sec.setAttribute('aria-hidden', 'true'); track.removeAttribute('aria-hidden');
     var slide = curSlide();
-    var tl = busy = gsap.timeline({ onComplete: function(){ busy = null; gsap.set(sec, { autoAlpha: 0 }); gsap.set(slide, { clearProps: 'transform,opacity,visibility' }); } });
+    var tl = busy = gsap.timeline({ onComplete: function(){ busy = null; run(false); frame.classList.remove('has-on'); gsap.set(sec, { autoAlpha: 0 }); gsap.set(slide, { clearProps: 'transform,opacity,visibility' }); } });
     tl.to(sec, { yPercent: 100, borderRadius: phoneMQ.matches ? 28 : 36, duration: D(1), ease: 'expo.inOut' }, 0)
       .to(slide, { yPercent: 0, scale: 1, autoAlpha: 1, duration: D(1), ease: 'expo.inOut' }, 0);
     var v = activeVideo(); if(v && !reduce){ var p = v.play(); if(p && p.catch) p.catch(function(){}); }
@@ -117,17 +209,33 @@
     try{ var s = document.querySelector('.svc.on'); history.replaceState(null, '', '?s=' + (s ? s.getAttribute('data-svc') : '')); }catch(e){}
   }
 
-  /* clicks: a side card comes to the front, the front card opens the live site */
-  stage.addEventListener('click', function(e){
-    var c = e.target.closest('.wk__c'); if(!c) return;
-    if(!c.classList.contains('is-front')){ e.preventDefault(); at = +c.getAttribute('data-i'); lay(); caption(); }
+  /* pointer: hovering a tile picks its design and slows the wall so it can be clicked */
+  frame.addEventListener('pointerover', function(e){
+    if(e.pointerType !== 'mouse') return;
+    var t = e.target.closest('.wk__t'); if(!t) return;
+    hovering = true;
+    var w = +t.getAttribute('data-w');
+    if(w !== at || !frame.classList.contains('has-on')) select(w, { dim: true });
+  });
+  frame.addEventListener('pointerleave', function(e){ if(e.pointerType !== 'mouse') return; hovering = false; frame.classList.remove('has-on'); });
+  /* tap or click: a design that is not picked yet is picked and brought to the
+     middle; the picked one opens its live site */
+  frame.addEventListener('click', function(e){
+    var t = e.target.closest('.wk__t'); if(!t) return;
+    var w = +t.getAttribute('data-w');
+    if(w !== at){ e.preventDefault(); select(w, { dim: true, glide: true }); }
+  });
+  frame.addEventListener('focusin', function(e){
+    var t = e.target.closest('.wk__t'); if(!t) return;
+    var w = +t.getAttribute('data-w');
+    if(w !== at) select(w, { dim: true, glide: true });
   });
   document.getElementById('wkPrev').addEventListener('click', function(){ step(-1); });
   document.getElementById('wkNext').addEventListener('click', function(){ step(1); });
   document.getElementById('wkBack').addEventListener('click', closeWork);
 
-  /* touch: on the last service, swipe up to come down here; inside, swipe
-     along the cards to step, and swipe down on the first card to go back */
+  /* touch: on the last service, swipe up to come down here; inside, swipe to
+     step through the designs, and swipe down on the first one to go back */
   var t0 = null;
   addEventListener('touchstart', function(e){ var t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY }; }, { passive: true });
   addEventListener('touchend', function(e){
@@ -140,14 +248,28 @@
       if(vert && dy < 0 && s === all[all.length - 1]) openWork();
       return;
     }
-    if(phoneMQ.matches){ if(vert){ if(dy > 0 && at === 0) closeWork(); else step(dy < 0 ? 1 : -1); } }
-    else { if(hor) step(dx < 0 ? 1 : -1); else if(vert && dy > 0) closeWork(); }
+    if(hor) step(dx < 0 ? 1 : -1);
+    else if(vert){ if(dy > 0 && (at === 0 || !phoneMQ.matches)) closeWork(); else if(phoneMQ.matches) step(dy < 0 ? 1 : -1); }
   }, { passive: true });
 
   /* Chrome resets the snapped carousel to 0 while it sits scaled under the section; hold it in place */
   track.addEventListener('scroll', function(){ if(open && track.scrollLeft !== keepLeft) track.scrollLeft = keepLeft; }, { passive: true });
-  addEventListener('resize', function(){ if(open) lay(true); });
-  phoneMQ.addEventListener && phoneMQ.addEventListener('change', function(){ prevO = cs.map(function(){ return null; }); if(open) lay(true); });
+  /* the stage changes size on a window resize and when the fonts land: fit the
+     wall again and keep the picked design's tiles mid-frame */
+  var lastW = 0, lastH = 0;
+  function relayout(){
+    if(!open || (stage.clientWidth === lastW && stage.clientHeight === lastH)) return;
+    lastW = stage.clientWidth; lastH = stage.clientHeight;
+    layout();
+    rows.forEach(function(row){
+      gsap.killTweensOf(row); row.hold = false;
+      var t = row.tiles.filter(function(x){ return x.w === at; })[0];
+      if(t){ row.x = frameW / 2 - (t.left + t.wpx / 2); draw(row); }
+    });
+  }
+  if('ResizeObserver' in window) new ResizeObserver(relayout).observe(stage);
+  else addEventListener('resize', relayout);
+  phoneMQ.addEventListener && phoneMQ.addEventListener('change', relayout);
 
   gsap.set(sec, { autoAlpha: 0, yPercent: 100 });
   window.__work = { open: openWork, close: closeWork, step: step, isOpen: function(){ return open; }, atStart: function(){ return at === 0; } };
