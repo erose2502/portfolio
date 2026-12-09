@@ -36,7 +36,8 @@
   var seq = [];
   for(var i = 0; i < n; i++){
     seq.push({ w: dSeq[i], kind: 'd', ar: 1.6 });
-    seq.push({ w: mSeq[i], kind: 'm', ar: i % 2 ? 1 : .8 });
+    /* phone shots are phone shaped: the screenshot's own proportions (780 x 1688), not a square crop */
+    seq.push({ w: mSeq[i], kind: 'm', ar: .47 });
   }
 
   var frame = document.createElement('div');
@@ -55,7 +56,7 @@
     for(var c = 0; c < COPIES; c++){
       row.tiles.forEach(function(t){
         var w = works[t.w], node = document.createElement(w.href ? 'a' : 'div');
-        node.className = 'wk__t';
+        node.className = 'wk__t' + (t.kind === 'm' ? ' wk__t--m' : '');
         node.setAttribute('data-w', t.w);
         if(w.href){ node.href = w.href; node.target = '_blank'; node.rel = 'noopener'; }
         if(c === 0){ node.setAttribute('aria-label', w.label || w.name); if(!w.href){ node.setAttribute('role', 'group'); node.tabIndex = 0; } }
