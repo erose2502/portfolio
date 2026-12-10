@@ -1,7 +1,7 @@
 /* Web designs section (GSAP). The homepage scrolls down into it from the last
-   service: the services sink back, the section rises over them and a rounded
-   frame opens on a wall of tiles. The wall is three rows that drift in opposite
-   directions; each design has two tiles (its desktop and its phone screenshot).
+   service: the services sink back, the section rises over them and a
+   wall of tiles opens out to both edges of the screen. The wall is three rows that
+   drift in opposite directions, looped so they never show an end; each design has two tiles (its desktop and its phone screenshot).
    Picking a design (hover, tap, arrows, scroll) lights its tiles and glides them
    to the middle of the frame. index.html's wheel/key handlers call window.__work. */
 (function(){
@@ -13,7 +13,7 @@
   var track = document.getElementById('track');
   var nameEl = document.getElementById('wkName'), typeEl = document.getElementById('wkType'), nowEl = document.getElementById('wkNow');
   var logoEl = document.getElementById('wkLogo'), nameRow = nameEl.parentNode;
-  var ROWS = 3, COPIES = 3, VISIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+  var ROWS = 3, VISIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
   var D = function(t){ return reduce ? .01 : t; };
   /* the opening push on each row, px/s at a 180px row; at the tick's decay a push of v travels v / 6.32 px */
   var PUSH = 1700;
@@ -49,14 +49,15 @@
     var rowEl = document.createElement('div');
     rowEl.className = 'wk__row';
     frame.appendChild(rowEl);
-    rows.push({ el: rowEl, tiles: [], x: 0, v: 0, dir: r % 2 ? 1 : -1, base: [16, 22, 13][r % 3], hold: false, set: 1, rh: 180, setX: gsap.quickSetter(rowEl, 'x', 'px') });
+    rows.push({ el: rowEl, tiles: [], x: 0, v: 0, dir: r % 2 ? 1 : -1, base: [16, 22, 13][r % 3], hold: false, copies: 0, set: 1, rh: 180, setX: gsap.quickSetter(rowEl, 'x', 'px') });
   }
   seq.forEach(function(t, k){ rows[k % ROWS].tiles.push(t); });
-  rows.forEach(function(row){
-    for(var c = 0; c < COPIES; c++){
-      row.tiles.forEach(function(t){
+  /* each row repeats its tiles; layout() adds repeats until they cover the screen */
+  function addCopy(row){
+    var c = row.copies++;
+    row.tiles.forEach(function(t){
         var w = works[t.w], node = document.createElement(w.href ? 'a' : 'div');
-        node.className = 'wk__t' + (t.kind === 'm' ? ' wk__t--m' : '');
+        node.className = 'wk__t' + (t.kind === 'm' ? ' wk__t--m' : '') + (t.w === at ? ' is-on' : '');
         node.setAttribute('data-w', t.w);
         if(w.href){ node.href = w.href; node.target = '_blank'; node.rel = 'noopener'; }
         if(c === 0){ node.setAttribute('aria-label', w.label || w.name); if(!w.href){ node.setAttribute('role', 'group'); node.tabIndex = 0; } }
@@ -67,15 +68,15 @@
         if(w.href && t.kind === 'd'){ var v = document.createElement('span'); v.className = 'wk__visit'; v.innerHTML = 'Visit site ' + VISIT; node.appendChild(v); }
         row.el.appendChild(node);
       });
-    }
-  });
+  }
+
+  rows.forEach(addCopy); /* the first set now, so the screenshots are loaded before the wall opens */
 
   function draw(row){ row.setX(gsap.utils.wrap(-row.set, 0, row.x)); }
 
-  /* frame and tile sizes from the stage, so the wall fits any window */
+  /* frame and tile sizes from the stage, which runs edge to edge */
   function layout(){
-    var W = stage.clientWidth, H = stage.clientHeight, phone = phoneMQ.matches, gap = phone ? 5 : 6, fw, fh;
-    if(phone){ fw = W; fh = H; } else { fh = Math.min(H, W * .92 * 9 / 16); fw = fh * 16 / 9; }
+    var W = stage.clientWidth, H = stage.clientHeight, gap = phoneMQ.matches ? 5 : 6, fw = W, fh = H;
     frame.style.width = fw + 'px'; frame.style.height = fh + 'px';
     frameW = fw;
     var rh = (fh - gap * (ROWS - 1)) / ROWS;
@@ -83,6 +84,9 @@
       var x = 0;
       row.tiles.forEach(function(t){ t.wpx = Math.round(t.ar * rh); t.left = x; x += t.wpx + gap; });
       row.set = x; row.rh = rh;
+      /* one spare set covers the loop point */
+      var need = x > 0 && rh > 0 ? Math.min(12, Math.ceil(fw / x) + 1) : 1;
+      while(row.copies < need) addCopy(row);
       for(var k = 0; k < row.el.children.length; k++) row.el.children[k].style.width = row.tiles[k % row.tiles.length].wpx + 'px';
       draw(row);
     });
@@ -183,8 +187,8 @@
     tl.fromTo(sec, { yPercent: 100, borderRadius: phoneMQ.matches ? 28 : 36 }, { yPercent: 0, duration: D(1.15), ease: 'expo.inOut' }, 0)
       .to(sec, { borderRadius: 0, duration: D(.5), ease: 'power2.out' }, D(.85))
       .to(curSlide(), { yPercent: -14, scale: .92, autoAlpha: .3, duration: D(1.15), ease: 'expo.inOut' }, 0);
-    /* the frame opens up from a small card while its rows rush in from both sides and settle */
-    tl.fromTo(frame, { scale: .6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: D(1.3), ease: 'expo.out' }, D(.45));
+    /* the wall opens out from a small card to the screen edges while its rows rush in from both sides and settle */
+    tl.fromTo(frame, { scale: .6, autoAlpha: 0, borderRadius: 28 }, { scale: 1, autoAlpha: 1, borderRadius: 0, duration: D(1.3), ease: 'expo.out' }, D(.45));
     rows.forEach(function(row, k){
       tl.fromTo(row.el, { autoAlpha: 0 }, { autoAlpha: 1, duration: D(.7), ease: 'power2.out' }, D(.5 + k * .09));
       if(!reduce) tl.add(function(){ row.v = row.dir * PUSH * (row.rh / 180); }, D(.5 + k * .09));
