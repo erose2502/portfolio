@@ -21,9 +21,10 @@ ARR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 BACK = '<a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>All services</a>'
 SND = '<button class="shead__snd" type="button" aria-pressed="false" aria-label="Turn sound on"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>'
 
-# Plaith is hidden from the site for now (2026-12-09). Set this to True and re-run to bring
-# back the nav link, the partner mentions and plaith.html. See also index.html and vercel.json.
-PLAITH_ON = False
+# Plaith on or off across the service pages: nav link, partner mentions and plaith.html.
+# To hide it again, set this to False and re-run, drop its slide from index.html and
+# redirect /plaith and /audit in vercel.json.
+PLAITH_ON = True
 
 def nav(cur):
     links = [('/plaith', 'Plaith ads'), ('/agents', 'AI agents'), ('/build', 'Product builds'), ('/resources', 'Resources')]

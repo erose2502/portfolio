@@ -2,6 +2,7 @@
    becomes the active slide, and steps out when it leaves:
      plaith    : precision reveal, the promo opens out of a small rounded frame
      agents    : 3D swing-in from the side, then follows the pointer slightly
+     bell      : the promo rises into place and settles, like a call connecting
      build     : the original look, the promo just plays
      resources : the agent deck deals out from a stack into the coverflow
    Copy, layout and the carousel logic stay in index.html; without GSAP or
@@ -92,7 +93,20 @@
     }
   }
 
-  /* 3. Build: the original look, the promo just plays; only the copy rises */
+  /* 3. Bell: the promo rises into place and settles, like a call connecting */
+  function bell(s){
+    var p = parts(s), tl = gsap.timeline();
+    ambIn(tl, s);
+    if(p.v){
+      tl.fromTo(p.v,
+        { autoAlpha: 0, y: phone() ? 40 : 90, scale: .9, transformOrigin: '50% 100%' },
+        { autoAlpha: 1, y: 0, scale: 1, duration: 1.4, ease: 'expo.out', clearProps: 'transform,opacity,visibility' }, .05);
+    }
+    copyIn(tl, s, .4);
+    return tl;
+  }
+
+  /* 4. Build: the original look, the promo just plays; only the copy rises */
   function build(s){
     var p = parts(s), tl = gsap.timeline();
     ambIn(tl, s);
@@ -101,7 +115,7 @@
     return tl;
   }
 
-  /* 4. Resources: the agent deck deals out from one stack into the coverflow */
+  /* 5. Resources: the agent deck deals out from one stack into the coverflow */
   function resources(s){
     var tl = gsap.timeline(), cs = gsap.utils.toArray(s.querySelectorAll('.cf__c')), nav = s.querySelector('.cf__nav');
     if(window.__cfLay) window.__cfLay(true);
@@ -113,7 +127,7 @@
     return tl;
   }
 
-  var FX = { plaith: plaith, agents: agents, build: build, resources: resources };
+  var FX = { plaith: plaith, agents: agents, bell: bell, build: build, resources: resources };
 
   function enter(s){
     var old = tls.get(s); if(old) old.kill();

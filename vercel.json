@@ -1,12 +1,6 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [
-    { "source": "/plaith", "destination": "/", "permanent": false },
-    { "source": "/plaith.html", "destination": "/", "permanent": false },
-    { "source": "/audit", "destination": "/", "permanent": false },
-    { "source": "/audit.html", "destination": "/", "permanent": false }
-  ],
   "rewrites": [
     { "source": "/projects/kazi", "destination": "/projects/kazi.html" },
     { "source": "/projects/relay", "destination": "/projects/relay.html" },
