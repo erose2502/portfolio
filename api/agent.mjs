@@ -69,12 +69,14 @@ export async function POST(request){
   if(!agents[slug]) return json({ ok: false, message: FAIL }, 500);
 
   /* the copy by email: once per address per few tries, and only if Sender is set up */
+  /* preview deployments unlock but never email anyone or write to the CRM */
+  const live = process.env.VERCEL_ENV === 'production';
   const optin = b.optin === true;
-  const mailOk = ready() && !limited(sent, email, PER_EMAIL, now);
+  const mailOk = live && ready() && !limited(sent, email, PER_EMAIL, now);
   const [mail] = await Promise.allSettled([
-    mailOk ? send(email, a, agents[slug]) : Promise.reject(new Error(ready() ? 'per-email limit' : 'email not configured')),
-    optin && ready() && process.env.SENDER_GROUP_ID ? subscribe(email) : null,
-    saveLead(email, a, optin)
+    mailOk ? send(email, a, agents[slug]) : Promise.reject(new Error(!live ? 'preview' : ready() ? 'per-email limit' : 'email not configured')),
+    live && optin && ready() && process.env.SENDER_GROUP_ID ? subscribe(email) : null,
+    live ? saveLead(email, a, optin) : null
   ]);
   if(mail.status !== 'fulfilled') console.error('[agent] no copy sent:', mail.reason && mail.reason.message);
   return json({ ok: true, sent: mail.status === 'fulfilled', agents });
