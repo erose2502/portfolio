@@ -914,7 +914,7 @@ $('#snd').addEventListener('click', function(){
     cs.forEach(function(c, i){
       var o = ((i - at) % n + n) % n; if(o > n/2) o -= n;
       var a = Math.abs(o), x = o * 58, sc = a === 0 ? 1 : a === 1 ? .84 : .7, ry = -o * 16;
-      var op = a > 2 ? 0 : a === 2 ? .3 : a === 1 ? .65 : 1;
+      var op = a > 1 ? 0 : a === 1 ? .5 : 1;
       if(window.gsap && document.documentElement.classList.contains('gs')){
         /* drop the CSS-fallback transform so GSAP does not read it back as a pixel offset */
         if(c.style.transform && !c._gsap){ c.style.transform = ''; }
