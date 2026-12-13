@@ -331,7 +331,7 @@ body.watching .wbar{display:block}
 .arr[disabled]{opacity:.3;cursor:default}
 .arr svg{width:16px;height:16px}
 .sep{width:1px;height:22px;background:rgba(244,243,239,.18)}
-/* "Available now" opens a booking card above the dock (hover on desktop, tap on phones); preview only until online booking is live */
+/* "Available now" opens a booking card above the dock (hover on desktop, tap on phones); "Pick a time" opens Calendly */
 button.dock__s{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:6px 4px;margin:-6px -4px;border-radius:999px;text-align:left}
 button.dock__s:hover b,button.dock__s[aria-expanded="true"] b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(244,243,239,.4)}
 .bk{position:fixed;z-index:60;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 74px);width:min(380px,calc(100vw - 24px));padding:18px;border-radius:28px;background:rgba(18,18,24,.78);border:1px solid rgba(244,243,239,.16);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);box-shadow:0 40px 80px -30px rgba(0,0,0,.85);color:var(--on-v);display:flex;flex-direction:column;gap:14px;visibility:hidden;opacity:0;transform-origin:20% 100%}
@@ -365,6 +365,8 @@ button.dock__s:hover b,button.dock__s[aria-expanded="true"] b{text-decoration:un
 .bk__go:hover{background:var(--accent-hover)}
 .bk__go svg{width:15px;height:15px;transition:transform .3s var(--ease)}
 .bk__go:hover svg{transform:translateX(3px)}
+.bk__alt{align-self:center;margin-top:-4px;font-size:12px;color:rgba(244,243,239,.6);text-decoration:underline;text-underline-offset:3px}
+.bk__alt:hover{color:var(--on-v)}
 body.watching .bk,body.in-work .bk{visibility:hidden!important}
 @media (max-width:640px){.bk{left:12px!important;right:12px;width:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 64px);padding:16px;gap:12px}.bk__ev h3{font-size:24px}}
 
@@ -612,10 +614,8 @@ dialog.sheet form{display:flex;flex-direction:column;min-height:0;flex:1}
 <div class="bk" id="bk" role="dialog" aria-label="Book a call with Elijah" aria-hidden="true">
   <div class="bk__who"><img src="images/opt/avatar-face.webp" alt="" width="48" height="48"><span><b>Elijah Rose</b><small><i></i>Available now &middot; replies within a day</small></span></div>
   <div class="bk__ev"><span class="bk__k">Book a call</span><h3 id="bkTitle">Meta ads strategy call</h3><p><img class="bk__app" src="images/work/logo-bell.png" alt="" width="18" height="18">Bell Live &middot; United States</p></div>
-  <div class="bk__days" id="bkDays" role="group" aria-label="Day (preview)"></div>
-  <div class="bk__slots" id="bkSlots" role="group" aria-label="Time (preview)"><button type="button" class="on">10:00 AM</button><button type="button">1:00 PM</button><button type="button">3:30 PM</button></div>
-  <div class="bk__soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Online booking opens soon. Times shown are a preview.</div>
-  <a class="bk__go" id="bkGo" href="/agents#contact">Message me instead <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a class="bk__go" id="bkGo" href="https://calendly.com/elijahrose/discovery-call" target="_blank" rel="noopener">Pick a time <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a class="bk__alt" href="mailto:info@elijahrose.us">or email me</a>
 </div>
 
 
@@ -789,18 +789,37 @@ $('#snd').addEventListener('click', function(){
 
 
 
-/* ── "Available now" booking card: hover on desktop, tap on phones. Preview only:
-   no online booking yet, so the button goes to the service page's contact form ── */
+/* ── "Available now" booking card: hover on desktop, tap on phones.
+   "Pick a time" opens Elijah's Calendly in a popup over the page; if
+   Calendly's script can't load, the link opens it in a new tab ── */
 (function(){
-  var t = $('#bkT'), bk = $('#bk'), days = $('#bkDays'), slots = $('#bkSlots'), dock = $('#dock'), isOpen = false, hide = 0;
+  var t = $('#bkT'), bk = $('#bk'), dock = $('#dock'), go = $('#bkGo'), isOpen = false, hide = 0;
   var TITLE = { agents: 'AI agents strategy call', bell: 'Bell Live intro call', build: 'AI product build scoping call', resources: 'Intro call' };
-  var GO = { agents: '/agents#contact', bell: 'mailto:info@elijahrose.us', build: '/build#contact', resources: 'mailto:info@elijahrose.us' };
-  /* the next five weekdays */
-  var d = new Date(), out = [], W = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  while(out.length < 5){ d.setDate(d.getDate() + 1); if(d.getDay() % 6) out.push(new Date(d)); }
-  days.innerHTML = out.map(function(x, i){ return '<button type="button"' + (i ? '' : ' class="on"') + ' aria-pressed="' + !i + '"><small>' + W[x.getDay()] + '</small><b>' + x.getDate() + '</b></button>'; }).join('');
-  [days, slots].forEach(function(g){ g.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; [].forEach.call(g.children, function(c){ c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); }); });
-  window.__bkSet = function(){ var s = cards[active] && cards[active].getAttribute('data-svc'); $('#bkTitle').textContent = TITLE[s] || 'Intro call'; $('#bkGo').href = GO[s] || GO.agents; };
+  var CAL = go.href, calP = null;
+  function calendly(){
+    if(window.Calendly) return Promise.resolve(window.Calendly);
+    if(calP) return calP;
+    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://assets.calendly.com/assets/external/widget.css'; document.head.appendChild(css);
+    calP = new Promise(function(ok, no){
+      var sc = document.createElement('script'); sc.src = 'https://assets.calendly.com/assets/external/widget.js'; sc.async = true;
+      sc.onload = function(){ window.Calendly ? ok(window.Calendly) : no(); }; sc.onerror = no;
+      document.head.appendChild(sc);
+      setTimeout(no, 6000);
+    });
+    calP.catch(function(){ calP = null; });
+    return calP;
+  }
+  /* warm it up when the card first opens, so the popup is quick */
+  t.addEventListener('mouseenter', function(){ calendly().catch(function(){}); }, { once: true });
+  t.addEventListener('touchstart', function(){ calendly().catch(function(){}); }, { once: true, passive: true });
+  go.addEventListener('click', function(e){
+    if(e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    var w = null;
+    calendly().then(function(C){ close(); C.initPopupWidget({ url: CAL + (CAL.indexOf('?') < 0 ? '?' : '&') + 'hide_gdpr_banner=1' }); })
+      .catch(function(){ w = window.open(CAL, '_blank', 'noopener'); if(!w) location.href = CAL; });
+  });
+  window.__bkSet = function(){ var s = cards[active] && cards[active].getAttribute('data-svc'); $('#bkTitle').textContent = TITLE[s] || 'Intro call'; };
   window.__bkSet();
   function place(){ if(innerWidth > 640) bk.style.left = dock.getBoundingClientRect().left + 'px'; }
   function open(){
