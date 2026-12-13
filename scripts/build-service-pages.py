@@ -7,6 +7,11 @@ A = (R / 'audit.html').read_text()
 # one booking link per service, set in assets/pricing.mjs
 BOOK = json.loads(subprocess.check_output(['node', '-e', "import('./assets/pricing.mjs').then(m=>console.log(JSON.stringify(m.BOOKING)))"], cwd=R))
 
+# Plaith on or off across the service pages: nav link, partner mentions and plaith.html.
+# To hide it again, set this to False and re-run, drop its slide from index.html and
+# redirect /plaith and /audit in vercel.json.
+PLAITH_ON = False
+
 def between(a, b, s=A, incl=True):
     i = s.index(a); j = s.index(b, i) + (len(b) if incl else 0)
     return s[i:j]
@@ -15,16 +20,16 @@ head = A[:A.index('<header class="nav" id="nav">')]
 head = re.sub(r'<script type="application/ld\+json">.*?</script>\n', '', head)
 footer = between('<!-- ═══════════ FOOTER', '</footer>')
 inline = between('<script>\n/* analytics', '</script>')
+if not PLAITH_ON:
+    # drop the Plaith partner-link helper and count cal.com bookings instead
+    inline = re.sub(r'/\* Plaith partner links:.*?\n\}\);\n', '', inline, flags=re.S)
+    inline = inline.replace(r"/plaith\.ai\/(en\/)?elijahrose\/booking/", r"/cal\.com\/elijahrose/")
 reel = between('<section class="sec wrap reel" id="ads"', '</section>')
 
 ARR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 BACK = '<a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>All services</a>'
 SND = '<button class="shead__snd" type="button" aria-pressed="false" aria-label="Turn sound on"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>'
 
-# Plaith on or off across the service pages: nav link, partner mentions and plaith.html.
-# To hide it again, set this to False and re-run, drop its slide from index.html and
-# redirect /plaith and /audit in vercel.json.
-PLAITH_ON = True
 
 def nav(cur):
     links = [('/plaith', 'Plaith ads'), ('/agents', 'AI agents'), ('/build', 'Product builds'), ('/resources', 'Resources')]
