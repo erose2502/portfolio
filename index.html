@@ -331,7 +331,7 @@ body.watching .wbar{display:block}
 .arr[disabled]{opacity:.3;cursor:default}
 .arr svg{width:16px;height:16px}
 .sep{width:1px;height:22px;background:rgba(244,243,239,.18)}
-/* "Available now" opens a booking card above the dock (hover on desktop, tap on phones); preview only until online booking is live */
+/* "Available now" opens a booking card above the dock (hover on desktop, tap on phones); real booking once /api/book is set up, preview until then */
 button.dock__s{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:6px 4px;margin:-6px -4px;border-radius:999px;text-align:left}
 button.dock__s:hover b,button.dock__s[aria-expanded="true"] b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(244,243,239,.4)}
 .bk{position:fixed;z-index:60;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 74px);width:min(380px,calc(100vw - 24px));padding:18px;border-radius:28px;background:rgba(18,18,24,.78);border:1px solid rgba(244,243,239,.16);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);box-shadow:0 40px 80px -30px rgba(0,0,0,.85);color:var(--on-v);display:flex;flex-direction:column;gap:14px;visibility:hidden;opacity:0;transform-origin:20% 100%}
@@ -365,6 +365,21 @@ button.dock__s:hover b,button.dock__s[aria-expanded="true"] b{text-decoration:un
 .bk__go:hover{background:var(--accent-hover)}
 .bk__go svg{width:15px;height:15px;transition:transform .3s var(--ease)}
 .bk__go:hover svg{transform:translateX(3px)}
+.bk__go[disabled]{opacity:.55;pointer-events:none}
+button.bk__go{border:0;width:100%;cursor:pointer;font-family:inherit}
+.bk__f{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bk__f input{min-width:0;min-height:46px;padding:0 14px;border-radius:16px;border:1px solid rgba(244,243,239,.16);background:rgba(244,243,239,.06);color:var(--on-v);font:inherit;font-size:16px}
+.bk__f input::placeholder{color:rgba(244,243,239,.5)}
+.bk__f input:focus{outline:none;border-color:rgba(244,243,239,.55)}
+.bk__hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.bk__tz{font-size:12px;color:rgba(244,243,239,.6)}
+.bk__msg{font-size:12.5px;color:#FFB4A8}
+.bk__msg:empty{display:none}
+.bk__none{font-size:13px;color:rgba(244,243,239,.7)}
+.bk__done{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:20px;background:rgba(62,211,122,.1);color:#BFF2D3}
+.bk__done b{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.1;color:var(--on-v)}
+.bk__done a{color:#7FE3A6;font-size:13px;font-weight:600;text-decoration:underline}
+.bk [hidden]{display:none!important}
 body.watching .bk,body.in-work .bk{visibility:hidden!important}
 @media (max-width:640px){.bk{left:12px!important;right:12px;width:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 64px);padding:16px;gap:12px}.bk__ev h3{font-size:24px}}
 
@@ -612,9 +627,19 @@ dialog.sheet form{display:flex;flex-direction:column;min-height:0;flex:1}
 <div class="bk" id="bk" role="dialog" aria-label="Book a call with Elijah" aria-hidden="true">
   <div class="bk__who"><img src="images/opt/avatar-face.webp" alt="" width="48" height="48"><span><b>Elijah Rose</b><small><i></i>Available now &middot; replies within a day</small></span></div>
   <div class="bk__ev"><span class="bk__k">Book a call</span><h3 id="bkTitle">Meta ads strategy call</h3><p><img class="bk__app" src="images/work/logo-bell.png" alt="" width="18" height="18">Bell Live &middot; United States</p></div>
-  <div class="bk__days" id="bkDays" role="group" aria-label="Day (preview)"></div>
-  <div class="bk__slots" id="bkSlots" role="group" aria-label="Time (preview)"><button type="button" class="on">10:00 AM</button><button type="button">1:00 PM</button><button type="button">3:30 PM</button></div>
-  <div class="bk__soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Online booking opens soon. Times shown are a preview.</div>
+  <div class="bk__days" id="bkDays" role="group" aria-label="Day"></div>
+  <div class="bk__slots" id="bkSlots" role="group" aria-label="Time"><button type="button" class="on">10:00 AM</button><button type="button">1:00 PM</button><button type="button">3:30 PM</button></div>
+  <p class="bk__none" id="bkNone" hidden>No open times in the next two weeks.</p>
+  <form class="bk__f" id="bkForm" hidden novalidate>
+    <input name="name" type="text" autocomplete="name" placeholder="Your name" maxlength="60" required aria-label="Your name">
+    <input name="email" type="email" autocomplete="email" placeholder="Email" maxlength="254" required aria-label="Email">
+    <input class="bk__hp" name="company_url" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+  </form>
+  <p class="bk__msg" id="bkMsg" role="alert"></p>
+  <div class="bk__soon" id="bkSoon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Online booking opens soon. Times shown are a preview.</div>
+  <p class="bk__tz" id="bkTz" hidden></p>
+  <div class="bk__done" id="bkDone" hidden role="status"><b id="bkDoneWhen"></b><span>Your Bell Live link is in your email.</span><a id="bkDoneLink" href="#" target="_blank" rel="noopener">Open call link</a></div>
+  <button class="bk__go" id="bkBook" type="submit" form="bkForm" hidden>Book call <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   <a class="bk__go" id="bkGo" href="/agents#contact">Message me instead <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div>
 
@@ -789,18 +814,86 @@ $('#snd').addEventListener('click', function(){
 
 
 
-/* ── "Available now" booking card: hover on desktop, tap on phones. Preview only:
-   no online booking yet, so the button goes to the service page's contact form ── */
+/* ── "Available now" booking card: hover on desktop, tap on phones. Real times
+   from Elijah's calendar through /api/book, shown in the visitor's time zone;
+   until that is set up the card stays a preview and the button goes to the
+   service page's contact form ── */
 (function(){
   var t = $('#bkT'), bk = $('#bk'), days = $('#bkDays'), slots = $('#bkSlots'), dock = $('#dock'), isOpen = false, hide = 0;
+  var form = $('#bkForm'), book = $('#bkBook'), msg = $('#bkMsg'), go = $('#bkGo');
   var TITLE = { agents: 'AI agents strategy call', bell: 'Bell Live intro call', build: 'AI product build scoping call', resources: 'Intro call' };
   var GO = { agents: '/agents#contact', bell: 'mailto:info@elijahrose.us', build: '/build#contact', resources: 'mailto:info@elijahrose.us' };
-  /* the next five weekdays */
-  var d = new Date(), out = [], W = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var W = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], svc = 'resources', live = false, byDay = {}, dayKeys = [], pick = { day: '', slot: '' }, busy = false;
+  var tz = ''; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){}
+  var timeOf = function(iso){ return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+  var keyOf = function(iso){ var d = new Date(iso); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  function mark(g, b){ [].forEach.call(g.children, function(c){ c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); }
+
+  /* preview: the next five weekdays, nothing books */
+  var d = new Date(), out = [];
   while(out.length < 5){ d.setDate(d.getDate() + 1); if(d.getDay() % 6) out.push(new Date(d)); }
   days.innerHTML = out.map(function(x, i){ return '<button type="button"' + (i ? '' : ' class="on"') + ' aria-pressed="' + !i + '"><small>' + W[x.getDay()] + '</small><b>' + x.getDate() + '</b></button>'; }).join('');
-  [days, slots].forEach(function(g){ g.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; [].forEach.call(g.children, function(c){ c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); }); });
-  window.__bkSet = function(){ var s = cards[active] && cards[active].getAttribute('data-svc'); $('#bkTitle').textContent = TITLE[s] || 'Intro call'; $('#bkGo').href = GO[s] || GO.agents; };
+  [days, slots].forEach(function(g){ g.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b || live) return; mark(g, b); }); });
+
+  function drawSlots(){
+    var list = byDay[pick.day] || [];
+    if(list.indexOf(pick.slot) < 0) pick.slot = list[0] || '';
+    slots.innerHTML = list.map(function(iso){ var on = iso === pick.slot; return '<button type="button" data-s="' + iso + '"' + (on ? ' class="on"' : '') + ' aria-pressed="' + on + '">' + timeOf(iso) + '</button>'; }).join('');
+    book.firstChild.nodeValue = pick.slot ? 'Book ' + timeOf(pick.slot) + ' ' : 'Book call ';
+  }
+  function draw(list){
+    byDay = {}; dayKeys = [];
+    list.forEach(function(iso){ var k = keyOf(iso); if(!byDay[k]){ byDay[k] = []; dayKeys.push(k); } byDay[k].push(iso); });
+    dayKeys = dayKeys.slice(0, 5);
+    if(dayKeys.indexOf(pick.day) < 0) pick.day = dayKeys[0] || '';
+    var none = !dayKeys.length;
+    $('#bkNone').hidden = !none; days.hidden = slots.hidden = form.hidden = book.hidden = none; go.hidden = !none;
+    days.style.gridTemplateColumns = 'repeat(' + Math.max(dayKeys.length, 3) + ',minmax(0,1fr))';
+    days.innerHTML = dayKeys.map(function(k){ var x = new Date(byDay[k][0]), on = k === pick.day; return '<button type="button" data-d="' + k + '"' + (on ? ' class="on"' : '') + ' aria-pressed="' + on + '"><small>' + W[x.getDay()] + '</small><b>' + x.getDate() + '</b></button>'; }).join('');
+    drawSlots();
+  }
+  function load(){
+    return fetch('/api/book', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
+      if(!j || !j.ready) return;
+      live = true;
+      $('#bkSoon').hidden = true;
+      var zone = ''; try{ zone = new Date().toLocaleTimeString('en-US', { timeZoneName: 'short' }).split(' ').pop(); }catch(e){}
+      $('#bkTz').textContent = (j.minutes || 30) + ' min on Bell Live' + (zone ? ' \u00b7 times in ' + zone : '');
+      $('#bkTz').hidden = false;
+      days.setAttribute('aria-label', 'Day'); slots.setAttribute('aria-label', 'Time');
+      draw(j.slots || []);
+    }).catch(function(){});
+  }
+  load();
+  days.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b || !live) return; pick.day = b.getAttribute('data-d'); mark(days, b); drawSlots(); });
+  slots.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b || !live) return; pick.slot = b.getAttribute('data-s'); mark(slots, b); book.firstChild.nodeValue = 'Book ' + timeOf(pick.slot) + ' '; });
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(busy || !pick.slot) return;
+    var f = form.elements, name = f.name.value.trim(), email = f.email.value.trim();
+    msg.textContent = '';
+    if(!name){ msg.textContent = 'Add your name.'; f.name.focus(); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){ msg.textContent = 'That email doesn\u2019t look right.'; f.email.focus(); return; }
+    busy = true; book.disabled = true; book.firstChild.nodeValue = 'Booking\u2026 ';
+    var at = pick.slot;
+    fetch('/api/book', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ start: at, name: name, email: email, call: svc, tz: tz, company_url: f.company_url.value }) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .then(function(j){
+        busy = false; book.disabled = false;
+        if(j && j.ok){
+          var w = new Date(at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+          $('#bkDoneWhen').textContent = 'Booked for ' + w;
+          var a = $('#bkDoneLink'); if(j.link){ a.href = j.link; a.hidden = false; } else a.hidden = true;
+          [days, slots, form, book, go, $('#bkTz')].forEach(function(el){ el.hidden = true; });
+          $('#bkDone').hidden = false;
+          return;
+        }
+        msg.textContent = (j && j.message) || 'Couldn\u2019t book that. Try again.';
+        if(j && j.stale) load(); else drawSlots();
+      })
+      .catch(function(){ busy = false; book.disabled = false; drawSlots(); msg.textContent = 'Couldn\u2019t book that. Try again.'; });
+  });
+  window.__bkSet = function(){ svc = (cards[active] && cards[active].getAttribute('data-svc')) || 'resources'; $('#bkTitle').textContent = TITLE[svc] || 'Intro call'; go.href = GO[svc] || GO.agents; };
   window.__bkSet();
   function place(){ if(innerWidth > 640) bk.style.left = dock.getBoundingClientRect().left + 'px'; }
   function open(){
@@ -816,7 +909,7 @@ $('#snd').addEventListener('click', function(){
     if(window.gsap && !reduce) gsap.to(bk, { autoAlpha: 0, y: 12, scale: .97, duration: .25, ease: 'power2.in', overwrite: 'auto', onComplete: function(){ if(!isOpen) bk.classList.remove('is-open'); } });
     else bk.classList.remove('is-open');
   }
-  function later(){ clearTimeout(hide); hide = setTimeout(close, 220); }
+  function later(){ clearTimeout(hide); hide = setTimeout(function(){ if(bk.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; close(); }, 220); }
   if(matchMedia('(hover: hover) and (pointer: fine)').matches){
     [t, bk].forEach(function(el){ el.addEventListener('mouseenter', open); el.addEventListener('mouseleave', later); });
   }
