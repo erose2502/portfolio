@@ -270,7 +270,7 @@ def page(slug, title, desc, body):
         + '<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>\n'
         + '<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>\n'
         + '<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" defer></script>\n'
-        + inline + '\n<script src="/assets/site.js?v=20261207c" defer></script>\n<script src="/assets/smooth.js?v=1" defer></script>\n<script type="module" src="/assets/proposal.js?v=9"></script>\n<script type="module" src="/assets/tools.js?v=1"></script>\n</body>\n</html>\n')
+        + inline + '\n<script src="/assets/site.js?v=20261207c" defer></script>\n<script src="/assets/smooth.js?v=1" defer></script>\n<script src="/assets/flow.js?v=1" defer></script>\n<script type="module" src="/assets/proposal.js?v=9"></script>\n<script type="module" src="/assets/tools.js?v=1"></script>\n</body>\n</html>\n')
 
 # ── PLAITH ──
 r = reel.replace('<section class="sec wrap reel" id="ads"', '<section class="sec wrap reel" id="ads" style="padding-top:clamp(110px,12vw,150px)"')
@@ -406,5 +406,5 @@ h = h.replace('</head>', '<link rel="stylesheet" href="/assets/proposal.css?v=9"
     + '<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>\n'
     + '<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>\n'
         + '<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" defer></script>\n'
-    + inline + '\n<script src="/assets/site.js?v=20261207c" defer></script>\n<script src="/assets/smooth.js?v=1" defer></script>\n' + thanks_js + '\n</body>\n</html>\n')
+    + inline + '\n<script src="/assets/site.js?v=20261207c" defer></script>\n<script src="/assets/smooth.js?v=1" defer></script>\n<script src="/assets/flow.js?v=1" defer></script>\n' + thanks_js + '\n</body>\n</html>\n')
 print('ok')
