@@ -943,7 +943,8 @@ $('#snd').addEventListener('click', function(){
       fetch('/downloads/' + f).then(function(r){ return r.text(); }).then(function(t){ cache[f] = t; pre.textContent = t.split('\n').slice(0, 14).join('\n'); }).catch(function(){});
     });
   }
-  function auto(on){ clearInterval(timer); if(on && !reduce) timer = setInterval(function(){ go(1); }, 4500); }
+  /* no auto-advance: each card has a menu and a form now, and its flow already moves */
+  function auto(){ clearInterval(timer); }
   cf.addEventListener('click', function(e){
     auto(false);
     var go_ = e.target.closest('.cf__go'); if(go_){ toggleMenu(go_); return; }
