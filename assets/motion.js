@@ -164,5 +164,6 @@
   }
   /* split the headlines once the serif is in, so word boxes measure right */
   slides.forEach(function(s){ var q = s.querySelector('.svc__q'); if(q) gsap.set(q, { autoAlpha: 0 }); });
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(init, init);
+  /* and once the intro in assets/flow.js opens, if it runs */
+  Promise.all([document.fonts && document.fonts.ready, window.__introDone]).then(init, init);
 })();

@@ -33,6 +33,17 @@
   document.documentElement.setAttribute('data-theme',t);
 })();
 </script>
+<script>
+/* first visit this session: hold the page for the intro in assets/flow.js */
+(function(){
+  try{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.getItem('er-intro') || /[?&]s=/.test(location.search)) return;
+    var h=document.documentElement; h.classList.add('fl-pre');
+    setTimeout(function(){ h.classList.remove('fl-pre'); }, 3500);
+  }catch(e){}
+})();
+</script>
+<style>.fl-pre body{background:#08090C}.fl-pre .track,.fl-pre .nav,.fl-pre .dock,.fl-pre .work{visibility:hidden}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
@@ -815,6 +826,7 @@ $('#snd').addEventListener('click', function(){
   window.__cfLay = lay;
 })();
 </script>
+<script src="/assets/flow.js?v=1"></script>
 <script src="/assets/motion.js"></script>
 <script src="/assets/smooth.js?v=1"></script>
 <script src="/assets/work.js"></script>
