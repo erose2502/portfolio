@@ -31,7 +31,9 @@
   function words(s){
     if(splits.has(s)) return splits.get(s);
     var q = s.querySelector('.svc__q'), w = null;
-    if(q && window.SplitText){
+    /* touch screens get the plain rise: on iPhone the word masks could leave
+       the headline hidden (and the letters only answer a mouse anyway) */
+    if(q && window.SplitText && matchMedia('(hover: hover) and (pointer: fine)').matches){
       /* chars too, so the letters can answer the pointer (assets/smooth.js) */
       w = SplitText.create(q, { type: 'words,chars', mask: 'words', wordsClass: 'w', charsClass: 'ht-c', aria: 'auto' }).words;
     }
@@ -133,6 +135,16 @@
     var old = tls.get(s); if(old) old.kill();
     var fx = FX[s.getAttribute('data-svc')];
     if(fx) tls.set(s, fx(s));
+    /* safety net: whatever happens to the timeline, the headline is visible
+       once the entrance should have finished */
+    clearTimeout(s.__net);
+    s.__net = setTimeout(function(){
+      if(!s.classList.contains('on')) return;
+      var q = s.querySelector('.svc__q'); if(!q) return;
+      var w = splits.get(s);
+      if(parseFloat(getComputedStyle(q).opacity) < .9 || getComputedStyle(q).visibility === 'hidden'){ gsap.set(q, { autoAlpha: 1, y: 0 }); }
+      if(w) gsap.set(w, { yPercent: 0, rotation: 0 });
+    }, 2600);
   }
   function leave(s){
     var old = tls.get(s); if(old) old.kill();
@@ -164,6 +176,5 @@
   }
   /* split the headlines once the serif is in, so word boxes measure right */
   slides.forEach(function(s){ var q = s.querySelector('.svc__q'); if(q) gsap.set(q, { autoAlpha: 0 }); });
-  /* and once the intro in assets/flow.js opens, if it runs */
-  Promise.all([document.fonts && document.fonts.ready, window.__introDone]).then(init, init);
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(init, init);
 })();

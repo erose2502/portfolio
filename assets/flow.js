@@ -1,8 +1,5 @@
 /* Flow layer (GSAP). Extra motion that sits on top of the page's own
    scripts and never changes their copy or layout:
-     intro   : homepage, once per visit. The services light up as nodes on one
-               line, a signal runs through them, then they fly down into the
-               dock dots and the page opens.
      signal  : homepage. Changing service sends a bead of light along the dock
                from the old dot to the new one.
      light   : homepage, mouse only. A soft light in the service's colour
@@ -18,15 +15,9 @@
   var root = document.documentElement;
   var g = window.gsap;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var pre = root.classList.contains('fl-pre');
-  var done = function(){};
-  /* assets/motion.js waits on this, so the first service entrance plays as the intro opens */
-  if(pre) window.__introDone = new Promise(function(r){ done = r; setTimeout(r, 4000); });
-  function unpre(){ root.classList.remove('fl-pre'); done(); }
-  if(!g || reduce){ unpre(); return; }
+  if(!g || reduce) return;
 
   var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var phoneMQ = matchMedia('(max-width:860px)');
   var track = document.getElementById('track');
   var slides = track ? [].slice.call(track.querySelectorAll(':scope > .svc')) : [];
   var home = slides.length > 0;
@@ -34,14 +25,6 @@
 
   var css = document.createElement('style');
   css.textContent = [
-    /* intro */
-    '.fl-in{position:fixed;inset:0;z-index:400;background:#08090C;pointer-events:auto;overflow:hidden}',
-    '.fl-in svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
-    '.fl-in path{fill:none;stroke:rgba(244,243,239,.28);stroke-width:1.5;stroke-linecap:round}',
-    '.fl-in .fl-n,.fl-in .fl-p,.fl-in .fl-m{position:absolute;left:0;top:0;will-change:transform}',
-    '.fl-n{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent),0 0 28px var(--c)}',
-    '.fl-p{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px rgba(255,255,255,.7)}',
-    '.fl-m{width:64px;height:auto}',
     /* dock signal */
     '.fl-b{position:fixed;left:0;top:0;z-index:55;width:10px;height:10px;border-radius:50%;pointer-events:none;background:var(--c);box-shadow:0 0 16px 3px var(--c)}',
     '.fl-r{position:fixed;left:0;top:0;z-index:55;width:12px;height:12px;border-radius:50%;pointer-events:none;border:1.5px solid var(--c)}',
@@ -84,92 +67,6 @@
   function tintOf(el){ return (el && getComputedStyle(el).getPropertyValue('--tint').trim()) || '#9FB0FF'; }
   function centre(el){ var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
 
-  /* ── intro ── */
-  function intro(){
-    var W = innerWidth, H = innerHeight, n = slides.length, ph = phoneMQ.matches;
-    var box = document.createElement('div');
-    box.className = 'fl-in'; box.setAttribute('aria-hidden', 'true');
-    var x0 = W * (ph ? .14 : .22), x1 = W * (ph ? .86 : .78), amp = Math.min(H * .07, 60);
-    var pts = slides.map(function(s, i){
-      var t = n > 1 ? i / (n - 1) : .5;
-      return { x: x0 + (x1 - x0) * t, y: H * .5 + Math.sin(t * Math.PI * 2) * amp * (ph ? .7 : 1) };
-    });
-    /* one smooth curve through every node (Catmull-Rom as cubic Beziers) */
-    var d = 'M' + pts[0].x + ',' + pts[0].y;
-    for(var i = 0; i < n - 1; i++){
-      var a = pts[i - 1] || pts[i], b = pts[i], c = pts[i + 1], e = pts[i + 2] || c;
-      d += 'C' + (b.x + (c.x - a.x) / 6) + ',' + (b.y + (c.y - a.y) / 6) + ' ' + (c.x - (e.x - b.x) / 6) + ',' + (c.y - (e.y - b.y) / 6) + ' ' + c.x + ',' + c.y;
-    }
-    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><path d="' + d + '"/></svg>';
-    var path = box.querySelector('path'), len = path.getTotalLength();
-    path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
-    var nodes = slides.map(function(s, i){
-      var el = document.createElement('i');
-      el.className = 'fl-n'; el.style.setProperty('--c', tintOf(s));
-      box.appendChild(el);
-      g.set(el, { x: pts[i].x, y: pts[i].y, xPercent: -50, yPercent: -50, scale: 0 });
-      return el;
-    });
-    var pulse = document.createElement('i'); pulse.className = 'fl-p'; box.appendChild(pulse);
-    var mark = document.createElement('img'); mark.className = 'fl-m'; mark.src = '/images/er-mark.png'; mark.alt = ''; box.appendChild(mark);
-    g.set(pulse, { xPercent: -50, yPercent: -50, x: pts[0].x, y: pts[0].y, autoAlpha: 0 });
-    g.set(mark, { xPercent: -50, yPercent: -50, x: W / 2, y: H * .5 - amp - (ph ? 70 : 96), autoAlpha: 0, scale: .9 });
-    document.body.appendChild(box);
-    root.classList.remove('fl-pre');
-
-    /* where along the line each node sits, so the signal lights it as it passes */
-    var at = pts.map(function(p){
-      var best = 0, bd = 1e9;
-      for(var k = 0; k <= 120; k++){ var q = path.getPointAtLength(len * k / 120), dd = (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y); if(dd < bd){ bd = dd; best = k / 120; } }
-      return best;
-    });
-
-    var DRAW = .4, RUN = .7, sig = { p: 0 };
-    var tl = g.timeline({ onComplete: function(){ box.remove(); cleanup(); } });
-    tl.to(mark, { autoAlpha: 1, scale: 1, duration: .5, ease: 'expo.out' }, 0)
-      .to(nodes, { scale: 1, duration: .35, ease: 'back.out(2.4)', stagger: .04 }, .05)
-      .to(path, { strokeDashoffset: 0, duration: RUN, ease: 'power2.inOut' }, DRAW)
-      .set(pulse, { autoAlpha: 1 }, DRAW)
-      .to(sig, { p: 1, duration: RUN, ease: 'power2.inOut', onUpdate: function(){
-        var q = path.getPointAtLength(len * sig.p); g.set(pulse, { x: q.x, y: q.y });
-      } }, DRAW);
-    /* power2.inOut is symmetric, so solve its inverse to find when the signal reaches each node */
-    var inv = function(y){ return y < .5 ? Math.sqrt(y / 2) : 1 - Math.sqrt((1 - y) / 2); };
-    nodes.forEach(function(el, i){
-      tl.fromTo(el, { scale: 1 }, { scale: 1.6, duration: .12, ease: 'power2.out', yoyo: true, repeat: 1, immediateRender: false }, Math.max(.45, DRAW + inv(at[i]) * RUN - .06));
-    });
-    var OUT = DRAW + RUN + .05;
-    tl.to(pulse, { autoAlpha: 0, scale: 2.5, duration: .3, ease: 'power2.out' }, OUT - .05)
-      .to([mark, path], { autoAlpha: 0, duration: .35, ease: 'power2.in' }, OUT)
-      .add(function(){ done(); }, OUT + .1)
-      .to(box, { backgroundColor: 'rgba(8,9,12,0)', duration: .7, ease: 'power2.inOut' }, OUT + .1);
-    /* each node flies down into its dock dot */
-    var dots = dotsEl ? [].slice.call(dotsEl.children) : [];
-    nodes.forEach(function(el, i){
-      var dot = dots[i];
-      if(!dot){ tl.to(el, { autoAlpha: 0, duration: .3 }, OUT); return; }
-      var c = centre(dot);
-      tl.to(el, { x: c.x, y: c.y, scale: .55, duration: .65, ease: 'expo.inOut' }, OUT + i * .035)
-        .to(el, { autoAlpha: 0, duration: .25, ease: 'power1.out' }, OUT + .55 + i * .035);
-    });
-    tl.add(function(){ box.style.pointerEvents = 'none'; }, OUT + .1);
-
-    /* any click, key or scroll fast-forwards it */
-    function skip(){ if(tl.progress() < 1) tl.timeScale(4); }
-    var opts = { passive: true, capture: true };
-    addEventListener('pointerdown', skip, opts); addEventListener('keydown', skip, opts); addEventListener('wheel', skip, opts); addEventListener('touchstart', skip, opts);
-    function cleanup(){
-      removeEventListener('pointerdown', skip, opts); removeEventListener('keydown', skip, opts); removeEventListener('wheel', skip, opts); removeEventListener('touchstart', skip, opts);
-    }
-  }
-
-  if(pre){
-    try{ sessionStorage.setItem('er-intro', '1'); }catch(e){}
-    if(home){
-      try{ intro(); }catch(e){ var b = document.querySelector('.fl-in'); if(b) b.remove(); unpre(); }
-    } else unpre();
-  }
-
   /* ── homepage: signal along the dock, tint, pointer light ── */
   function setTint(c){ root.style.setProperty('--fl-tint', c); }
   if(home){
@@ -181,7 +78,7 @@
         if(now < 0 || now === cur) return;
         var from = cur; cur = now;
         var c = tintOf(slides[now]); setTint(c);
-        if(from < 0 || root.classList.contains('fl-pre') || document.querySelector('.fl-in')) return;
+        if(from < 0) return;
         signal(dotsEl.children[from], dotsEl.children[now], c);
       }).observe(dotsEl, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
     }
