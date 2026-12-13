@@ -193,7 +193,7 @@ body.watching .wbar{display:block}
 .cf__who b{font-family:var(--serif);font-size:24px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--on-v);line-height:1.05}
 .cf__who i{font-style:normal;display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;background:rgba(62,211,122,.14);color:#3ED37A;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .cf__c h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.05}
-.cf__c p{font-size:14px;line-height:1.5;color:rgba(244,243,239,.72)}
+.cf__c > p{font-size:14px;line-height:1.5;color:rgba(244,243,239,.72)}
 .cf__c pre{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11px;line-height:1.6;color:rgba(244,243,239,.62);background:rgba(0,0,0,.35);border:1px solid rgba(244,243,239,.1);border-radius:16px;padding:12px 14px;height:118px;overflow:hidden;white-space:pre-wrap;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent)}
 .cf__tries{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .cf__try{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:999px;background:#F4F3EF;color:#15151a;font-size:12.5px;font-weight:600}
@@ -207,9 +207,9 @@ body.watching .wbar{display:block}
 @media (max-width:900px){.cf{left:var(--gut);right:var(--gut);width:auto}}
 @media (max-width:640px){
   .cf{top:72px;bottom:auto;height:min(46vh,390px);gap:10px}
-  .cf__c{width:90%;padding:18px;gap:10px}.cf__c pre,.cf__c p{display:none}.cf__c h3{font-size:22px}
+  .cf__c{width:90%;padding:18px;gap:10px}.cf__c pre,.cf__c > p{display:none}.cf__c h3{font-size:22px}
   /* when the phone is tall enough the card carries its two-line description, so it fills the space above the copy */
-  .cf.is-roomy .cf__c p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px;line-height:1.45}
+  .cf.is-roomy .cf__c > p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px;line-height:1.45}
   /* each button is as wide as its label needs, not three equal slots */
   .cf__tries{display:flex;gap:6px}.cf__try{flex:1 1 auto;gap:6px;padding:0 10px;font-size:12px;white-space:nowrap}
   @media (max-width:350px){.cf__c{padding:14px}.cf__try{padding:0 8px}.cf__try img{display:none}}
@@ -252,7 +252,7 @@ body.watching .wbar{display:block}
 .ex__tag{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(62,211,122,.12);color:#3ED37A;font-size:11px;font-weight:700;letter-spacing:.04em}
 .ex__tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .cf__c.is-mail .ex{display:none}
-@media (max-width:640px){.cf:not(.is-roomy) .cf__c h3{display:none}.ex{font-size:12.5px;gap:7px}.ex__in,.ex__out{padding:9px 12px}}
+@media (max-width:640px){.cf .cf__c > p{display:none}.cf:not(.is-roomy) .cf__c h3{display:none}.ex{font-size:12.5px;gap:7px}.ex__in,.ex__out{padding:9px 12px}}
 .cf__act{position:relative}
 .cf__go{width:100%;min-height:50px;border-radius:999px;border:0;background:#F4F3EF;color:#111;font:700 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .cf__go svg{width:16px;height:16px;transition:transform .35s var(--ease)}
@@ -279,7 +279,7 @@ body.watching .wbar{display:block}
 .cf__send[disabled]{opacity:.5;cursor:default}
 .cf__msg{font-size:13px;line-height:1.4;color:rgba(244,243,239,.8);min-height:1em}
 .cf__msg.ok{color:#3ED37A}
-.cf__c.is-mail .ag,.cf__c.is-mail .cf__act,.cf__c.is-mail h3,.cf .cf__c.is-mail p{display:none}
+.cf__c.is-mail .ag,.cf__c.is-mail .cf__act,.cf__c.is-mail h3,.cf .cf__c.is-mail > p{display:none}
 .cf__c:not(.is-front) .cf__act{pointer-events:none}
 .cf__dots{display:none;gap:6px;justify-content:center}
 .cf__dots i{width:6px;height:6px;border-radius:50%;background:rgba(244,243,239,.3);transition:width .3s var(--ease),background .3s}
