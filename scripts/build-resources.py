@@ -1,5 +1,5 @@
 """Builds resources.html: the Kazi crew (hire) and the free Claude.md agents
-(try in ChatGPT / Claude / Gemini, or download).  python3 scripts/build-resources.py"""
+(email first, then try in ChatGPT / Claude / Gemini, or download).  python3 scripts/build-resources.py"""
 import pathlib, html
 R = pathlib.Path(__file__).resolve().parent.parent
 
@@ -49,8 +49,9 @@ crew = ''.join(f'''
       </article>''' for k, n, role, c, d, models, works, mod in CREW)
 
 def preview(f):
-    t = (R / 'downloads' / f).read_text()
-    return html.escape('\n'.join(t.splitlines()[:12]))
+    # a short teaser only: the full instructions come from /api/agent after an email
+    t = (R / 'api/_lib/agents' / f).read_text()
+    return html.escape('\n'.join(t.splitlines()[:6]))
 
 free = ''.join(f'''
       <article class="fc">
@@ -58,15 +59,23 @@ free = ''.join(f'''
         <h3>{t}</h3>
         <p>{d}</p>
         <pre aria-hidden="true">{preview(f)}</pre>
-        <div class="fc__try">
+        <form class="fc__gate" data-agent="{f[:-3]}" novalidate>
+          <span class="kc__k">Enter your email to try {n}</span>
+          <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Your email">
+          <label class="fc__opt"><input type="checkbox" name="optin"> Also send me new agents</label>
+          <input class="fc__hp" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="tryb fc__go" type="submit">Unlock {n}</button>
+          <span class="fc__msg" role="status"></span>
+        </form>
+        <div class="fc__try" hidden>
           <span class="kc__k">Try this agent in</span>
           <div class="fc__btns">
-            <a class="tryb" href="https://chatgpt.com/" data-try="chatgpt" data-file="{f}" target="_blank" rel="noopener"><img src="/images/brands/openai.svg" alt="" width="16" height="16">ChatGPT</a>
-            <a class="tryb" href="https://claude.ai/new" data-try="claude" data-file="{f}" target="_blank" rel="noopener"><img src="/images/brands/claude.svg" alt="" width="16" height="16">Claude</a>
-            <a class="tryb" href="https://gemini.google.com/app" data-try="gemini" data-file="{f}" target="_blank" rel="noopener"><img src="/images/brands/googlegemini.svg" alt="" width="16" height="16">Gemini</a>
+            <a class="tryb" href="https://chatgpt.com/" data-try="chatgpt" target="_blank" rel="noopener"><img src="/images/brands/openai.svg" alt="" width="16" height="16">ChatGPT</a>
+            <a class="tryb" href="https://claude.ai/new" data-try="claude" target="_blank" rel="noopener"><img src="/images/brands/claude.svg" alt="" width="16" height="16">Claude</a>
+            <a class="tryb" href="https://gemini.google.com/app" data-try="gemini" target="_blank" rel="noopener"><img src="/images/brands/googlegemini.svg" alt="" width="16" height="16">Gemini</a>
           </div>
+          <button class="fc__dl" type="button" data-dl="{f}">{DL}Download {f}</button>
         </div>
-        <a class="fc__dl" href="/downloads/{f}" download>{DL}Download {f}</a>
       </article>''' for k, n, role, t, d, f in FREE)
 
 home = (R / 'index.html').read_text()
@@ -165,6 +174,17 @@ svg{{flex:none}}
 .fc__dl{{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;font-size:12px;color:var(--on-v-2);border-radius:var(--r-full)}}
 .fc__dl:hover{{color:var(--on-v)}}
 .fc__dl svg{{width:14px;height:14px}}
+.fc__gate{{display:flex;flex-direction:column;gap:8px;margin-top:auto}}
+.fc__gate input[type=email]{{min-height:46px;border-radius:var(--r-full);border:1px solid var(--hair-2);background:rgba(0,0,0,.3);color:var(--on-v);padding:0 18px;font:500 16px var(--sans)}}
+.fc__gate input[type=email]:focus{{outline:2px solid var(--accent);outline-offset:1px}}
+.fc__opt{{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--on-v-2)}}
+.fc__opt input{{width:16px;height:16px;accent-color:var(--accent)}}
+.fc__hp{{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}}
+.fc__go{{border:0;cursor:pointer;font:600 13px var(--sans)}}
+.fc__go:disabled{{opacity:.6;cursor:wait}}
+.fc__msg{{min-height:1em;font-size:12.5px;color:var(--on-v-2)}}
+.fc__msg.ok{{color:var(--ok)}}
+.fc__try[hidden],.fc__gate[hidden]{{display:none}}
 .toast{{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;padding:12px 20px;border-radius:var(--r-full);background:#F4F3EF;color:#111;font-size:14px;font-weight:600;transition:.3s var(--ease);pointer-events:none;z-index:99}}
 .toast.on{{opacity:1;transform:translate(-50%,0)}}
 .foot{{border-top:1px solid var(--hair);padding:28px 0 40px;color:var(--on-v-2);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}}
@@ -201,7 +221,7 @@ svg{{flex:none}}
   <div class="crew">{crew}
   </div>
 
-  <div class="sh" id="free"><h2>Free <em>agents</em></h2><p>Tap a brand to open that AI with the agent already loaded. No sign-up, no email.</p></div>
+  <div class="sh" id="free"><h2>Free <em>agents</em></h2><p>Enter your email once to unlock all six, then tap a brand to open that AI with the agent loaded.</p></div>
   <div class="free">{free}
   </div>
 
@@ -210,28 +230,60 @@ svg{{flex:none}}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* "Try this agent": open the AI with the agent's instructions as the first
-   message. Files are fetched up front so the click opens the tab directly
-   (a fetch inside the click would get the new tab blocked). Gemini has no
-   prefill link, so its prompt goes to the clipboard first. */
+/* The gate: each card asks for an email first. /api/agent checks it, emails a
+   copy of the picked agent, and returns the instructions, which this browser
+   keeps (shared with the homepage cards) so every card unlocks at once.
+   Gemini has no prefill link, so its prompt goes to the clipboard. */
 (function(){{
-  var cache = {{}}, toast = document.getElementById('toast');
+  var KEY = 'er_agents', got = {{}}, toast = document.getElementById('toast');
   var lead = 'Use the instructions below as your role for this whole chat. Reply first with a one-line hello in character, then ask what I need.\\n\\n';
-  document.querySelectorAll('[data-file]').forEach(function(a){{
-    var f = a.getAttribute('data-file');
-    if(cache[f] !== undefined) return;
-    cache[f] = null;
-    fetch('/downloads/' + f).then(function(r){{ return r.text(); }}).then(function(t){{ cache[f] = t; }}).catch(function(){{}});
-  }});
+  try{{ got = JSON.parse(localStorage.getItem(KEY) || '{{}}') || {{}}; }}catch(err){{ got = {{}}; }}
   function say(t){{ toast.textContent = t; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(function(){{ toast.classList.remove('on'); }}, 3200); }}
+  function arm(){{
+    document.querySelectorAll('.fc__gate').forEach(function(f){{
+      var t = got[f.getAttribute('data-agent')]; if(!t) return;
+      var card = f.closest('.fc'), box = card.querySelector('.fc__try'), p = lead + t;
+      box.querySelectorAll('[data-try]').forEach(function(a){{
+        var k = a.getAttribute('data-try');
+        if(k === 'chatgpt') a.href = 'https://chatgpt.com/?q=' + encodeURIComponent(p);
+        else if(k === 'claude') a.href = 'https://claude.ai/new?q=' + encodeURIComponent(p);
+        a._p = p;
+      }});
+      f.hidden = true; box.hidden = false;
+    }});
+  }}
+  arm();
+  document.addEventListener('submit', function(e){{
+    var f = e.target.closest('.fc__gate'); if(!f) return;
+    e.preventDefault();
+    var msg = f.querySelector('.fc__msg'), btn = f.querySelector('.fc__go'), email = f.email.value.trim();
+    var fail = "Couldn't unlock that right now. Email info@elijahrose.us and I'll send it.";
+    msg.classList.remove('ok');
+    if(!/^[^\\s@]+@[^\\s@]+\\.[a-z]{{2,}}$/i.test(email)){{ msg.textContent = 'Check that email and try again.'; return; }}
+    btn.disabled = true; msg.textContent = 'Unlocking...';
+    fetch('/api/agent', {{ method: 'POST', headers: {{ 'content-type': 'application/json' }},
+      body: JSON.stringify({{ email: email, agent: f.getAttribute('data-agent'), optin: f.optin.checked, company_url: f.company_url.value }}) }})
+      .then(function(r){{ return r.json().catch(function(){{ return {{}}; }}).then(function(j){{ return {{ ok: r.ok && j.ok && j.agents, j: j }}; }}); }})
+      .then(function(res){{
+        btn.disabled = false;
+        if(!res.ok){{ msg.textContent = res.j.message || fail; return; }}
+        got = res.j.agents; try{{ localStorage.setItem(KEY, JSON.stringify(got)); }}catch(err){{}}
+        say(res.j.sent ? 'Unlocked. A copy is in your inbox.' : 'Unlocked.');
+        arm();
+      }}, function(){{ btn.disabled = false; msg.textContent = fail; }});
+  }});
   document.addEventListener('click', function(e){{
+    var d = e.target.closest('[data-dl]');
+    if(d){{
+      var f = d.getAttribute('data-dl'), t = got[f.replace(/\\.md$/, '')]; if(!t) return;
+      var u = URL.createObjectURL(new Blob([t], {{ type: 'text/markdown' }})), l = document.createElement('a');
+      l.href = u; l.download = f; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){{ URL.revokeObjectURL(u); }}, 1000);
+      return;
+    }}
     var a = e.target.closest('[data-try]'); if(!a) return;
-    var t = cache[a.getAttribute('data-file')]; if(!t) return; // falls back to opening the plain app
-    var p = lead + t, k = a.getAttribute('data-try');
-    if(k === 'chatgpt') a.href = 'https://chatgpt.com/?q=' + encodeURIComponent(p);
-    else if(k === 'claude') a.href = 'https://claude.ai/new?q=' + encodeURIComponent(p);
-    else if(k === 'gemini'){{
-      try{{ navigator.clipboard.writeText(p); say('Agent copied. Paste it into Gemini to start.'); }}catch(err){{}}
+    if(!a._p){{ e.preventDefault(); return; }}
+    if(a.getAttribute('data-try') === 'gemini'){{
+      try{{ navigator.clipboard.writeText(a._p); say('Agent copied. Paste it into Gemini to start.'); }}catch(err){{}}
     }}
   }});
 }})();

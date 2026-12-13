@@ -6,7 +6,7 @@ Personal portfolio site for Elijah Rose, AI Systems Engineer.
 
 - **Home** — hero, tech stack marquee, featured projects, services, process, and contact form
 - **Project pages** — detailed case studies for Kazi Orchestrate, Relay, Rhema, Everon, and Kazi Coder
-- **Resources page** — free downloads: Claude.md templates, AI agent prompts, architecture checklist
+- **Resources page** — free agents unlocked by email (served by /api/agent from api/_lib/agents, never public files)
 - **AI chat widget** — live assistant backed by a FastAPI + Claude backend
 
 ## Tech
