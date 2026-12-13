@@ -45,7 +45,8 @@ function limited(map, k, rule, now){
 }
 
 export function GET(){
-  return json({ ready: ready() });
+  /* yes/no only, never the values: is sending set up, is the opt-in list set up */
+  return json({ ready: ready(), list: !!process.env.SENDER_GROUP_ID, crm: !!process.env.HUBSPOT_TOKEN });
 }
 
 export async function POST(request){

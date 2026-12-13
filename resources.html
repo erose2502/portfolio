@@ -422,6 +422,7 @@ You are a senior product manager and full-stack engineer hybrid. You help founde
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="/assets/clip.js?v=1"></script>
 <script>
 /* The gate: each card asks for an email first. /api/agent checks it, emails a
    copy of the picked agent, and returns the instructions, which this browser
@@ -431,7 +432,7 @@ You are a senior product manager and full-stack engineer hybrid. You help founde
   var KEY = 'er_agents', got = {}, toast = document.getElementById('toast');
   var lead = 'Use the instructions below as your role for this whole chat. Reply first with a one-line hello in character, then ask what I need.\n\n';
   try{ got = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(err){ got = {}; }
-  function say(t){ toast.textContent = t; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(function(){ toast.classList.remove('on'); }, 3200); }
+  function say(t){ if(window.erClip){ erClip.toast(t); return; } toast.textContent = t; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(function(){ toast.classList.remove('on'); }, 3200); }
   function arm(){
     document.querySelectorAll('.fc__gate').forEach(function(f){
       var t = got[f.getAttribute('data-agent')]; if(!t) return;
@@ -454,16 +455,19 @@ You are a senior product manager and full-stack engineer hybrid. You help founde
     msg.classList.remove('ok');
     if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){ msg.textContent = 'Check that email and try again.'; return; }
     btn.disabled = true; msg.textContent = 'Unlocking...';
+    var done, textP = new Promise(function(r){ done = r; }), slug = f.getAttribute('data-agent');
+    var copied = window.erClip ? erClip.later(textP) : Promise.resolve(false);
     fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ email: email, agent: f.getAttribute('data-agent'), optin: f.optin.checked, company_url: f.company_url.value }) })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok && j.ok && j.agents, j: j }; }); })
       .then(function(res){
         btn.disabled = false;
-        if(!res.ok){ msg.textContent = res.j.message || fail; return; }
+        if(!res.ok){ done(null); msg.textContent = res.j.message || fail; return; }
         got = res.j.agents; try{ localStorage.setItem(KEY, JSON.stringify(got)); }catch(err){}
-        say(res.j.sent ? 'Unlocked. A copy is in your inbox.' : 'Unlocked.');
+        done(got[slug] ? lead + got[slug] : null);
+        copied.then(function(ok){ say((ok ? 'Unlocked. Prompt copied, paste it in.' : 'Unlocked.') + (res.j.sent ? ' A copy is in your inbox too.' : '')); });
         arm();
-      }, function(){ btn.disabled = false; msg.textContent = fail; });
+      }, function(){ done(null); btn.disabled = false; msg.textContent = fail; });
   });
   document.addEventListener('click', function(e){
     var d = e.target.closest('[data-dl]');
@@ -475,9 +479,9 @@ You are a senior product manager and full-stack engineer hybrid. You help founde
     }
     var a = e.target.closest('[data-try]'); if(!a) return;
     if(!a._p){ e.preventDefault(); return; }
-    if(a.getAttribute('data-try') === 'gemini'){
-      try{ navigator.clipboard.writeText(a._p); say('Agent copied. Paste it into Gemini to start.'); }catch(err){}
-    }
+    /* copy on every tap (inside the tap, so iPhone allows it); the prefill link stays as a backup */
+    var k = a.getAttribute('data-try'), app = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' }[k];
+    if(window.erClip) erClip.now(a._p).then(function(ok){ say(ok ? 'Prompt copied. Paste it into ' + app + ' to start.' : "Couldn't copy on this browser."); });
   });
 })();
 </script>
