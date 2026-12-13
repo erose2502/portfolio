@@ -265,6 +265,19 @@
     addEventListener('blur', function(){ cEl.classList.remove('is-on'); });
   }
 
+  /* a heading's text with a space wherever it wraps onto a new line, since
+     the pages split headings into line masks and drop their <br>s */
+  function lineText(h){
+    var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), out = '', last = null, n, r = document.createRange();
+    while((n = w.nextNode())){
+      r.selectNodeContents(n);
+      var b = r.getBoundingClientRect();
+      if(b.height){ if(last !== null && b.top > last + b.height * .5) out += ' '; last = b.top; }
+      out += n.textContent;
+    }
+    return out;
+  }
+
   /* ── service pages: section rail ── */
   var ST = window.ScrollTrigger;
   if(!home && ST){
@@ -280,9 +293,7 @@
       var fill = rail.querySelector('.fl-rail__f');
       var bar = document.createElement('i'); bar.className = 'fl-bar'; bar.setAttribute('aria-hidden', 'true');
       secs.forEach(function(s, i){
-        /* innerText reads each line break of the heading as a space */
-        var h = s.querySelector('h2');
-        var label = (s.getAttribute('aria-label') || h.innerText || h.textContent).replace(/\s+/g, ' ').replace(/×/g, 'x').trim();
+        var label = (s.getAttribute('aria-label') || lineText(s.querySelector('h2'))).replace(/\s+/g, ' ').replace(/×/g, 'x').trim();
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'fl-rail__n'; b.setAttribute('aria-label', label);
         b.appendChild(document.createElement('i'));
