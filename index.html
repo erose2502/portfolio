@@ -877,6 +877,9 @@ $('#snd').addEventListener('click', function(){
       .to(o, { n: full.length, duration: typeDur, ease: 'none', onUpdate: function(){ live.textContent = full.slice(0, Math.round(o.n)); } }, t2 + .25)
       .fromTo(tag, { autoAlpha: 0, scale: .8 }, { autoAlpha: 1, scale: 1, duration: .4, ease: 'back.out(2)' }, t2 + .35 + typeDur)
       .to([inb, st, out, tag], { autoAlpha: 0, duration: .35, ease: 'power1.in' }, t2 + typeDur + 3.4);
+    /* cards that are not playing rest on the finished example */
+    tl.hold = t2 + typeDur + 1;
+    tl.pause(tl.hold);
     flows[i] = tl;
   });
 
@@ -957,7 +960,7 @@ $('#snd').addEventListener('click', function(){
     document.getElementById('cfN').textContent = (at + 1) + ' / ' + n;
     [].forEach.call(dots.children, function(d, i){ d.classList.toggle('on', i === at); });
     closeMenu();
-    flows.forEach(function(f, i){ if(!f) return; if(i === at && cf.closest('.svc').classList.contains('on')){ f.restart(); } else f.pause(); });
+    flows.forEach(function(f, i){ if(!f) return; if(i === at && cf.closest('.svc').classList.contains('on')){ f.restart(); } else f.pause(f.hold); });
   }
   function go(d){ at = (at + d + n) % n; lay(); }
   function load(){
@@ -988,7 +991,7 @@ $('#snd').addEventListener('click', function(){
   cf.addEventListener('pointerenter', function(){ auto(false); });
   cf.addEventListener('pointerleave', function(){ if(cards[active] && cards[active].contains(cf) && !openMenu && !cf.querySelector('.cf__c.is-mail')) auto(true); });
   /* start when the resources slide is on screen */
-  new MutationObserver(function(){ var on = cf.closest('.svc').classList.contains('on'); if(on){ load(); auto(!matchMedia('(pointer: coarse)').matches); if(flows[at]) flows[at].restart(); } else { auto(false); closeMenu(); flows.forEach(function(f){ if(f) f.pause(); }); } }).observe(cf.closest('.svc'), { attributes:true, attributeFilter:['class'] });
+  new MutationObserver(function(){ var on = cf.closest('.svc').classList.contains('on'); if(on){ load(); auto(!matchMedia('(pointer: coarse)').matches); if(flows[at]) flows[at].restart(); } else { auto(false); closeMenu(); flows.forEach(function(f){ if(f) f.pause(f.hold); }); } }).observe(cf.closest('.svc'), { attributes:true, attributeFilter:['class'] });
   if(cf.closest('.svc').classList.contains('on')){ load(); auto(!matchMedia('(pointer: coarse)').matches); }
   lay();
   window.__cfLay = lay;
