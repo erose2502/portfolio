@@ -120,7 +120,7 @@ def prop(service, tools, title='Build your <em>proposal</em>', note='Pick what f
 # them here, then re-run this script.
 PART = ", and I'm a Plaith partner for paid social."
 MAIL = '<a class="ul" href="mailto:info@elijahrose.us">info@elijahrose.us</a>'
-WHO = ('Who am I working with?', "I'm Elijah Rose, an AI marketing developer in Lancaster, PA. I built Kazi Orchestrate, Kazi Coder and Meguaz" + (PART if PLAITH_ON else '.') + " You work with me directly from the first call, and I reply within a day at " + MAIL + '.')
+WHO = ('Who am I working with?', "I'm Elijah Rose, a Gen AI developer in the United States. I built Kazi Orchestrate, Kazi Coder and Meguaz" + (PART if PLAITH_ON else '.') + " You work with me directly from the first call, and I reply within a day at " + MAIL + '.')
 ACCEPT = ('What happens when I accept?', 'Accepting sends me your proposal, and you get a copy by email. You then pay the upfront amount by invoice or secure card checkout, and work starts when it is paid. If the final scope differs from the live estimate, I confirm it with you first.')
 ACCEPT_PLAITH = ('What happens when I accept?', 'Accepting sends me your proposal and charges nothing on this page. Plaith bills the setup and the monthly plan, your ad budget goes straight to Meta, and I email your kickoff steps within one business day.')
 FAQ = {
@@ -200,7 +200,7 @@ CONTACT = '''<div class="pend">
           <a href="mailto:info@elijahrose.us"><dt>Email</dt><dd>info@elijahrose.us</dd></a>
           <a href="https://www.linkedin.com/in/elijah-rogito" target="_blank" rel="noopener"><dt>LinkedIn</dt><dd>elijah-rogito</dd></a>
 ''' + ('''          <a href="https://plaith.ai/elijahrose" target="_blank" rel="noopener"><dt>Partner</dt><dd>Plaith</dd></a>
-''' if PLAITH_ON else '') + '''          <div><dt>Based in</dt><dd>Lancaster, PA</dd></div>
+''' if PLAITH_ON else '') + '''          <div><dt>Based in</dt><dd>United States</dd></div>
         </dl>
       </div>
     </div>
