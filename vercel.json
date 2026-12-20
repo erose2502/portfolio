@@ -13,6 +13,11 @@
       "permanent": true
     },
     {
+      "source": "/agents",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/downloads/:file*",
       "destination": "/resources#free",
       "permanent": false
