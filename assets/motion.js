@@ -43,7 +43,7 @@
   /* copy entrance shared by every card, so the media move is the difference */
   function copyIn(tl, s, at){
     var p = parts(s), w = words(s);
-    if(w){ tl.fromTo(w, { yPercent: 115, rotation: 4 }, { yPercent: 0, rotation: 0, duration: 1.1, ease: 'expo.out', stagger: .045 }, at); tl.set(p.q, { autoAlpha: 1 }, at); }
+    if(w){ tl.fromTo(w, { yPercent: 115, rotation: 4 }, { yPercent: 0, rotation: 0, duration: 1.1, ease: 'expo.out', stagger: .045 }, at); tl.set(p.q, { autoAlpha: 1, y: 0 }, at); }
     else if(p.q) tl.fromTo(p.q, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .9, ease: 'expo.out' }, at);
     tl.fromTo(p.rest, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: .9, ease: 'expo.out', stagger: .07 }, at + .12);
     if(p.tag) tl.fromTo(p.tag, { autoAlpha: 0, y: -12 }, { autoAlpha: 1, y: 0, duration: .8, ease: 'expo.out' }, at + .2);
