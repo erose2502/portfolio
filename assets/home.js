@@ -57,8 +57,11 @@
   /* A short scroll carries on to the next section instead of sliding back. It only
      acts when the page was resting on a section, and leaves tall sections alone. */
   var snap = matchMedia('(min-width:1021px) and (min-height:640px) and (hover:hover) and (pointer:fine)');
-  var secs = [].slice.call(document.querySelectorAll('main > section')), acc = 0, from = -1, rest = 0, quiet = 0, idle = 0;
-  function settle(){ rest = -1; secs.forEach(function(x, i){ if(Math.abs(x.offsetTop - scrollY) < 4) rest = i; }); }
+  var secs = [].slice.call(document.querySelectorAll('main > section')), acc = 0, from = -1, rest = 0, quiet = 0, idle = 0, sent = false;
+  function settle(){ rest = -1; secs.forEach(function(x, i){ if(Math.abs(x.offsetTop - scrollY) < 4) rest = i; }); if(sent && rest > -1){ sent = false; hold(); } }
+  /* after a carried scroll the browser still remembers the section it came from
+     and goes back there on the next size change, so its memory is cleared */
+  function hold(){ var h = document.documentElement; h.style.scrollSnapType = 'none'; h.offsetHeight; requestAnimationFrame(function(){ requestAnimationFrame(function(){ h.style.scrollSnapType = ''; }); }); }
   /* the browser may move the page before the wheel event arrives, so the
      section the page was resting on is remembered beforehand */
   addEventListener('scroll', function(){ clearTimeout(idle); idle = setTimeout(settle, 140); }, { passive: true });
@@ -72,7 +75,7 @@
       quiet = 0;
       if(from < 0 || Math.abs(acc) < 50 || secs[from].offsetHeight > innerHeight + 4) return;
       var to = secs[from + (acc > 0 ? 1 : -1)];
-      if(to && Math.abs(scrollY - secs[from].offsetTop) < innerHeight * .55) scrollTo({ top: to.offsetTop, behavior: reduce ? 'auto' : 'smooth' });
+      if(to && Math.abs(scrollY - secs[from].offsetTop) < innerHeight * .55){ sent = true; scrollTo({ top: to.offsetTop, behavior: reduce ? 'auto' : 'smooth' }); }
     }, 90);
   }, { passive: true });
 
