@@ -57,20 +57,22 @@
   /* A short scroll carries on to the next section instead of sliding back. It only
      acts when the page was resting on a section, and leaves tall sections alone. */
   var snap = matchMedia('(min-width:1021px) and (min-height:640px) and (hover:hover) and (pointer:fine)');
-  var secs = [].slice.call(document.querySelectorAll('main > section')), acc = 0, from = -1, y0 = 0, quiet = 0;
+  var secs = [].slice.call(document.querySelectorAll('main > section')), acc = 0, from = -1, rest = 0, quiet = 0, idle = 0;
+  function settle(){ rest = -1; secs.forEach(function(x, i){ if(Math.abs(x.offsetTop - scrollY) < 4) rest = i; }); }
+  /* the browser may move the page before the wheel event arrives, so the
+     section the page was resting on is remembered beforehand */
+  addEventListener('scroll', function(){ clearTimeout(idle); idle = setTimeout(settle, 140); }, { passive: true });
+  addEventListener('load', settle); settle();
   addEventListener('wheel', function(e){
     if(!snap.matches || e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    if(!quiet){
-      acc = 0; y0 = scrollY; from = -1;
-      secs.forEach(function(x, i){ if(Math.abs(x.offsetTop - y0) < 4) from = i; });
-    }
+    if(!quiet){ acc = 0; from = rest; }
     acc += e.deltaY * (e.deltaMode === 1 ? 32 : 1);
     clearTimeout(quiet);
     quiet = setTimeout(function(){
       quiet = 0;
       if(from < 0 || Math.abs(acc) < 50 || secs[from].offsetHeight > innerHeight + 4) return;
-      var to = secs[from + (acc > 0 ? 1 : -1)], moved = Math.abs(scrollY - y0);
-      if(to && moved < innerHeight * .55) scrollTo({ top: to.offsetTop, behavior: reduce ? 'auto' : 'smooth' });
+      var to = secs[from + (acc > 0 ? 1 : -1)];
+      if(to && Math.abs(scrollY - secs[from].offsetTop) < innerHeight * .55) scrollTo({ top: to.offsetTop, behavior: reduce ? 'auto' : 'smooth' });
     }, 90);
   }, { passive: true });
 
