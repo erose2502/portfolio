@@ -15,7 +15,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
   main>section{scroll-snap-align:start}
   .foot{scroll-snap-align:end}
   .gap,.plan,.about,.faq{min-height:100svh;display:grid;align-content:center}
-  .gap,.plan,.faq{padding-block:92px 48px}
+  main>.gap,main>.plan,main>.faq{padding-block:88px 44px}
   .close{min-height:calc(100svh - 97px);display:grid;align-content:center;justify-items:center}
   .about{align-content:end}
   .track{overflow-x:hidden}
@@ -136,7 +136,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .wk__g button:hover{background:rgba(244,243,239,.14)}
 .wk__g button[aria-pressed="true"]{background:#F4F3EF;border-color:#F4F3EF;color:#101013}
 .wk__frame.has-g .wk__t{transition:filter .45s var(--ease),opacity .45s var(--ease)}
-.wk__frame.has-g .wk__t:not(.in-g){filter:grayscale(1) brightness(.32);opacity:.6}
+.wk__frame.has-g .wk__t:not(.in-g){pointer-events:none;filter:grayscale(1) brightness(.32);opacity:.6}
 .wk__top>span{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:.35em}
 .work .wk__name{font-size:clamp(24px,2.2vw,34px)}
 .wk__cap{min-height:64px}
@@ -206,7 +206,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
   .svc--inset video{top:128px}
   .about__in{gap:0}
   .about__p{order:2;max-width:320px;margin-top:0}
-  .about__c{padding-bottom:12px}
+  .about__c{padding-block:84px 12px}
   .usm__l{display:none}
   .usm figcaption{font-size:13.5px}
 }
