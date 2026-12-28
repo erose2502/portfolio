@@ -47,7 +47,9 @@
     }
   });
   var s = new URLSearchParams(location.search).get('s');
-  if(s){
+  /* a section link replaces the card in the address, so a reload lands right */
+  addEventListener('hashchange', function(){ if(location.search.indexOf('s=') > 0 && location.hash) try{ history.replaceState(null, '', '/' + location.hash); }catch(err){} });
+  if(s && !location.hash){
     var land = function(){ jump(s, true); };
     land(); if(document.readyState !== 'complete') addEventListener('load', land, { once: true });
   }

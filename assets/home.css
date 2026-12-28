@@ -52,7 +52,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 /* ── hero ── */
 .hero{min-height:100svh;display:grid;align-items:center;padding:104px var(--gut) 48px;background:
   radial-gradient(46% 56% at 78% 44%,rgba(58,60,190,.42),transparent 72%),
-  radial-gradient(40% 50% at 100% 100%,rgba(27,59,255,.24),transparent 70%),#08090C}
+  #08090C}
 .hero__in{width:100%;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(28px,5vw,80px);align-items:center}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.7vw,86px);line-height:.97;letter-spacing:-.022em;text-wrap:balance}
 .hero h1 em{display:block}
@@ -85,6 +85,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .hund .hot{fill:#5C78FF;filter:drop-shadow(0 0 7px rgba(92,120,255,.9))}
 
 /* ── services: the menu sits on top of the cards ── */
+.services,.work{scroll-margin-top:-68px}
 .services{position:relative;height:100svh;min-height:640px;background:#08090C;isolation:isolate}
 .track{position:absolute}
 .svc{height:100%}
