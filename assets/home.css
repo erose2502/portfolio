@@ -122,7 +122,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .gt::before{content:"";position:absolute;inset:1px;border-radius:inherit;background:radial-gradient(110% 70% at 32% 0,rgba(255,255,255,.34),transparent 62%)}
 .gt svg{position:relative;width:52%;height:52%;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .beams{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.bm{fill:none;stroke:rgba(150,168,255,.5);stroke-width:2;stroke-linecap:round;stroke-dasharray:1 1}
+.bm{fill:none;stroke:rgba(150,168,255,.5);stroke-width:2;stroke-dasharray:1 1}
 .dot{fill:#fff;filter:drop-shadow(0 0 7px #8FA2FF)}
 .stage,.new__st,.wst,.pst{position:relative;overflow:hidden;background:radial-gradient(70% 80% at 50% 8%,color-mix(in srgb,var(--g,#3A56FF) 46%,transparent),transparent 74%),#0F1018;box-shadow:inset 0 0 0 1px rgba(244,243,239,.1),inset 0 1px 0 rgba(255,255,255,.12)}
 .new__st::before,.wst::before,.pst::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(244,243,239,.2) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:radial-gradient(60% 70% at 50% 40%,#000,transparent);mask-image:radial-gradient(60% 70% at 50% 40%,#000,transparent)}
@@ -155,9 +155,9 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .scn.on{opacity:1;visibility:visible}
 .scn>*{position:absolute}
 /* placed by margins, not translate, so the animation can own the transform */
-.scn .say,.scn .done{left:0;right:0;width:max-content;margin-inline:auto}
+.scn .say,.scn .rdy{left:0;right:0;width:max-content;margin-inline:auto}
 .gt.p{margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2)}
-.say,.pill,.bub,.done,.ask{border-radius:999px;background:linear-gradient(180deg,rgba(62,65,86,.92),rgba(36,38,54,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.1),0 18px 36px -16px #000;color:#F4F3EF;font-weight:600;white-space:nowrap}
+.say,.pill,.bub,.rdy,.ask{border-radius:999px;background:linear-gradient(180deg,rgba(62,65,86,.92),rgba(36,38,54,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.1),0 18px 36px -16px #000;color:#F4F3EF;font-weight:600;white-space:nowrap}
 .say{display:inline-flex;align-items:center;gap:1.6cqw;padding:1.7cqw 3.2cqw;font-size:max(12px,2.6cqw)}
 .scn .say--l{right:auto;margin:0}
 .say svg,.ask svg{width:1.35em;height:1.35em}
@@ -165,10 +165,10 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .wkr{display:grid;justify-items:center;gap:1.4cqw;width:18cqw;margin:-7.2cqw 0 0 -9cqw}
 .wkr .gt{--s:9.6cqw}
 .wkr b{font-size:max(11px,2.25cqw);font-weight:600;white-space:nowrap}
-.done{display:inline-flex;align-items:center;gap:3cqw;padding:1.3cqw 1.3cqw 1.3cqw 3.4cqw;font-size:max(12px,2.6cqw)}
-.done u{display:inline-flex;align-items:center;gap:1.2cqw;padding:1.3cqw 2.6cqw 1.3cqw 1.8cqw;border-radius:999px;background:#3ED37A;color:#08150D;text-decoration:none}
-.done u svg{width:1.4em;height:1.4em}
-.scn .done--r{left:auto;right:7%;bottom:7%;margin:0}
+.rdy{display:inline-flex;align-items:center;gap:3cqw;padding:1.3cqw 1.3cqw 1.3cqw 3.4cqw;font-size:max(12px,2.6cqw)}
+.rdy u{display:inline-flex;align-items:center;gap:1.2cqw;padding:1.3cqw 2.6cqw 1.3cqw 1.8cqw;border-radius:999px;background:#3ED37A;color:#08150D;text-decoration:none}
+.rdy u svg{width:1.4em;height:1.4em}
+.scn .rdy--r{left:auto;right:7%;bottom:7%;margin:0}
 .shot{inset:7% 7% 21%;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -26px #000,0 0 0 1px rgba(255,255,255,.14)}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shot__l{position:absolute;top:0;bottom:0;left:0;width:3px;background:#fff;box-shadow:0 0 22px 5px rgba(143,162,255,.9);opacity:0}

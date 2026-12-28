@@ -128,7 +128,7 @@
   /* ── the newest AI pictures ── */
   var scenes = [
     function(s){ /* a team of agents */
-      var tl = g.timeline({ paused: true }), sv = $('.beams', s), A = $$('.bm.a', s), B = $$('.bm.b', s), w = $$('.wkr', s), ok = $('.done u', s);
+      var tl = g.timeline({ paused: true }), sv = $('.beams', s), A = $$('.bm.a', s), B = $$('.bm.b', s), w = $$('.wkr', s), ok = $('.rdy u', s);
       tl.fromTo($('.say', s), { autoAlpha: 0, y: -16 }, { autoAlpha: 1, y: 0, duration: .6, ease: E }, 0)
         .fromTo($('.gt.big', s), { autoAlpha: 0, scale: .4 }, { autoAlpha: 1, scale: 1, duration: .9, ease: 'back.out(1.7)' }, .25);
       draw(tl, $('.gt.big', s), .4);
@@ -137,7 +137,7 @@
       A.forEach(function(p, i){ pulse(sv, p, tl, 1.9 + i * .08, .7); draw(tl, w[i], 2.4 + i * .12, .9); tl.fromTo($('.gt', w[i]), { y: 0 }, { y: -7, duration: .4, yoyo: true, repeat: 1, ease: 'power2.out' }, 2.4 + i * .12); });
       tl.fromTo(B, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .7, ease: 'power2.inOut', stagger: .06 }, 3.2);
       B.forEach(function(p, i){ pulse(sv, p, tl, 3.6 + i * .06, .6); });
-      tl.fromTo($('.done', s), { autoAlpha: 0, y: 30, scale: .92 }, { autoAlpha: 1, y: 0, scale: 1, duration: .8, ease: E }, 4)
+      tl.fromTo($('.rdy', s), { autoAlpha: 0, y: 30, scale: .92 }, { autoAlpha: 1, y: 0, scale: 1, duration: .8, ease: E }, 4)
         .fromTo(ok, { backgroundColor: 'rgba(244,243,239,.14)', color: '#F4F3EF' }, { backgroundColor: '#3ED37A', color: '#08150D', duration: .35 }, 5.1)
         .fromTo(ok, { scale: 1 }, { scale: .93, duration: .12, yoyo: true, repeat: 1 }, 5.02);
       return draw(tl, ok, 5.1, .5);
@@ -163,8 +163,8 @@
         .fromTo(ln, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut' }, 1.5)
         .fromTo($('.s2', s), { x: 0, y: 0, rotation: 0, autoAlpha: 0 }, { x: '4%', y: '-6%', rotation: 3, autoAlpha: 1, duration: .8, ease: E }, 2.7)
         .fromTo($('.s3', s), { x: 0, y: 0, rotation: 0, autoAlpha: 0 }, { x: '8%', y: '-12%', rotation: 6, autoAlpha: 1, duration: .8, ease: E }, 2.82)
-        .fromTo($('.done', s), { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: .8, ease: E }, 3.5);
-      return draw(tl, $('.done u', s), 3.9, .5);
+        .fromTo($('.rdy', s), { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: .8, ease: E }, 3.5);
+      return draw(tl, $('.rdy u', s), 3.9, .5);
     },
     function(s){ /* talking to the CRM */
       var tl = g.timeline({ paused: true });
