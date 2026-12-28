@@ -33,7 +33,7 @@
   /* a service link brings its card up: /?s=bell and friends */
   function jump(s, instant){
     var how = { behavior: instant || reduce ? 'auto' : 'smooth', block: 'start' };
-    if(s === 'work'){ document.getElementById('work').scrollIntoView(how); return true; }
+    if(s === 'work'){ if(window.__work && window.__work.group) window.__work.group('web'); document.getElementById('work').scrollIntoView(how); return true; }
     if(!window.__svc || !window.__svc.go(s, instant)) return false;
     services.scrollIntoView(how);
     return true;
@@ -54,9 +54,60 @@
     land(); if(document.readyState !== 'complete') addEventListener('load', land, { once: true });
   }
 
+  /* A short scroll carries on to the next section instead of sliding back. It only
+     acts when the page was resting on a section, and leaves tall sections alone. */
+  var snap = matchMedia('(min-width:1021px) and (min-height:640px) and (hover:hover) and (pointer:fine)');
+  var secs = [].slice.call(document.querySelectorAll('main > section')), acc = 0, from = -1, y0 = 0, quiet = 0;
+  addEventListener('wheel', function(e){
+    if(!snap.matches || e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    if(!quiet){
+      acc = 0; y0 = scrollY; from = -1;
+      secs.forEach(function(x, i){ if(Math.abs(x.offsetTop - y0) < 4) from = i; });
+    }
+    acc += e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+    clearTimeout(quiet);
+    quiet = setTimeout(function(){
+      quiet = 0;
+      if(from < 0 || Math.abs(acc) < 50 || secs[from].offsetHeight > innerHeight + 4) return;
+      var to = secs[from + (acc > 0 ? 1 : -1)], moved = Math.abs(scrollY - y0);
+      if(to && moved < innerHeight * .55) scrollTo({ top: to.offsetTop, behavior: reduce ? 'auto' : 'smooth' });
+    }, 90);
+  }, { passive: true });
+
+  /* the map: six of the 100 dots light up, a new six every few seconds, to show
+     the 6% as a share. Hovering or tapping a dot names the place and its count. */
+  var map = document.getElementById('usm');
+  if(map){
+    var svg = map.querySelector('svg'), pts = [].slice.call(map.querySelectorAll('.usm__d circle')), tip = map.querySelector('.usm__tip'), cur = null, beat = 0;
+    function light(){
+      var pool = pts.slice(), on = [];
+      while(on.length < 6) on.push(pool.splice(Math.random() * pool.length | 0, 1)[0]);
+      pts.forEach(function(c){ c.classList.toggle('hot', on.indexOf(c) > -1); });
+    }
+    if(!reduce && 'IntersectionObserver' in window) new IntersectionObserver(function(es){
+      clearInterval(beat); if(es[es.length - 1].isIntersecting) beat = setInterval(light, 2800);
+    }).observe(svg);
+    function near(e){
+      var b = svg.getBoundingClientRect(), k = 975 / b.width, x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k, best = null, d = 1e9;
+      pts.forEach(function(c){ var q = Math.hypot(c.cx.baseVal.value - x, c.cy.baseVal.value - y) - c.r.baseVal.value; if(q < d){ d = q; best = c; } });
+      show(d < 12 * k ? best : null, b, k);
+    }
+    function show(c, b, k){
+      if(c === cur) return;
+      if(cur) cur.classList.remove('at');
+      cur = c; tip.classList.toggle('on', !!c); if(!c) return;
+      c.classList.add('at');
+      tip.textContent = c.getAttribute('data-n') + ': ' + c.getAttribute('data-c') + ' agencies';
+      var x = c.cx.baseVal.value / k, y = (c.cy.baseVal.value - c.r.baseVal.value) / k - tip.offsetHeight - 8;
+      tip.style.transform = 'translate(' + Math.max(0, Math.min(b.width - tip.offsetWidth, x - tip.offsetWidth / 2)) + 'px,' + y + 'px)';
+    }
+    svg.addEventListener('pointermove', near); svg.addEventListener('pointerdown', near);
+    svg.addEventListener('pointerleave', function(e){ if(e.pointerType === 'mouse') show(null); });
+  }
+
   /* reveals */
   if(reduce || !('IntersectionObserver' in window)) return;
   document.documentElement.classList.add('rvl');
   var io = new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting || x.boundingClientRect.top < 0){ x.target.classList.add('in'); io.unobserve(x.target); } }); }, { rootMargin: '0px 0px -12% 0px' });
-  document.querySelectorAll('[data-r],.hund').forEach(function(el){ io.observe(el); });
+  document.querySelectorAll('[data-r]').forEach(function(el){ io.observe(el); });
 })();

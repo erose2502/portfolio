@@ -22,7 +22,7 @@
   /* the designs, read from the cards written in the page */
   var works = gsap.utils.toArray(stage.querySelectorAll('.wk__c')).map(function(c){
     var img = c.querySelector('img'), src = c.querySelector('source');
-    return { name: c.getAttribute('data-name'), type: c.getAttribute('data-type'), href: c.getAttribute('href'), label: c.getAttribute('aria-label'),
+    return { groups: (c.getAttribute('data-group') || '').split(' '), name: c.getAttribute('data-name'), type: c.getAttribute('data-type'), href: c.getAttribute('href'), label: c.getAttribute('aria-label'),
       logo: c.getAttribute('data-logo'), mono: c.getAttribute('data-mono'),
       d: img.getAttribute('src'), m: src ? src.getAttribute('srcset') : img.getAttribute('src') };
   });
@@ -131,7 +131,7 @@
   var shown = -1;
   function caption(instant){
     var w = works[at];
-    nowEl.textContent = String(at + 1).padStart(2, '0');
+    nowEl.textContent = String(Math.max(0, pool.indexOf(at)) + 1).padStart(2, '0');
     if(shown === at) return;
     shown = at;
     if(instant || reduce){ paint(w); return; }
@@ -157,7 +157,23 @@
     });
   }
 
-  function step(d){ select(at + d, { dim: true, glide: true, dir: d }); }
+  /* the All, AI products, Apps and Web design buttons: the arrows and the count
+     keep to the picked group and the rest of the wall steps back */
+  var pool = works.map(function(_, i){ return i; }), allEl = document.getElementById('wkAll');
+  function setGroup(g){
+    pool = []; works.forEach(function(w, i){ if(g === 'all' || w.groups.indexOf(g) > -1) pool.push(i); });
+    document.querySelectorAll('.wk__g button').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-g') === g ? 'true' : 'false'); });
+    frame.classList.toggle('has-g', g !== 'all');
+    [].forEach.call(frame.querySelectorAll('.wk__t'), function(t){ t.classList.toggle('in-g', pool.indexOf(+t.getAttribute('data-w')) > -1); });
+    if(allEl) allEl.textContent = String(pool.length).padStart(2, '0');
+    if(pool.indexOf(at) < 0 || g !== 'all') select(pool[0], { dim: false, glide: true }); else caption(true);
+  }
+  document.querySelectorAll('.wk__g button').forEach(function(b){ b.addEventListener('click', function(){ setGroup(b.getAttribute('data-g')); }); });
+
+  function step(d){
+    var k = pool.indexOf(at), m = pool.length;
+    select(k < 0 ? pool[0] : pool[(k + d + m) % m], { dim: true, glide: true, dir: d });
+  }
 
   /* the services sink back by moving the slide on screen: a transform on the
      scroll-snapped carousel itself makes Chrome reset it to the first slide */
@@ -291,11 +307,10 @@
         if(!near || seen) return;
         seen = true;
         if(reduce) return;
-        gsap.fromTo(frame, { scale: .86, borderRadius: 28 }, { scale: 1, borderRadius: 0, duration: 1.2, ease: 'expo.out' });
-        rows.forEach(function(row){ row.v = row.dir * PUSH * .5 * (row.rh / 180); });
+        rows.forEach(function(row){ row.v = row.dir * PUSH * .3 * (row.rh / 180); });
       }, { rootMargin: '-45% 0px -45% 0px' }).observe(sec);
     } else run(true);
-    window.__work = { step: step, inView: function(){ return near; } };
+    window.__work = { step: step, group: setGroup, inView: function(){ return near; } };
     return;
   }
 

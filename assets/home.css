@@ -3,11 +3,23 @@
    questions and the closing call to action. The service cards themselves are
    styled in index.html, the web design wall in work.css. Copy is black and
    white; colour lives in the visuals. */
-html{height:auto;scroll-behavior:smooth;scroll-padding-top:68px}
+html{height:auto;scroll-behavior:smooth;overscroll-behavior-y:none}
 body{height:auto;overflow-x:clip;overflow-y:auto}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .svc__q em,.duo em{color:inherit}
 
+/* On a computer each section fills the screen and the page comes to rest on one,
+   so a scroll never stops halfway between two. home.js helps a short scroll along. */
+@media (min-width:1021px) and (min-height:640px) and (hover:hover) and (pointer:fine){
+  html{scroll-snap-type:y mandatory}
+  main>section{scroll-snap-align:start}
+  .foot{scroll-snap-align:end}
+  .gap,.plan,.about,.faq{min-height:100svh;display:grid;align-content:center}
+  .gap,.plan,.faq{padding-block:92px 48px}
+  .close{min-height:calc(100svh - 97px);display:grid;align-content:center;justify-items:center}
+  .about{align-content:end}
+  .track{overflow-x:hidden}
+}
 /* ── nav ── */
 .nav{grid-template-columns:auto 1fr auto;padding:12px var(--gut);transition:background .3s,opacity .5s var(--ease)}
 .nav.is-solid{background:rgba(8,9,12,.84);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 1px 0 rgba(244,243,239,.08)}
@@ -65,27 +77,38 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .fv text{fill:#F4F3EF;font-family:var(--sans);font-weight:600;font-size:16px;text-anchor:middle}
 .fv .fv__s{font-weight:500;font-size:14.5px;fill:rgba(244,243,239,.74);text-anchor:start}
 .fv .fv__b{font-size:19px;text-anchor:start}
-.fv__card{fill:#15161E;stroke:rgba(244,243,239,.16)}
-.fv__line{fill:none;stroke:rgba(244,243,239,.22);stroke-width:2}
-.fv__run{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:26 400;stroke-dashoffset:26;animation:fvRun 5.4s linear infinite}
-.fv__ic{fill:none;stroke:#0B0B10;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-.fv__halo{transform-box:fill-box;transform-origin:center;animation:fvHalo 5.4s var(--ease) infinite}
-.fv__ok{transform-box:fill-box;transform-origin:center;animation:fvOk 5.4s var(--ease) infinite}
-@keyframes fvRun{0%{stroke-dashoffset:26}30%,100%{stroke-dashoffset:-260}}
-@keyframes fvHalo{0%,22%{opacity:.35;transform:scale(1)}38%{opacity:.9;transform:scale(1.16)}60%,100%{opacity:.35;transform:scale(1)}}
-@keyframes fvOk{0%,62%{transform:scale(1)}70%{transform:scale(1.22)}80%,100%{transform:scale(1)}}
+.fv__line{fill:none;stroke:rgba(160,176,255,.7);stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round;animation:fvDash 1.6s linear infinite}
+.fv__ic,.plan .fv__ic{fill:none;stroke:#0B0B10;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fv__pill rect{fill:#0E0F16;stroke:rgba(244,243,239,.24)}
+.fv__ai{animation:fvBob 6s ease-in-out infinite}
+.fv__new{animation:fvNew 6s var(--ease) infinite}
+.fv__halo{animation:fvHalo 6s ease-in-out infinite}
+@keyframes fvDash{to{stroke-dashoffset:20}}
+@keyframes fvBob{0%,58%,100%{transform:translateY(0)}68%{transform:translateY(9px)}82%{transform:translateY(-3px)}}
+@keyframes fvNew{0%,30%{opacity:0;transform:translateY(-44px)}44%{opacity:1;transform:translateY(-22px)}62%{opacity:1;transform:translateY(44px)}68%,100%{opacity:0;transform:translateY(50px)}}
+@keyframes fvHalo{0%,58%,100%{opacity:.5}70%{opacity:1}}
 
 /* ── the problem ── */
 .gap{background:#08090C}
-.gap__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
-.gap__src{display:inline-block;margin-top:20px;font-size:14px;color:rgba(244,243,239,.66);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(244,243,239,.3)}
-.gap__src:hover{color:var(--on-v)}
-.hund{display:block;width:100%;max-width:460px;height:auto;margin-inline:auto;overflow:visible}
-.hund circle{fill:rgba(244,243,239,.13)}
-.hund .hot{fill:#5C78FF;filter:drop-shadow(0 0 7px rgba(92,120,255,.9))}
+.gap__in{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,4vw,72px);align-items:center}
+.gap .sec__in{max-width:1380px;width:100%}
+.usm{position:relative;min-width:0}
+.usm svg{display:block;width:100%;height:auto;overflow:visible}
+.usm__d circle{fill:rgba(244,243,239,.62);transition:fill .6s}
+.usm__d .hot{fill:#5C78FF;filter:drop-shadow(0 0 9px rgba(92,120,255,.95))}
+.usm__d .at{stroke:#fff;stroke-width:2.5}
+.usm__l{pointer-events:none;font-family:var(--sans);font-size:17px;font-weight:600;fill:#F4F3EF;paint-order:stroke;stroke:#08090C;stroke-width:5px;stroke-linejoin:round}
+.usm__l .m{text-anchor:middle}.usm__l .e{text-anchor:end}
+.usm__l tspan{font-weight:500;fill:rgba(244,243,239,.72)}
+.usm__tip{position:absolute;left:0;top:0;z-index:2;padding:7px 12px;border-radius:12px;background:#F4F3EF;color:#101013;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.usm__tip.on{opacity:1}
+.usm figcaption{margin-top:18px;font-size:14px;line-height:1.55;color:rgba(244,243,239,.74)}
+.usm figcaption i{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:#5C78FF;box-shadow:0 0 8px rgba(92,120,255,.9)}
+.usm__s{margin-top:4px}
+.usm__s a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(244,243,239,.4)}
+.usm__s a:hover{color:var(--on-v)}
 
 /* ── services: the menu sits on top of the cards ── */
-.services,.work{scroll-margin-top:-68px}
 .services{position:relative;height:100svh;min-height:640px;background:#08090C;isolation:isolate}
 .track{position:absolute}
 .svc{height:100%}
@@ -107,8 +130,14 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 /* ── web designs, now part of the page ── */
 .work{position:relative;inset:auto;z-index:1;height:100svh;min-height:620px;visibility:visible;border-radius:0;padding-top:92px}
 .work .t2{font-size:clamp(34px,4vw,58px);letter-spacing:-.018em;text-transform:none;color:var(--on-v);font-weight:400}
-.wk__top{align-items:flex-end;gap:20px}
-.wk__top>span{white-space:nowrap}
+.wk__top{align-items:flex-end;gap:14px 20px;flex-wrap:wrap}
+.wk__g{display:flex;gap:6px;margin-left:auto}
+.wk__g button{min-height:44px;padding:0 17px;border-radius:999px;border:1px solid rgba(244,243,239,.18);background:rgba(244,243,239,.05);color:var(--on-v);font:600 14px var(--sans);letter-spacing:0;text-transform:none;white-space:nowrap}
+.wk__g button:hover{background:rgba(244,243,239,.14)}
+.wk__g button[aria-pressed="true"]{background:#F4F3EF;border-color:#F4F3EF;color:#101013}
+.wk__frame.has-g .wk__t{transition:filter .45s var(--ease),opacity .45s var(--ease)}
+.wk__frame.has-g .wk__t:not(.in-g){filter:grayscale(1) brightness(.32);opacity:.6}
+.wk__top>span{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:.35em}
 .work .wk__name{font-size:clamp(24px,2.2vw,34px)}
 .wk__cap{min-height:64px}
 .wk__bar{justify-content:center}
@@ -158,10 +187,8 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .foot .soc{display:flex;margin:0}
 
 /* reveal: only once home.js has marked the page, so nothing is ever stuck hidden */
-.rvl [data-r]{opacity:0;transform:translateY(24px)}
-.rvl [data-r].in{opacity:1;transform:none;transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
-.rvl .hund .hot{opacity:.12}
-.rvl .hund.in .hot{opacity:1;transition:opacity .5s;transition-delay:calc(.35s + var(--i)*.12s)}
+.rvl [data-r]{opacity:0}
+.rvl [data-r].in{opacity:1;transition:opacity .45s linear;transition-delay:var(--d,0s)}
 
 @media (max-width:1020px){
   .menu,.nav .tt{display:none}
@@ -180,7 +207,8 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
   .about__in{gap:0}
   .about__p{order:2;max-width:320px;margin-top:0}
   .about__c{padding-bottom:12px}
-  .hund{max-width:340px}
+  .usm__l{display:none}
+  .usm figcaption{font-size:13.5px}
 }
 @media (max-width:640px){
   .nav{padding:10px 14px}
@@ -195,10 +223,12 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
   .snd{top:auto;bottom:18px;right:14px;width:44px;height:44px}
   .dock{left:14px;transform:none}
   .foot{flex-direction:column;align-items:flex-start}
+  .wk__g{order:3;width:100%;margin:0}
+  .wk__g button{flex:1 1 auto;padding:0 10px;font-size:13.5px}
 }
 @media (max-width:374px){.nav .brand span,.dock .dots{display:none}}
 @media (max-height:700px) and (max-width:640px){.proof{display:none}}
-@media (prefers-reduced-motion:reduce){.fv__run{display:none}.fv__halo,.fv__ok{animation:none}}
+@media (prefers-reduced-motion:reduce){.fv__new{display:none}.fv__ai,.fv__halo,.fv__line{animation:none}}
 .bk__go{background:#1B3BFF;color:#fff;font-size:14.5px;letter-spacing:0;text-transform:none}
 .bk__go:hover{background:#3350FF}
 .bk__k{font-size:13px;letter-spacing:0;text-transform:none;font-weight:600}
