@@ -1,9 +1,8 @@
 /* Homepage motion (GSAP). Each service card gets its own entrance when it
    becomes the active slide, and steps out when it leaves:
-     plaith    : precision reveal, the promo opens out of a small rounded frame
      agents    : 3D swing-in from the side, then follows the pointer slightly
      bell      : the promo rises into place and settles, like a call connecting
-     build     : the original look, the promo just plays
+     build     : the promo card opens up from a narrow frame
      resources : the agent deck deals out from a stack into the coverflow
    Copy, layout and the carousel logic stay in index.html; without GSAP or
    with reduced motion the CSS transitions there still run. */
@@ -19,7 +18,7 @@
 
   function parts(s){
     return {
-      v: s.querySelector('video'),
+      v: s.querySelector('.md'), /* the video card with its flow */
       amb: s.querySelector('.amb'),
       tag: s.querySelector('.svc__tag'),
       q: s.querySelector('.svc__q'),
@@ -55,19 +54,6 @@
     tl.fromTo(a, { opacity: 0, scale: 1.45 }, { opacity: phone() ? .5 : .38, scale: 1.2, duration: 1.8, ease: 'power2.out', clearProps: 'opacity,transform' }, 0);
   }
 
-  /* 1. Plaith: the promo opens out of a small rounded frame, like a product reveal */
-  function plaith(s){
-    var p = parts(s), tl = gsap.timeline();
-    ambIn(tl, s);
-    if(p.v){
-      tl.fromTo(p.v,
-        { autoAlpha: 1, clipPath: 'inset(36% 31% 36% 31% round 28px)', scale: 1.18, transformOrigin: '50% 50%' },
-        { clipPath: 'inset(0% 0% 0% 0% round 0px)', scale: 1, duration: 1.5, ease: 'expo.inOut', clearProps: 'clipPath,transform,opacity,visibility' }, 0);
-    }
-    copyIn(tl, s, .55);
-    return tl;
-  }
-
   /* 2. Agents: 3D swing-in, then a slight follow of the pointer */
   var tiltX, tiltY, tiltOn = false;
   function agents(s){
@@ -83,14 +69,14 @@
     return tl;
   }
   if(matchMedia('(pointer: fine)').matches){
-    var av = document.querySelector('.svc[data-svc="agents"] video');
+    var av = document.querySelector('.svc[data-svc="agents"] .md');
     if(av){
       tiltX = gsap.quickTo(av, 'rotationY', { duration: 1.2, ease: 'power3.out' });
       tiltY = gsap.quickTo(av, 'rotationX', { duration: 1.2, ease: 'power3.out' });
       addEventListener('pointermove', function(e){
-        if(!tiltOn || document.body.classList.contains('watching') || phone()) return;
-        tiltX((e.clientX / innerWidth - .5) * 9);
-        tiltY(-(e.clientY / innerHeight - .5) * 6);
+        if(!tiltOn || phone() || av.querySelector('.vp.is-on')){ if(tiltOn && !phone()){ tiltX(0); tiltY(0); } return; }
+        tiltX((e.clientX / innerWidth - .5) * 5);
+        tiltY(-(e.clientY / innerHeight - .5) * 3);
       }, { passive: true });
     }
   }
@@ -108,12 +94,12 @@
     return tl;
   }
 
-  /* 4. Build: the original look, the promo just plays; only the copy rises */
+  /* 4. Build: the promo card opens up from a narrow frame */
   function build(s){
     var p = parts(s), tl = gsap.timeline();
     ambIn(tl, s);
-    if(p.v) tl.set(p.v, { autoAlpha: 1, scale: 1, clearProps: 'transform,opacity,visibility' }, 0);
-    copyIn(tl, s, .1);
+    if(p.v) tl.fromTo(p.v, { autoAlpha: 1, clipPath: 'inset(30% 24% 30% 24% round 40px)', scale: 1.08 }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', scale: 1, duration: 1.4, ease: 'expo.inOut', clearProps: 'clipPath,transform,opacity,visibility' }, 0);
+    copyIn(tl, s, .35);
     return tl;
   }
 
@@ -130,7 +116,7 @@
     return tl;
   }
 
-  var FX = { plaith: plaith, agents: agents, bell: bell, build: build, resources: resources };
+  var FX = { agents: agents, bell: bell, build: build, resources: resources };
 
   function enter(s){
     var old = tls.get(s); if(old) old.kill();

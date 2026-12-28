@@ -17,6 +17,10 @@
     el.addEventListener('pointerenter', function(e){ if(e.pointerType === 'mouse') openDrop(d); });
     el.addEventListener('pointerleave', function(e){ if(e.pointerType === 'mouse') d.away = setTimeout(function(){ openDrop(null); }, 180); });
     el.addEventListener('focusout', function(e){ if(!el.contains(e.relatedTarget) && d.p.classList.contains('is-open') && !el.matches(':hover')) openDrop(null); });
+    /* the preview card follows the item under the pointer or the keyboard */
+    var pv = [].slice.call(el.querySelectorAll('.pv'));
+    function show(e){ var a = e.target.closest('.sv'); if(a) pv.forEach(function(f){ f.classList.toggle('on', f.getAttribute('data-pv') === a.getAttribute('data-jump')); }); }
+    d.p.addEventListener('pointerover', show); d.p.addEventListener('focusin', show);
     return d;
   });
   function openDrop(on){ drops.forEach(function(d){ clearTimeout(d.away); d.p.classList.toggle('is-open', d === on); d.t.setAttribute('aria-expanded', d === on); }); }
@@ -36,11 +40,9 @@
 
   /* a service link brings its card up: /?s=bell and friends */
   function jump(s, instant){
-    var how = { behavior: instant || reduce ? 'auto' : 'smooth', block: 'start' };
-    if(s === 'work'){ if(window.__work && window.__work.group) window.__work.group('web'); document.getElementById('work').scrollIntoView(how); return true; }
+    if(s === 'work'){ if(window.__work && window.__work.group) window.__work.group('web'); return window.__pager.to('#work', instant); }
     if(!window.__svc || !window.__svc.go(s, instant)) return false;
-    services.scrollIntoView(how);
-    return true;
+    return window.__pager.to(services, instant);
   }
   document.addEventListener('click', function(e){
     var a = e.target.closest('[data-jump]');
@@ -57,31 +59,6 @@
     var land = function(){ jump(s, true); };
     land(); if(document.readyState !== 'complete') addEventListener('load', land, { once: true });
   }
-
-  /* A short scroll carries on to the next section instead of sliding back. It only
-     acts when the page was resting on a section, and leaves tall sections alone. */
-  var snap = matchMedia('(min-width:1021px) and (min-height:640px) and (hover:hover) and (pointer:fine)');
-  var secs = [].slice.call(document.querySelectorAll('main > section')), acc = 0, from = -1, rest = 0, quiet = 0, idle = 0, sent = false;
-  function settle(){ rest = -1; secs.forEach(function(x, i){ if(Math.abs(x.offsetTop - scrollY) < 4) rest = i; }); if(sent && rest > -1){ sent = false; hold(); } }
-  /* after a carried scroll the browser still remembers the section it came from
-     and goes back there on the next size change, so its memory is cleared */
-  function hold(){ var h = document.documentElement; h.style.scrollSnapType = 'none'; h.offsetHeight; requestAnimationFrame(function(){ requestAnimationFrame(function(){ h.style.scrollSnapType = ''; }); }); }
-  /* the browser may move the page before the wheel event arrives, so the
-     section the page was resting on is remembered beforehand */
-  addEventListener('scroll', function(){ clearTimeout(idle); idle = setTimeout(settle, 140); }, { passive: true });
-  addEventListener('load', settle); settle();
-  addEventListener('wheel', function(e){
-    if(!snap.matches || e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    if(!quiet){ acc = 0; from = rest; }
-    acc += e.deltaY * (e.deltaMode === 1 ? 32 : 1);
-    clearTimeout(quiet);
-    quiet = setTimeout(function(){
-      quiet = 0;
-      if(from < 0 || Math.abs(acc) < 50 || secs[from].offsetHeight > innerHeight + 4) return;
-      var to = secs[from + (acc > 0 ? 1 : -1)];
-      if(to && Math.abs(scrollY - secs[from].offsetTop) < innerHeight * .55){ sent = true; scrollTo({ top: to.offsetTop, behavior: reduce ? 'auto' : 'smooth' }); }
-    }, 90);
-  }, { passive: true });
 
   /* the map: six of the 100 dots light up, a new six every few seconds, to show
      the 6% as a share. Hovering or tapping a dot names the place and its count. */
@@ -114,9 +91,4 @@
     svg.addEventListener('pointerleave', function(e){ if(e.pointerType === 'mouse') show(null); });
   }
 
-  /* reveals */
-  if(reduce || !('IntersectionObserver' in window)) return;
-  document.documentElement.classList.add('rvl');
-  var io = new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting || x.boundingClientRect.top < 0){ x.target.classList.add('in'); io.unobserve(x.target); } }); }, { rootMargin: '0px 0px -12% 0px' });
-  document.querySelectorAll('[data-r]').forEach(function(el){ io.observe(el); });
 })();
