@@ -90,7 +90,6 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .fv__h{fill:#fff;font-size:22px;letter-spacing:-.01em}
 .fv__c{fill:#F4F3EF;font-size:19px}
 .fv__line{fill:none;stroke:rgba(160,176,255,.75);stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round;animation:fvDash 1.6s linear infinite}
-.fv__beam{stroke:#8FA2FF;stroke-width:5;stroke-linecap:round;opacity:0;filter:drop-shadow(0 0 8px #5C78FF)}
 .fv__ic{fill:none;stroke:#0B0B10;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fv__ic .if{fill:#0B0B10;stroke:none;opacity:.2}
 .fv__t{fill:none;stroke:#fff;stroke-width:4;stroke-opacity:0}
@@ -376,7 +375,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
   .svc--md{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:18px;padding:132px 14px 92px}
   .svc--md .svc__in{order:0;gap:12px}
   .svc--md .svc__q{font-size:clamp(32px,8.6vw,44px)}
-  .svc--md .svc__d{font-size:16px}
+  .svc.svc--md .svc__d{display:block;font-size:16px;max-height:none;overflow:visible}
   .md{width:100%;min-width:0}
   .vp{border-radius:22px}.vp__b{padding:14px;gap:12px}.vp__b i{width:56px;height:56px}.vp__b span{padding-bottom:7px;font-size:15.5px}.vp__b small{font-size:13px}
   .fl{margin-top:10px;padding:14px 4px 12px;border-radius:22px}.fl .gt{--s:42px}.fl li{gap:7px}.fl b{font-size:12.5px}

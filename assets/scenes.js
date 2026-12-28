@@ -94,7 +94,7 @@
   /* ── hero: the layers come together, then the top one names what is new ── */
   function hero(){
     var fv = $('#fv'); if(!fv) return;
-    var ai = $('.fv__ai', fv), keys = $$('.fv__k', fv), ups = $$('.fv__u', fv), T = $('#fvT'), lit = $$('.fv__t', fv), beam = $('.fv__beam', fv), sp = $('.fv__s', fv);
+    var ai = $('.fv__ai', fv), keys = $$('.fv__k', fv), ups = $$('.fv__u', fv), T = $('#fvT'), lit = $$('.fv__t', fv), side = $$('.fv__line', fv), sp = $('.fv__s', fv);
     var inn = g.timeline();
     inn.fromTo($('.fv__base', fv), { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: E }, .15)
       .fromTo([2, 0, 3, 1].map(function(i){ return keys[i]; }), { x: -26, y: -26, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .8, ease: E, stagger: .09 }, .45)
@@ -117,7 +117,7 @@
           .fromTo(sp, { rotation: 0, svgOrigin: '210 82' }, { rotation: 90, duration: .9, ease: 'power3.inOut' }, t);
         if(n[1] < 0) return;
         tl.to(ai, { y: 9, duration: .35, ease: 'power2.in' }, t + .15).to(ai, { y: 0, duration: 1.1, ease: 'elastic.out(1,.6)' }, t + .5)
-          .fromTo(beam, { opacity: 0 }, { opacity: 1, duration: .25, yoyo: true, repeat: 1, repeatDelay: .35 }, t + .4)
+          .to(side, { stroke: '#FFFFFF', strokeWidth: 3.5, duration: .25, yoyo: true, repeat: 1, repeatDelay: .35 }, t + .4)
           .to(lit[n[1]], { strokeOpacity: 1, duration: .3 }, t + .6).to(keys[n[1]], { x: -9, y: -9, duration: .55, ease: 'power3.out' }, t + .6).to(ups[n[1]], { y: -7.6, duration: .55, ease: 'power3.out' }, t + .6)
           .to(lit[n[1]], { strokeOpacity: 0, duration: .5 }, t + 2.3).to([keys[n[1]], ups[n[1]]], { x: 0, y: 0, duration: .6, ease: 'power3.inOut' }, t + 2.3);
       });
