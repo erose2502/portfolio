@@ -834,7 +834,8 @@ requestAnimationFrame(function(){ go(start, true); ready = true; });
 window.__svc = { go: function(s, instant){
   var i = cards.findIndex(function(c){ return c.getAttribute('data-svc') === s; });
   if(i < 0) return false;
-  go(i, instant || !inView); setActive(i);
+  var now = instant || !inView;
+  go(i, now); if(now) setActive(i); /* a smooth scroll sets it on arrival */
   return true;
 } };
 if('IntersectionObserver' in window) new IntersectionObserver(function(es){
@@ -1126,7 +1127,7 @@ $('#snd').addEventListener('click', function(){
 </script>
 <script src="/assets/clip.js?v=1"></script>
 <script src="/assets/flow.js?v=6"></script>
-<script src="/assets/motion.js?v=2"></script>
+<script src="/assets/motion.js?v=3"></script>
 <script src="/assets/smooth.js?v=1"></script>
 <script src="/assets/work.js?v=2"></script>
 <script src="/assets/home.js?v=2"></script>

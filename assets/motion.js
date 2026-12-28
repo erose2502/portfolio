@@ -122,6 +122,7 @@
     var tl = gsap.timeline(), cs = gsap.utils.toArray(s.querySelectorAll('.cf__c')), nav = s.querySelector('.cf__nav');
     if(window.__cfLay) window.__cfLay(true);
     if(cs.length){
+      gsap.set(cs, { rotation: 0 }); /* a deal cut short must not leave the cards tilted */
       tl.from(cs, { xPercent: -50, rotationY: 0, rotation: function(i){ return (i - cs.length / 2) * 3; }, y: 120, scale: .62, opacity: 0, duration: 1.3, ease: 'expo.out', stagger: { each: .08, from: 'center' }, immediateRender: true }, .05);
     }
     if(nav) tl.fromTo(nav, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .8, ease: 'expo.out' }, .7);
