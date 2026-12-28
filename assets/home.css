@@ -249,6 +249,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .act .btn--sig{background:#1B3BFF;color:#fff}
 .act .btn--sig:hover{background:#3350FF}
 .svc--res .svc__in{width:min(560px,calc(100vw - 2*var(--gut)))}
+@media (min-width:1021px){.svc--res .svc__in{bottom:auto;top:50%;translate:0 -50%;width:min(33vw,500px);gap:16px}.svc--res .svc__q{font-size:clamp(36px,3.9vw,60px)}.svc--res .svc__d{font-size:17px}}
 /* a service: copy on the left; its video and the flow of the work on the right */
 .svc--md{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,4vw,72px);align-items:center;padding:140px max(var(--gut),calc((100vw - 1380px)/2)) 92px}
 .svc--md::after{background:radial-gradient(60% 70% at 74% 46%,color-mix(in srgb,var(--tint) 20%,transparent),transparent 74%)}
