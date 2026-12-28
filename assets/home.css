@@ -155,7 +155,8 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .wk__frame.has-g .wk__t:not(.in-g){pointer-events:none;filter:grayscale(1) brightness(.32);opacity:.6}
 .wk__top>span{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:.35em}
 .work .wk__name{font-size:clamp(24px,2.2vw,34px)}
-.wk__cap{min-height:98px;justify-content:flex-start}
+.wk__visit{white-space:nowrap}
+.wk__cap{min-height:106px;justify-content:flex-start}
 .wk__type[hidden],.wk__case[hidden]{display:none}
 .wk__case{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;width:min(1040px,100%);margin-top:6px;text-align:left}
 .wk__case dt{font-size:13px;font-weight:600;color:rgba(244,243,239,.62)}
@@ -222,7 +223,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
   .hero .shipped{margin-top:24px}
   .plan__g{grid-template-columns:minmax(0,1fr);gap:36px}
   .ways__g{grid-template-columns:minmax(0,1fr)}
-  .wk__cap{min-height:158px}
+  .wk__cap{min-height:142px}
   .wk__case{grid-template-columns:minmax(0,1fr);gap:5px}
   .wk__case div{display:grid;grid-template-columns:66px minmax(0,1fr);gap:8px}
   .wk__case dt{line-height:19px}.wk__case dd{margin:0;font-size:14px}
@@ -242,6 +243,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
   .hero h1{font-size:clamp(40px,11.6vw,54px)}
   .hero__act .btn{flex:1 1 100%}
   .way>.btn{align-self:stretch}
+  .hero h1{line-height:.94}.hero__act{margin-top:22px}.hero .shipped{margin-top:18px}.fv{margin-top:-4px}
   .shipped{gap:8px 12px;font-size:13px}.shipped a{gap:6px}.shipped img{width:22px;height:22px;border-radius:7px}
   .cf{top:122px}
   .act .btn{padding:10px 18px}
