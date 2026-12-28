@@ -14,8 +14,8 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
   html{scroll-snap-type:y mandatory}
   main>section{scroll-snap-align:start}
   .foot{scroll-snap-align:end}
-  .gap,.plan,.about,.faq{min-height:100svh;display:grid;align-content:center}
-  main>.gap,main>.plan,main>.faq{padding-block:88px 44px}
+  .gap,.ways,.plan,.about,.faq{min-height:100svh;display:grid;align-content:center}
+  main>.gap,main>.ways,main>.plan,main>.faq{padding-block:88px 44px}
   .close{min-height:calc(100svh - 97px);display:grid;align-content:center;justify-items:center}
   .about{align-content:end}
   .track{overflow-x:hidden}
@@ -73,20 +73,20 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .shipped a{display:inline-flex;align-items:center;gap:8px;min-height:32px;color:var(--on-v);font-weight:600}
 .shipped a:hover{text-decoration:underline;text-underline-offset:4px}
 .shipped img{width:26px;height:26px;border-radius:8px;object-fit:cover}
-.fv{display:block;width:100%;max-width:520px;height:auto;margin-inline:auto;overflow:visible}
-.fv text{fill:#F4F3EF;font-family:var(--sans);font-weight:600;font-size:16px;text-anchor:middle}
-.fv .fv__s{font-weight:500;font-size:14.5px;fill:rgba(244,243,239,.74);text-anchor:start}
-.fv .fv__b{font-size:19px;text-anchor:start}
-.fv__line{fill:none;stroke:rgba(160,176,255,.7);stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round;animation:fvDash 1.6s linear infinite}
+.fv{display:block;width:100%;max-width:min(520px,calc((100svh - 190px)*.88));height:auto;margin-inline:auto;overflow:visible}
+.fv text{font-family:var(--sans);font-weight:600;text-anchor:middle}
+.fv__n{fill:#0B0B10;font-size:16.5px}
+.fv__h{fill:#fff;font-size:22px;letter-spacing:-.01em}
+.fv__c{fill:#F4F3EF;font-size:19px}
+.fv__line{fill:none;stroke:rgba(160,176,255,.75);stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round;animation:fvDash 1.6s linear infinite}
 .fv__ic,.plan .fv__ic{fill:none;stroke:#0B0B10;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.fv__pill rect{fill:#0E0F16;stroke:rgba(244,243,239,.24)}
+/* the AI layer dips and each job under it lights up in turn */
 .fv__ai{animation:fvBob 6s ease-in-out infinite}
-.fv__new{animation:fvNew 6s var(--ease) infinite}
-.fv__halo{animation:fvHalo 6s ease-in-out infinite}
-@keyframes fvDash{to{stroke-dashoffset:20}}
-@keyframes fvBob{0%,58%,100%{transform:translateY(0)}68%{transform:translateY(9px)}82%{transform:translateY(-3px)}}
-@keyframes fvNew{0%,30%{opacity:0;transform:translateY(-44px)}44%{opacity:1;transform:translateY(-22px)}62%{opacity:1;transform:translateY(44px)}68%,100%{opacity:0;transform:translateY(50px)}}
-@keyframes fvHalo{0%,58%,100%{opacity:.5}70%{opacity:1}}
+.fv__t{stroke:#fff;stroke-width:4;stroke-opacity:0;animation:fvLit 6s linear infinite}
+.fv__t1{animation-delay:.5s}.fv__t3{animation-delay:1s}.fv__t2{animation-delay:1.5s}
+@keyframes fvDash{to{stroke-dashoffset:-20}}
+@keyframes fvBob{0%,40%,100%{transform:none}10%{transform:translateY(7px)}24%{transform:translateY(-2px)}}
+@keyframes fvLit{0%,8%,34%,100%{stroke-opacity:0}14%,24%{stroke-opacity:.95}}
 
 /* ── the problem ── */
 .gap{background:#08090C}
@@ -107,6 +107,21 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .usm__s{margin-top:4px}
 .usm__s a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(244,243,239,.4)}
 .usm__s a:hover{color:var(--on-v)}
+
+/* ── two ways to start ── */
+.ways__g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,28px);margin-top:clamp(24px,3.4vw,44px)}
+.way{display:flex;flex-direction:column;align-items:flex-start;padding:14px 14px 24px;border-radius:36px;background:#12131A}
+.way>svg{display:block;width:100%;height:auto;max-height:36svh;border-radius:24px;background:var(--bg)}
+.way text{font-family:var(--sans);font-size:22px;font-weight:600;text-anchor:middle}
+.way__f{fill:none;stroke:rgba(244,243,239,.8);stroke-width:4;stroke-dasharray:2 11;stroke-linecap:round;animation:wayF 1.2s linear infinite}
+@keyframes wayF{to{stroke-dashoffset:-26}}
+.way h3,.way>p,.way__c,.way>.btn{margin-inline:12px}
+.way h3{margin-top:22px;font-family:var(--serif);font-weight:400;font-size:clamp(29px,2.6vw,38px);line-height:1.05}
+.way>p{margin-top:8px;font-size:17px;line-height:1.5;color:var(--on-v-2)}
+.way__c{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px}
+.way__c a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(244,243,239,.35)}
+.way__c a:hover{text-decoration-color:currentColor}
+.way>.btn{margin-top:14px}
 
 /* ── services: the menu sits on top of the cards ── */
 .services{position:relative;height:100svh;min-height:640px;background:#08090C;isolation:isolate}
@@ -139,7 +154,11 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .wk__frame.has-g .wk__t:not(.in-g){pointer-events:none;filter:grayscale(1) brightness(.32);opacity:.6}
 .wk__top>span{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:.35em}
 .work .wk__name{font-size:clamp(24px,2.2vw,34px)}
-.wk__cap{min-height:64px}
+.wk__cap{min-height:98px;justify-content:flex-start}
+.wk__type[hidden],.wk__case[hidden]{display:none}
+.wk__case{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;width:min(1040px,100%);margin-top:6px;text-align:left}
+.wk__case dt{font-size:13px;font-weight:600;color:rgba(244,243,239,.62)}
+.wk__case dd{margin-top:2px;font-size:15.5px;line-height:1.35;color:var(--on-v)}
 .wk__bar{justify-content:center}
 .wk__b{width:52px;height:52px}
 @media (max-width:860px){.wk__b svg{transform:none}}
@@ -198,9 +217,14 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 @media (max-width:860px){
   .hero{padding-top:92px;align-items:start}
   .hero__in,.gap__in,.about__in,.faq__in{grid-template-columns:minmax(0,1fr)}
-  .fv{max-width:400px}
+  .fv{max-width:420px}
   .hero .shipped{margin-top:24px}
   .plan__g{grid-template-columns:minmax(0,1fr);gap:36px}
+  .ways__g{grid-template-columns:minmax(0,1fr)}
+  .wk__cap{min-height:158px}
+  .wk__case{grid-template-columns:minmax(0,1fr);gap:5px}
+  .wk__case div{display:grid;grid-template-columns:66px minmax(0,1fr);gap:8px}
+  .wk__case dt{line-height:19px}.wk__case dd{margin:0;font-size:14px}
   .faq__in .t2{position:static}
   .tabs{justify-content:flex-start;top:70px}
   .svc--inset video{top:128px}
@@ -215,7 +239,8 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
   .brand{font-size:23px}.brand img{height:25px}
   .nav .cta{padding:0 15px;font-size:13.5px}
   .hero h1{font-size:clamp(40px,11.6vw,54px)}
-  .hero__act .btn{flex:1 1 auto}
+  .hero__act .btn{flex:1 1 100%}
+  .way>.btn{align-self:stretch}
   .shipped{gap:8px 12px;font-size:13px}.shipped a{gap:6px}.shipped img{width:22px;height:22px;border-radius:7px}
   .cf{top:122px}
   .act .btn{padding:10px 18px}
@@ -228,7 +253,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 }
 @media (max-width:374px){.nav .brand span,.dock .dots{display:none}}
 @media (max-height:700px) and (max-width:640px){.proof{display:none}}
-@media (prefers-reduced-motion:reduce){.fv__new{display:none}.fv__ai,.fv__halo,.fv__line{animation:none}}
+@media (prefers-reduced-motion:reduce){.fv__ai,.fv__line,.fv__t,.way__f{animation:none}}
 .bk__go{background:#1B3BFF;color:#fff;font-size:14.5px;letter-spacing:0;text-transform:none}
 .bk__go:hover{background:#3350FF}
 .bk__k{font-size:13px;letter-spacing:0;text-transform:none;font-weight:600}

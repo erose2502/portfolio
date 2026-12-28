@@ -13,7 +13,7 @@
   var stage = document.getElementById('wkStage');
   var track = document.getElementById('track');
   var nameEl = document.getElementById('wkName'), typeEl = document.getElementById('wkType'), nowEl = document.getElementById('wkNow');
-  var logoEl = document.getElementById('wkLogo'), nameRow = nameEl.parentNode;
+  var logoEl = document.getElementById('wkLogo'), nameRow = nameEl.parentNode, caseEl = document.getElementById('wkCase');
   var ROWS = 3, VISIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
   var D = function(t){ return reduce ? .01 : t; };
   /* the opening push on each row, px/s at a 180px row; at the tick's decay a push of v travels v / 6.32 px */
@@ -23,6 +23,7 @@
   var works = gsap.utils.toArray(stage.querySelectorAll('.wk__c')).map(function(c){
     var img = c.querySelector('img'), src = c.querySelector('source');
     return { groups: (c.getAttribute('data-group') || '').split(' '), name: c.getAttribute('data-name'), type: c.getAttribute('data-type'), href: c.getAttribute('href'), label: c.getAttribute('aria-label'),
+      story: ['p', 's', 'r'].map(function(k){ return c.getAttribute('data-' + k); }),
       logo: c.getAttribute('data-logo'), mono: c.getAttribute('data-mono'),
       d: img.getAttribute('src'), m: src ? src.getAttribute('srcset') : img.getAttribute('src') };
   });
@@ -122,6 +123,8 @@
   /* the caption: the brand's logo (or monogram) beside its name, when it has one */
   function paint(w){
     nameEl.textContent = w.name; typeEl.textContent = '{ ' + w.type + ' }';
+    /* a shipped product tells its problem, solution and result; a concept only says what it is */
+    if(caseEl){ var has = !!w.story[0]; caseEl.hidden = !has; typeEl.hidden = has; if(has) caseEl.querySelectorAll('dd').forEach(function(d, i){ d.textContent = w.story[i]; }); }
     if(!logoEl) return;
     logoEl.hidden = !(w.logo || w.mono);
     logoEl.style.backgroundImage = w.logo ? 'url("' + w.logo + '")' : '';
@@ -136,9 +139,9 @@
     shown = at;
     if(instant || reduce){ paint(w); return; }
     gsap.timeline()
-      .to([nameRow, typeEl], { autoAlpha: 0, y: -10, duration: .22, ease: 'power2.in', stagger: .03, overwrite: 'auto' })
+      .to([nameRow, typeEl, caseEl].filter(Boolean), { autoAlpha: 0, y: -10, duration: .22, ease: 'power2.in', stagger: .03, overwrite: 'auto' })
       .add(function(){ paint(works[at]); })
-      .fromTo([nameRow, typeEl], { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'expo.out', stagger: .06 });
+      .fromTo([nameRow, typeEl, caseEl].filter(Boolean), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'expo.out', stagger: .06 });
   }
 
   /* pick a design: its tiles light up; `dim` fades the others, `glide` brings its
