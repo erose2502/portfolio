@@ -90,7 +90,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .track{position:absolute}
 .svc{height:100%}
 .svc__tag{display:none}
-.tabs{position:absolute;z-index:20;left:0;right:0;top:76px;display:flex;justify-content:center;gap:6px;padding:0 var(--gut);overflow-x:auto;scrollbar-width:none}
+.tabs{position:absolute;z-index:20;left:0;right:0;top:80px;display:flex;justify-content:center;gap:6px;padding:0 var(--gut);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:600;color:var(--on-v);background:rgba(20,21,28,.72);border:1px solid rgba(244,243,239,.16);transition:background .25s,color .25s}
 .tabs a:hover{background:rgba(244,243,239,.16)}
@@ -187,6 +187,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
   .nav .cta{padding:0 15px;font-size:13.5px}
   .hero h1{font-size:clamp(40px,11.6vw,54px)}
   .hero__act .btn{flex:1 1 auto}
+  .shipped{gap:8px 12px;font-size:13px}.shipped a{gap:6px}.shipped img{width:22px;height:22px;border-radius:7px}
   .cf{top:122px}
   .act .btn{padding:10px 18px}
   .bk{bottom:82px}
@@ -197,3 +198,6 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 @media (max-width:374px){.nav .brand span{display:none}}
 @media (max-height:700px) and (max-width:640px){.proof{display:none}}
 @media (prefers-reduced-motion:reduce){.fv__run{display:none}.fv__halo,.fv__ok{animation:none}}
+.bk__go{background:#1B3BFF;color:#fff;font-size:14.5px;letter-spacing:0;text-transform:none}
+.bk__go:hover{background:#3350FF}
+.bk__k{font-size:13px;letter-spacing:0;text-transform:none;font-weight:600}
