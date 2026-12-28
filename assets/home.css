@@ -108,6 +108,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .work{position:relative;inset:auto;z-index:1;height:100svh;min-height:620px;visibility:visible;border-radius:0;padding-top:92px}
 .work .t2{font-size:clamp(34px,4vw,58px);letter-spacing:-.018em;text-transform:none;color:var(--on-v);font-weight:400}
 .wk__top{align-items:flex-end;gap:20px}
+.wk__top>span{white-space:nowrap}
 .work .wk__name{font-size:clamp(24px,2.2vw,34px)}
 .wk__cap{min-height:64px}
 .wk__bar{justify-content:center}
