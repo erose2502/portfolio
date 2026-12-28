@@ -1,6 +1,7 @@
-/* Web designs section (GSAP). The homepage scrolls down into it from the last
-   service: the services sink back, the section rises over them and a
-   wall of tiles opens out to both edges of the screen. The wall is three rows that
+/* Web designs section (GSAP). With data-inline on the section (the homepage) it
+   is a normal part of the page: the wall opens the first time it scrolls into
+   view and only drifts while it is on screen. Without it, the section rises over
+   the services as an overlay. The wall is three rows that
    drift in opposite directions, looped so they never show an end; each design has two tiles (its desktop and its phone screenshot).
    Picking a design (hover, tap, arrows, scroll) lights its tiles and glides them
    to the middle of the frame. index.html's wheel/key handlers call window.__work. */
@@ -237,17 +238,18 @@
   });
   document.getElementById('wkPrev').addEventListener('click', function(){ step(-1); });
   document.getElementById('wkNext').addEventListener('click', function(){ step(1); });
-  document.getElementById('wkBack').addEventListener('click', closeWork);
+  var back = document.getElementById('wkBack'); if(back) back.addEventListener('click', closeWork);
 
   /* touch: on the last service, swipe up to come down here; inside, swipe to
      step through the designs, and swipe down on the first one to go back */
-  var t0 = null;
-  addEventListener('touchstart', function(e){ var t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY }; }, { passive: true });
+  var t0 = null, inline = sec.hasAttribute('data-inline');
+  addEventListener('touchstart', function(e){ if(inline && !sec.contains(e.target)){ t0 = null; return; } var t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY }; }, { passive: true });
   addEventListener('touchend', function(e){
     if(!t0) return;
     var t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; t0 = null;
     var vert = Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.3, hor = Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3;
     if(document.body.classList.contains('watching')) return;
+    if(inline){ if(hor) step(dx < 0 ? 1 : -1); return; }
     if(!open){
       var s = document.querySelector('.svc.on'), all = document.querySelectorAll('.track > .svc');
       if(vert && dy < 0 && s === all[all.length - 1]) openWork();
@@ -258,7 +260,7 @@
   }, { passive: true });
 
   /* Chrome resets the snapped carousel to 0 while it sits scaled under the section; hold it in place */
-  track.addEventListener('scroll', function(){ if(open && track.scrollLeft !== keepLeft) track.scrollLeft = keepLeft; }, { passive: true });
+  track.addEventListener('scroll', function(){ if(!inline && open && track.scrollLeft !== keepLeft) track.scrollLeft = keepLeft; }, { passive: true });
   /* the stage changes size on a window resize and when the fonts land: fit the
      wall again and keep the picked design's tiles mid-frame */
   var lastW = 0, lastH = 0;
@@ -275,6 +277,27 @@
   if('ResizeObserver' in window) new ResizeObserver(relayout).observe(stage);
   else addEventListener('resize', relayout);
   phoneMQ.addEventListener && phoneMQ.addEventListener('change', relayout);
+
+  if(inline){
+    var seen = false, near = false;
+    open = true;
+    layout(); lastW = stage.clientWidth; lastH = stage.clientHeight;
+    select(0, { instant: true });
+    rows.forEach(function(row){ var t = row.tiles.filter(function(x){ return x.w === at; })[0]; if(t){ row.x = frameW / 2 - (t.left + t.wpx / 2); draw(row); } });
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){ run(es[es.length - 1].isIntersecting); }).observe(sec);
+      new IntersectionObserver(function(es){
+        near = es[es.length - 1].isIntersecting;
+        if(!near || seen) return;
+        seen = true;
+        if(reduce) return;
+        gsap.fromTo(frame, { scale: .86, borderRadius: 28 }, { scale: 1, borderRadius: 0, duration: 1.2, ease: 'expo.out' });
+        rows.forEach(function(row){ row.v = row.dir * PUSH * .5 * (row.rh / 180); });
+      }, { rootMargin: '-45% 0px -45% 0px' }).observe(sec);
+    } else run(true);
+    window.__work = { step: step, inView: function(){ return near; } };
+    return;
+  }
 
   gsap.set(sec, { autoAlpha: 0, yPercent: 100 });
   window.__work = { open: openWork, close: closeWork, step: step, isOpen: function(){ return open; }, atStart: function(){ return at === 0; } };

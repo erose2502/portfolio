@@ -90,7 +90,7 @@
       var sy = g.quickTo(spot, 'y', { duration: .9, ease: 'power3.out', onUpdate: paint });
       addEventListener('pointermove', function(e){
         if(e.pointerType !== 'mouse') return;
-        root.classList.add('fl-lit'); sx(e.clientX); sy(e.clientY);
+        root.classList.add('fl-lit'); sx(e.clientX); sy(e.clientY - track.getBoundingClientRect().top);
       }, { passive: true });
       document.addEventListener('pointerleave', function(){ root.classList.remove('fl-lit'); });
     }
