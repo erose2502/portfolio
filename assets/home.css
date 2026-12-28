@@ -57,7 +57,8 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 
 /* ── shared section type ── */
 .sec{position:relative;padding:clamp(76px,10vw,140px) var(--gut)}
-.sec__in{max-width:1180px;margin:0 auto}
+.sec__in{width:100%;max-width:1180px;margin:0 auto}
+.nb{white-space:nowrap}
 .t2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,72px);line-height:1;letter-spacing:-.018em;text-wrap:balance;color:var(--on-v)}
 .lead{margin-top:18px;max-width:52ch;font-size:clamp(16px,1.25vw,18px);line-height:1.55;color:var(--on-v-2);text-wrap:pretty}
 
