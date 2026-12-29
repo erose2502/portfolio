@@ -98,6 +98,7 @@
   window.__pager = {
     to: function(t, instant){
       var el = typeof t === 'string' ? document.querySelector(t) : t; if(!el) return false;
+      if(fine.matches && secs.indexOf(el) < 0) el = el.closest('main > section') || el;   /* a link to a part of a section */
       var i = secs.indexOf(el);
       if(!fine.matches || i < 0) el.scrollIntoView({ behavior: instant || reduce ? 'auto' : 'smooth', block: 'start' });
       else { var far = Math.abs(i - at()); glide(top(i), i, instant ? true : Math.min(1.3, .9 + .1 * Math.max(0, far - 1))); }
