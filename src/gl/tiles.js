@@ -16,7 +16,7 @@ export function tiles(reduce){
     const w = o.cv.clientWidth; if(!w) return false;
     const s = Math.min(N, Math.max(48, Math.round(w * dpr)));
     if(o.cv.width !== s){ o.cv.width = o.cv.height = s; }
-    const m = get(o.n); m.act(o.p); m.g.rotation.set(.2 + o.rx, -.42 + o.ry + o.spin, 0); m.g.scale.setScalar(o.k); m.g.position.y = o.y;
+    const m = get(o.n); m.act(o.p); m.g.rotation.set(.2 + o.rx, -.36 + o.ry + o.spin, 0); m.g.scale.setScalar(o.k); m.g.position.y = o.y;
     scene.add(m.g); r.setViewport(0, 0, s, s); r.setScissor(0, 0, s, s); r.render(scene, cam); scene.remove(m.g);
     o.c.clearRect(0, 0, s, s); o.c.drawImage(r.domElement, 0, N - s, s, s, 0, 0, s, s);
     return true;
@@ -27,7 +27,7 @@ export function tiles(reduce){
       if(!o.seen) continue;
       if(!reduce && px !== null){
         const b = o.box, x = Math.max(-1, Math.min(1, (px - b.x) / 520)), y = Math.max(-1, Math.min(1, (py - b.y) / 520));
-        const dx = x * .62 - o.ry, dy = y * .34 - o.rx;
+        const dx = x * .38 - o.ry, dy = y * .26 - o.rx;
         if(Math.abs(dx) + Math.abs(dy) > .004){ o.ry += dx * .12; o.rx += dy * .12; o.dirty = true; more = true; }
       }
       if(o.dirty){ if(paint(o)){ o.dirty = false; if(!o.ok){ o.ok = true; o.el.classList.add('is-3d'); } } }
