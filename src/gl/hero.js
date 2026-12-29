@@ -48,7 +48,7 @@ export function hero(box, reduce){
 
   /* the layer: the newest AI */
   const fancy = !small, SY = 1.02;
-  const lens = fancy ? rim(new T.MeshPhysicalMaterial({ color: '#b4bcff', roughness: .05, metalness: 0, transmission: 1, thickness: .5, ior: 1.34, attenuationColor: new T.Color('#6a5cff'), attenuationDistance: 6, specularIntensity: .5, envMapIntensity: .3, dispersion: 3 }), '#8f7dff', 5.2, true) : L.glass;
+  const lens = fancy ? rim(new T.MeshPhysicalMaterial({ color: '#b4bcff', roughness: .05, metalness: 0, transmission: 1, thickness: .5, ior: 1.34, attenuationColor: new T.Color('#6a5cff'), attenuationDistance: 6, specularIntensity: .5, envMapIntensity: .3, dispersion: 3 }), '#8f7dff', 5.2, true) : rim(new T.MeshPhysicalMaterial({ color: '#160f3c', roughness: .08, metalness: .1, envMapIntensity: .35, transparent: true, opacity: .72, depthWrite: false }), '#7f6dff', 5, false);
   /* glass looks through to whatever is behind it; the canvas is see-through, so give
      the glass (and only the glass) the dark of the page to look at */
   const behind = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshBasicMaterial({ color: '#0b0c22', depthWrite: false })); behind.position.z = -14; behind.renderOrder = -9;
