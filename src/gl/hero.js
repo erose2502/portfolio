@@ -1,12 +1,12 @@
 /* Hero: the newest AI as a glass layer over the four jobs of a marketing team.
    Drag or swipe sideways to turn the table, or press a job to bring it to the front. */
 import * as T from 'three';
-import { room, looks, lights, wash, G } from './look.js';
+import { room, looks, lights, wash, rim, G } from './look.js';
 import { make } from './icons.js';
 
 /* light is added to the picture without making the canvas itself opaque */
 const ADD = { transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.SrcAlphaFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor };
-const PI = Math.PI, R = 1.98, TOP = 2.95, REST = .42;
+const PI = Math.PI, R = 2.06, TOP = 2.95, REST = .24;
 const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 export function hero(box, reduce){
@@ -37,7 +37,7 @@ export function hero(box, reduce){
     mesh(G.turn([[0, 0], [.84, 0], [.92, .05], [.93, .12], [.87, .19], [0, .2]], 72), 'glass', 0, .005, 0, p);
     const ring = mesh(G.ring(.89, .022, PI * 2, 96), 'gloss', 0, .17, 0, p); ring.rotation.x = PI / 2;
     const m = make(n, L), hold = new T.Group(); hold.position.y = 1.12; hold.add(m.g); p.add(hold); m.g.rotation.set(.1, -.3, 0);
-    const pool = glow('#5f7bff', 2.7, .3, p); pool.position.y = .25;
+    const pool = new T.Mesh(new T.PlaneGeometry(2.5, 2.5), new T.MeshBasicMaterial({ map: tex, color: '#6f86ff', opacity: .3, ...ADD })); pool.rotation.x = -PI / 2; pool.position.y = .215; pool.renderOrder = 2; p.add(pool);
     /* a shaft of light from the layer down onto the job */
     const mat = new T.ShaderMaterial({ side: T.DoubleSide, ...ADD, uniforms: { k: { value: 0 }, t: { value: 0 } },
       vertexShader: 'varying vec2 u; varying vec3 n, v; void main(){ u = uv; vec4 q = modelViewMatrix * vec4(position, 1.); v = normalize(-q.xyz); n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * q; }',
@@ -48,7 +48,7 @@ export function hero(box, reduce){
 
   /* the layer: the newest AI */
   const fancy = !small, SY = 1.02;
-  const lens = fancy ? new T.MeshPhysicalMaterial({ color: '#d9deff', roughness: .07, metalness: 0, transmission: 1, thickness: .55, ior: 1.36, attenuationColor: new T.Color('#5a5cff'), attenuationDistance: 5, specularIntensity: .8, clearcoat: .6, clearcoatRoughness: .05, envMapIntensity: .5, iridescence: .6, iridescenceIOR: 1.35, dispersion: 3 }) : L.glass;
+  const lens = fancy ? rim(new T.MeshPhysicalMaterial({ color: '#8b93e0', roughness: .05, metalness: 0, transmission: 1, thickness: .5, ior: 1.34, attenuationColor: new T.Color('#6a5cff'), attenuationDistance: 6, specularIntensity: .5, envMapIntensity: .16, dispersion: 3 }), '#7a6bff', 2.4, true) : L.glass;
   const disc = mesh(G.turn([[1.0, -.1], [1.06, -.17], [2.42, -.17], [2.56, -.12], [2.6, 0], [2.56, .12], [2.42, .17], [1.06, .17], [1.0, .1], [1.0, -.1]], 144), lens, 0, 0, 0, layer);
   const e1 = mesh(G.ring(2.6, .026, PI * 2, 160), 'gloss', 0, 0, 0, layer), e2 = mesh(G.ring(1.0, .024, PI * 2, 120), 'gloss', 0, 0, 0, layer); e1.rotation.x = e2.rotation.x = PI / 2;
   const star = mesh(G.star(1.12, .36, 2.9, 260, 64), 'gloss', 0, SY, 0, layer), gy = mesh(G.ring(1.34, .016, PI * 2, 128), 'pale', 0, SY, 0, layer), halo = glow('#6a5cff', 4.6, .55, layer), halo2 = glow('#36dcff', 2, .3, layer); halo.position.set(0, SY, -.6); halo2.position.set(.4, SY - .3, -.4);
@@ -68,8 +68,8 @@ export function hero(box, reduce){
   function size(){
     W = canvas.clientWidth; H = canvas.clientHeight; if(!W) return;
     r.setPixelRatio(dpr); r.setSize(W, H, false); cam.aspect = W / H;
-    const f = Math.tan(cam.fov * PI / 360), d = Math.max(6.9 / (2 * f), 7.5 / (2 * f * cam.aspect));
-    cam.position.set(0, 1.86 + d * .37, d * .93); cam.lookAt(0, 1.86, 0); cam.updateProjectionMatrix();
+    const f = Math.tan(cam.fov * PI / 360), d = Math.max(7.25 / (2 * f), 7.4 / (2 * f * cam.aspect));
+    cam.position.set(0, 1.72 + d * .4, d * .917); cam.lookAt(0, 1.72, 0); cam.updateProjectionMatrix();
   }
   function setFront(i, quiet){
     if(i === front && !quiet) return; front = i;
@@ -98,10 +98,10 @@ export function hero(box, reduce){
     gy.rotation.set(1.2 + Math.sin(t * .5) * .16, t * .4, 0); star.position.y = SY + hv * 1.4; gy.position.y = star.position.y; halo.material.opacity = .5 + .12 * Math.sin(t * 1.6);
     jobs.forEach((j, i) => {
       const c = Math.cos(j.a + st.turn + REST), ik = smooth(k * 3 - .9 - i * .22);
-      j.hold.position.y = 1.12 + j.lift * .16 + (reduce ? 0 : Math.sin(t * 1.1 + i * 1.7) * .035); j.hold.scale.setScalar((.8 + j.lift * .2) * Math.max(.001, ik));
+      j.hold.position.y = 1.12 + j.lift * .16 + (reduce ? 0 : Math.sin(t * 1.1 + i * 1.7) * .035); j.hold.scale.setScalar((.74 + j.lift * .2) * Math.max(.001, ik));
       j.hold.rotation.y = -st.turn - REST - all.rotation.y + st.yaw * .75 + j.spin; j.hold.rotation.x = st.tilt * .3; j.m.act(j.play);
       j.pool.material.opacity = (.12 + .5 * j.lift) * ik; j.mat.uniforms.k.value = (.1 + .62 * j.lift) * lk; j.mat.uniforms.t.value = t; j.ring.scale.setScalar(1 + .04 * j.lift);
-      v.set(0, .02, 0); j.p.localToWorld(v); v.z += 1.0; v.project(cam);
+      v.set(0, .02, 0); j.p.localToWorld(v); v.z += .8; v.project(cam);
       const n = names[i], z = .5 + .5 * c; n.style.transform = `translate(-50%,-50%) translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px) scale(${(.8 + .2 * z).toFixed(3)})`; n.style.opacity = (Math.min(1, Math.max(0, (c + .72) * 2.4)) * lk).toFixed(2); n.style.pointerEvents = c < -.6 ? 'none' : ''; n.style.zIndex = c > 0 ? 2 : 1;
     });
     v.set(0, 0, 2.62).applyAxisAngle(new T.Vector3(0, 1, 0), 0); v.y += layer.position.y; v.applyMatrix4(all.matrixWorld).project(cam); pill.style.transform = `translate(-50%,-50%) translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px)`; pill.style.opacity = lk.toFixed(2);

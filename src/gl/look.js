@@ -23,7 +23,7 @@ export function room(renderer){
   p.dispose(); return rt.texture;
 }
 
-function rim(m, color, pow, solid){
+export function rim(m, color, pow, solid){
   m.onBeforeCompile = s => {
     s.uniforms.uRim = { value: new T.Color(color) }; s.uniforms.uPow = { value: pow };
     s.fragmentShader = 'uniform vec3 uRim; uniform float uPow;\n' + s.fragmentShader.replace('#include <opaque_fragment>',
@@ -36,7 +36,7 @@ function rim(m, color, pow, solid){
 
 export function looks(){
   return {
-    gloss: rim(new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .19, metalness: .1, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: .8, iridescence: .25, iridescenceIOR: 1.4 }), '#7a8bff', 3.2, true),
+    gloss: rim(new T.MeshPhysicalMaterial({ side: T.DoubleSide, vertexColors: true, roughness: .19, metalness: .1, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: .8, iridescence: .25, iridescenceIOR: 1.4 }), '#7a8bff', 3.2, true),
     pale: rim(new T.MeshPhysicalMaterial({ color: '#e9e6ff', roughness: .16, metalness: 0, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .55, side: T.DoubleSide }), '#8fb2ff', 3, true),
     ink: rim(new T.MeshPhysicalMaterial({ color: '#0a0c1e', roughness: .14, metalness: .3, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: .9 }), '#4d5cff', 3.4, true),
     glass: rim(new T.MeshPhysicalMaterial({ color: '#12152e', roughness: .1, metalness: .2, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1, transparent: true, opacity: .62, side: T.DoubleSide, depthWrite: false }), '#7f93ff', 2.6, false),
