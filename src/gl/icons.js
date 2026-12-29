@@ -48,18 +48,6 @@ export function make(name, L){
       const l = [[.84, .38], [.84, .06], [.54, -.26]].map(([w, y], i) => { const q = grp(-.42, y, .2); add(G.box(w, .13, .1, .05), i ? 'gloss' : 'pale', w / 2, 0, 0, 0, 0, 0, q); return q; });
       act = p => l.forEach((o, i) => o.scale.x = Math.max(.01, out(seg(p, i * .22, .5 + i * .22))));
     },
-    /* the same picture made for several channels */
-    pack(){
-      const back = [[-.3, .3, -.52, .13], [.26, .2, -.27, -.09]].map(([x, y, z, r], i) => add(G.box(1.7, 1.32, .16, .26), i ? 'gloss' : 'pale', x, y, z, 0, 0, r)), h = grp(0, -.16, 0); h.scale.setScalar(.88);
-      add(G.box(2, 1.56, .3, .32), 'gloss', 0, 0, 0, 0, 0, 0, h); add(G.box(1.72, 1.28, .12, .2), 'ink', 0, 0, .13, 0, 0, 0, h);
-      const m = add(G.cut(s => { s.moveTo(-.74, -.46); s.lineTo(-.34, .12); s.quadraticCurveTo(-.24, .24, -.13, .11); s.lineTo(.06, -.1); s.lineTo(.2, .06); s.quadraticCurveTo(.3, .16, .4, .05); s.lineTo(.74, -.46); s.closePath(); }, .1, .06), 'gloss', 0, -.04, .28, 0, 0, 0, h), sun = add(G.ball(.19), 'pale', .42, .32, .34, 0, 0, 0, h);
-      act = p => { back.forEach((o, i) => { const k = out(seg(p, .2 + i * .1, .9)); o.rotation.z = (i ? -.09 : .13) * k; o.position.x = (i ? .26 : -.3) * k; }); m.scale.y = .2 + .8 * pop(seg(p, 0, .7)); sun.position.y = -.2 + .52 * out(seg(p, .2, 1)); };
-    },
-    /* the person who has the last word */
-    human(){
-      add(G.ball(.47), 'pale', 0, .5, 0); add(G.turn([[0, -.44], [.72, -.44], [.84, -.38], [.88, -.24], [.82, .0], [.64, .24], [.36, .37], [0, .42]]), 'gloss', 0, -.5, 0).scale.z = .62;
-      act = p => { g.children[0].position.y = .5 + Math.sin(p * PI) * .09; };
-    },
     spark(){
       const a = add(G.star(1.12, .42), 'gloss', -.1, -.08, 0), b = add(G.star(.36, .15), 'pale', .74, .72, .1);
       act = p => { a.rotation.y = -PI * (1 - out(p)); b.scale.setScalar(Math.max(.01, pop(seg(p, .3, .9)))); };
@@ -150,4 +138,4 @@ export function make(name, L){
   K[name](); wash(g, L.gloss); act(1);
   return { g, act, name };
 }
-export const NAMES = ['horn', 'image', 'chart', 'crm', 'spark', 'nodes', 'live', 'app', 'web', 'search', 'pen', 'shield', 'ok', 'deck', 'vote', 'cal', 'idea', 'draw', 'rocket', 'mail', 'social', 'brief', 'pack', 'human'];
+export const NAMES = ['horn', 'image', 'chart', 'crm', 'spark', 'nodes', 'live', 'app', 'web', 'search', 'pen', 'shield', 'ok', 'deck', 'vote', 'cal', 'idea', 'draw', 'rocket', 'mail', 'social', 'brief'];
