@@ -111,7 +111,8 @@ export function hero(box, reduce){
     const f = Math.tan(cam.fov * PI / 360), d = Math.max(9.35 / (2 * f), 8.05 / (2 * f * cam.aspect));
     cam.position.set(0, 1.78 + d * .4, d * .917); cam.lookAt(0, 1.78, 0); cam.updateProjectionMatrix(); room_();
   }
-  function room_(){ half = li.map(e => e.offsetWidth / 2); }
+  /* a label on two lines is only as wide as its words */
+  function room_(){ [0, 3].forEach(i => { const b = txt[i], g = document.createRange(); b.style.width = ''; if(b.offsetHeight < 22) return; g.selectNodeContents(b); b.style.width = Math.ceil(Math.max(...[...g.getClientRects()].map(q => q.width))) + 1 + 'px'; }); half = li.map(e => e.offsetWidth / 2); }
 
   /* which step is lit: 1 to 4, and 5 once everything is done */
   function step(n){ li.forEach((e, i) => { e.classList.toggle('is-on', i === n - 1); e.classList.toggle('is-done', i < n - 1); if(i === n - 1) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current'); }); }
@@ -150,7 +151,7 @@ export function hero(box, reduce){
   }
   const press = () => { heard = true; if(phase === 'review') approve(); else if(phase === 'done') play(); };
 
-  function words(i){ tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); txt.forEach((e, k) => { e.textContent = flows[i].say[k]; }); }
+  function words(i){ tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); txt.forEach((e, k) => { e.innerHTML = flows[i].say[k].replace(/\S+-\S+/g, '<span>$&</span>'); }); room_(); }
   /* choose a workflow: the table turns once and comes back with the new pieces */
   function go(i, d = 1.25, dir = 0){
     if(i === now_ && !dir && phase !== 'done'){ if(still) draw(0); return; }
@@ -174,8 +175,8 @@ export function hero(box, reduce){
     star.rotation.set(0, -layer.rotation.y - all.rotation.y + st.yaw * .4 + (reduce ? .25 : Math.sin(t * .6) * .35) + st.star * PI * 2, 0); star.scale.setScalar(1 + st.hot * .1);
     gy.rotation.set(1.2 + Math.sin(t * .5) * .16, Math.sin(t * .35) * .5 + st.star * PI * 2, 0); star.position.y = SY + hv * 1.4; gy.position.y = star.position.y; halo.material.opacity = .5 + .12 * Math.sin(t * 1.6) + st.hot * .4;
     spots.forEach((s, i) => {
-      const ik = smooth(k * 3 - .9 - i * .22), sz = i === 1 ? .8 : .7;
-      s.hold.position.y = (i === 1 ? 1.0 : .98) + s.lift * .06 + (reduce ? 0 : Math.sin(t * 1.1 + i * 1.7) * .03); s.hold.scale.setScalar((sz + s.lift * .07 + s.bump * .05) * Math.max(.001, ik) * (1 - .3 * spin));
+      const ik = smooth(k * 3 - .9 - i * .22), sz = i === 1 ? .8 : .64;
+      s.hold.position.y = (i === 1 ? 1.0 : .9) + s.lift * .05 + (reduce ? 0 : Math.sin(t * 1.1 + i * 1.7) * .03); s.hold.scale.setScalar((sz + s.lift * .07 + s.bump * .05) * Math.max(.001, ik) * (1 - .3 * spin));
       s.hold.rotation.y = -st.turn - all.rotation.y + st.yaw * .38; s.hold.rotation.x = st.tilt * .16;
       s.pool.material.opacity = (.12 + .5 * s.lift + .5 * s.bump) * ik; s.mat.uniforms.k.value = (.06 + .5 * s.lift + .5 * s.bump) * lk; s.mat.uniforms.t.value = t; s.ring.scale.setScalar(1 + .04 * s.lift + .12 * s.bump);
     });
