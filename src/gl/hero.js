@@ -4,7 +4,9 @@ import * as T from 'three';
 import { room, looks, lights, wash, G } from './look.js';
 import { make } from './icons.js';
 
-const PI = Math.PI, R = 1.98, TOP = 3.05;
+/* light is added to the picture without making the canvas itself opaque */
+const ADD = { transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.SrcAlphaFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor };
+const PI = Math.PI, R = 1.98, TOP = 2.95, REST = .42;
 const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 export function hero(box, reduce){
@@ -17,12 +19,11 @@ export function hero(box, reduce){
 
   /* soft light sprite */
   const tex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), q = x.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.25, 'rgba(255,255,255,.42)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
-  const glow = (col, s, o, to) => { const p = new T.Sprite(new T.SpriteMaterial({ map: tex, color: col, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false })); p.scale.set(s, s, 1); to.add(p); return p; };
+  const glow = (col, s, o, to) => { const p = new T.Sprite(new T.SpriteMaterial({ map: tex, color: col, opacity: o, ...ADD })); p.scale.set(s, s, 1); to.add(p); return p; };
 
   /* the table: the team's marketing operations */
-  const dark = L.ink.clone(); dark.onBeforeCompile = L.ink.onBeforeCompile; dark.customProgramCacheKey = L.ink.customProgramCacheKey; dark.roughness = .24; dark.color.set('#0b0e22');
+  const dark = new T.MeshPhysicalMaterial({ color: '#070917', roughness: .34, metalness: .2, clearcoat: .5, clearcoatRoughness: .22, envMapIntensity: .34 });
   mesh(G.turn([[0, -.42], [2.7, -.42], [3.02, -.34], [3.14, -.2], [3.08, -.06], [2.92, 0], [0, 0]], 128), dark);
-  const line = o => new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .3, emissive: '#ffffff', emissiveIntensity: 0, transparent: true, opacity: o });
   const edge = mesh(G.ring(3.02, .022, PI * 2, 160), 'gloss', 0, -.02); edge.rotation.x = PI / 2;
   const inner = mesh(G.ring(.78, .012, PI * 2, 96), 'gloss', 0, .012); inner.rotation.x = PI / 2;
   const track = mesh(G.ring(R, .008, PI * 2, 128), 'pale', 0, .004); track.rotation.x = PI / 2;
@@ -38,7 +39,7 @@ export function hero(box, reduce){
     const m = make(n, L), hold = new T.Group(); hold.position.y = 1.12; hold.add(m.g); p.add(hold); m.g.rotation.set(.1, -.3, 0);
     const pool = glow('#5f7bff', 2.7, .3, p); pool.position.y = .25;
     /* a shaft of light from the layer down onto the job */
-    const mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { k: { value: 0 }, t: { value: 0 } },
+    const mat = new T.ShaderMaterial({ side: T.DoubleSide, ...ADD, uniforms: { k: { value: 0 }, t: { value: 0 } },
       vertexShader: 'varying vec2 u; varying vec3 n, v; void main(){ u = uv; vec4 q = modelViewMatrix * vec4(position, 1.); v = normalize(-q.xyz); n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * q; }',
       fragmentShader: 'uniform float k, t; varying vec2 u; varying vec3 n, v; void main(){ float f = pow(abs(dot(normalize(n), normalize(v))), 1.6); float s = .75 + .25 * sin(u.x * 50. + t * 1.3) * sin(u.x * 23. - t); float w = smoothstep(.0, .16, u.y) * (.25 + .75 * u.y); vec3 c = mix(vec3(.12,.84,.95), vec3(.52,.36,1.), u.y); gl_FragColor = vec4(c * f * s * w * k, 1.); }' });
     const beam = new T.Mesh(new T.CylinderGeometry(.46, .86, TOP - .3, 64, 1, true), mat); beam.position.y = TOP / 2 + .02; p.add(beam); beam.renderOrder = 3;
@@ -46,29 +47,29 @@ export function hero(box, reduce){
   });
 
   /* the layer: the newest AI */
-  const fancy = !small;
-  const lens = fancy ? new T.MeshPhysicalMaterial({ color: '#b9c4ff', roughness: .13, metalness: 0, transmission: 1, thickness: .9, ior: 1.42, attenuationColor: new T.Color('#4a4dff'), attenuationDistance: 1.5, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1, iridescence: .5, iridescenceIOR: 1.35, dispersion: 2 }) : L.glass;
+  const fancy = !small, SY = 1.02;
+  const lens = fancy ? new T.MeshPhysicalMaterial({ color: '#d9deff', roughness: .07, metalness: 0, transmission: 1, thickness: .55, ior: 1.36, attenuationColor: new T.Color('#5a5cff'), attenuationDistance: 5, specularIntensity: .8, clearcoat: .6, clearcoatRoughness: .05, envMapIntensity: .5, iridescence: .6, iridescenceIOR: 1.35, dispersion: 3 }) : L.glass;
   const disc = mesh(G.turn([[1.0, -.1], [1.06, -.17], [2.42, -.17], [2.56, -.12], [2.6, 0], [2.56, .12], [2.42, .17], [1.06, .17], [1.0, .1], [1.0, -.1]], 144), lens, 0, 0, 0, layer);
   const e1 = mesh(G.ring(2.6, .026, PI * 2, 160), 'gloss', 0, 0, 0, layer), e2 = mesh(G.ring(1.0, .024, PI * 2, 120), 'gloss', 0, 0, 0, layer); e1.rotation.x = e2.rotation.x = PI / 2;
-  const star = mesh(G.star(1.02, .4, 2.5, 220, 64), 'gloss', 0, .5, 0, layer), gy = mesh(G.ring(1.24, .018, PI * 2, 128), 'pale', 0, .5, 0, layer), halo = glow('#6a5cff', 4.6, .55, layer), halo2 = glow('#36dcff', 2, .3, layer); halo.position.set(0, .5, -.6); halo2.position.set(.3, .3, -.4);
+  const star = mesh(G.star(1.12, .36, 2.9, 260, 64), 'gloss', 0, SY, 0, layer), gy = mesh(G.ring(1.34, .016, PI * 2, 128), 'pale', 0, SY, 0, layer), halo = glow('#6a5cff', 4.6, .55, layer), halo2 = glow('#36dcff', 2, .3, layer); halo.position.set(0, SY, -.6); halo2.position.set(.4, SY - .3, -.4);
   layer.position.y = TOP;
   wash(table, L.gloss, 2.6); jobs.forEach(j => wash(j.m.g, L.gloss)); wash(layer, L.gloss, 1.9); wash(star, L.gloss, .8);
 
   /* sparks of light falling from the layer onto the job in front */
   const NP = small ? 50 : 110, pg = new T.BufferGeometry(), pp = new Float32Array(NP * 3), pr = [...Array(NP)].map(() => [Math.random() * PI * 2, Math.sqrt(Math.random()), Math.random(), .25 + Math.random() * .5]);
   pg.setAttribute('position', new T.BufferAttribute(pp, 3));
-  const dust = new T.Points(pg, new T.PointsMaterial({ map: tex, color: '#9fdcff', size: .085, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false })); dust.frustumCulled = false; all.add(dust);
+  const dust = new T.Points(pg, new T.PointsMaterial({ map: tex, color: '#9fdcff', size: .085, opacity: .9, ...ADD })); dust.frustumCulled = false; all.add(dust);
 
   /* names stay in the page as real buttons and follow the models */
-  const names = [...box.querySelectorAll('[data-job]')], say = box.querySelector('.h3__say b'), st = { turn: 0, tilt: 0, yaw: 0, in: reduce ? 1 : 0, star: 0 };
+  const names = [...box.querySelectorAll('[data-job]')], pill = box.querySelector('.h3__say'), say = box.querySelector('.h3__say b'), st = { turn: 0, tilt: 0, yaw: 0, in: reduce ? 1 : 0, star: 0 };
   let front = 0, W = 1, H = 1, live = false, raf = 0, last = 0, auto = 0, drag = null, vel = 0, tw = null, tx = 0, ty = 0, slow = 0, dpr = Math.min(small ? 1.75 : 2, devicePixelRatio || 1);
   const v = new T.Vector3();
 
   function size(){
     W = canvas.clientWidth; H = canvas.clientHeight; if(!W) return;
     r.setPixelRatio(dpr); r.setSize(W, H, false); cam.aspect = W / H;
-    const f = Math.tan(cam.fov * PI / 360), d = Math.max(6.1 / (2 * f), 7.3 / (2 * f * cam.aspect));
-    cam.position.set(0, 1.55 + d * .37, d * .93); cam.lookAt(0, 1.55, 0); cam.updateProjectionMatrix();
+    const f = Math.tan(cam.fov * PI / 360), d = Math.max(6.9 / (2 * f), 7.5 / (2 * f * cam.aspect));
+    cam.position.set(0, 1.86 + d * .37, d * .93); cam.lookAt(0, 1.86, 0); cam.updateProjectionMatrix();
   }
   function setFront(i, quiet){
     if(i === front && !quiet) return; front = i;
@@ -89,21 +90,22 @@ export function hero(box, reduce){
   function draw(now){
     const t = now / 1000, k = reduce ? 1 : st.in;
     st.yaw += (tx - st.yaw) * .06; st.tilt += (ty - st.tilt) * .06;
-    all.rotation.set(st.tilt * .13, st.yaw * .3, 0); table.rotation.y = st.turn;
+    all.rotation.set(st.tilt * .13, st.yaw * .3, 0); table.rotation.y = st.turn + REST;
     table.position.y = -2.4 * (1 - smooth(k * 1.6)); table.scale.setScalar(.7 + .3 * smooth(k * 1.6));
     const lk = smooth(k * 1.7 - .7), hv = reduce ? 0 : Math.sin(t * .9) * .05;
     layer.position.y = TOP + (1 - lk) * 2.6 + hv; layer.scale.setScalar(.001 + .999 * smooth(k * 2 - .7)); layer.rotation.set(st.tilt * .06, st.turn * .25, reduce ? 0 : Math.sin(t * .7) * .018);
     star.rotation.set(0, -layer.rotation.y - all.rotation.y + st.yaw * .7 + (reduce ? .25 : Math.sin(t * .6) * .35) + st.star * PI * 2, 0);
-    gy.rotation.set(1.2 + Math.sin(t * .5) * .16, t * .4, 0); star.position.y = .5 + hv * 1.4; halo.material.opacity = .5 + .12 * Math.sin(t * 1.6);
+    gy.rotation.set(1.2 + Math.sin(t * .5) * .16, t * .4, 0); star.position.y = SY + hv * 1.4; gy.position.y = star.position.y; halo.material.opacity = .5 + .12 * Math.sin(t * 1.6);
     jobs.forEach((j, i) => {
-      const c = Math.cos(j.a + st.turn), ik = smooth(k * 3 - .9 - i * .22);
+      const c = Math.cos(j.a + st.turn + REST), ik = smooth(k * 3 - .9 - i * .22);
       j.hold.position.y = 1.12 + j.lift * .16 + (reduce ? 0 : Math.sin(t * 1.1 + i * 1.7) * .035); j.hold.scale.setScalar((.8 + j.lift * .2) * Math.max(.001, ik));
-      j.hold.rotation.y = -st.turn - all.rotation.y + st.yaw * .75 + j.spin; j.hold.rotation.x = st.tilt * .3; j.m.act(j.play);
+      j.hold.rotation.y = -st.turn - REST - all.rotation.y + st.yaw * .75 + j.spin; j.hold.rotation.x = st.tilt * .3; j.m.act(j.play);
       j.pool.material.opacity = (.12 + .5 * j.lift) * ik; j.mat.uniforms.k.value = (.1 + .62 * j.lift) * lk; j.mat.uniforms.t.value = t; j.ring.scale.setScalar(1 + .04 * j.lift);
       v.set(0, .02, 0); j.p.localToWorld(v); v.z += 1.0; v.project(cam);
-      const n = names[i], z = .5 + .5 * c; n.style.transform = `translate(-50%,-50%) translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px) scale(${(.8 + .2 * z).toFixed(3)})`; n.style.opacity = (Math.min(1, .5 + .7 * z) * lk).toFixed(2); n.style.zIndex = c > 0 ? 2 : 1;
+      const n = names[i], z = .5 + .5 * c; n.style.transform = `translate(-50%,-50%) translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px) scale(${(.8 + .2 * z).toFixed(3)})`; n.style.opacity = (Math.min(1, Math.max(0, (c + .72) * 2.4)) * lk).toFixed(2); n.style.pointerEvents = c < -.6 ? 'none' : ''; n.style.zIndex = c > 0 ? 2 : 1;
     });
-    const f = jobs[front], fa = f.a + st.turn;
+    v.set(0, 0, 2.62).applyAxisAngle(new T.Vector3(0, 1, 0), 0); v.y += layer.position.y; v.applyMatrix4(all.matrixWorld).project(cam); pill.style.transform = `translate(-50%,-50%) translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px)`; pill.style.opacity = lk.toFixed(2);
+    const f = jobs[front], fa = f.a + st.turn + REST;
     for(let i = 0; i < NP; i++){ const q = pr[i], y = 1 - ((q[2] + t * q[3] * .5) % 1), rad = (.42 + .42 * (1 - y)) * q[1]; pp[i * 3] = Math.sin(fa) * R + Math.cos(q[0] + t * .3) * rad; pp[i * 3 + 1] = .25 + y * (TOP - .4); pp[i * 3 + 2] = Math.cos(fa) * R + Math.sin(q[0] + t * .3) * rad; }
     pg.attributes.position.needsUpdate = true; dust.material.opacity = .75 * lk * f.lift;
     r.render(scene, cam);

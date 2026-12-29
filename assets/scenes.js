@@ -176,7 +176,7 @@
       /* the stage leans toward the pointer, its layers at different depths */
       var st = $('#nst'), X = g.quickTo(st, 'rotationX', { duration: 1, ease: 'power3' }), Y = g.quickTo(st, 'rotationY', { duration: 1, ease: 'power3' });
       sec.addEventListener('pointerenter', function(){ if(tour) tour.timeScale(.35); });
-      sec.addEventListener('pointermove', function(e){ Y((e.clientX / innerWidth - .5) * 7); X((e.clientY / innerHeight - .5) * -5); });
+      sec.addEventListener('pointermove', function(e){ Y((e.clientX / innerWidth - .5) * 5); X((e.clientY / innerHeight - .5) * -4); });
       sec.addEventListener('pointerleave', function(){ if(tour) tour.timeScale(1); X(0); Y(0); });
     }
   })();

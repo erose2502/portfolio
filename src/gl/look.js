@@ -18,7 +18,7 @@ export function room(renderer){
   box(1.6, 9, 9, 1, 2, '#45dcff', 7);
   box(8, 1.2, 1, -7, 5, '#3a4cff', 2.4);
   box(3, 3, 3, 4, 9, '#ffffff', 1.1);
-  box(10, 3, 0, 3, -10, '#6f7dff', 2.2);
+  box(10, 2, 0, 4, -10, '#6f7dff', .9);
   const p = new T.PMREMGenerator(renderer), rt = p.fromScene(s, .02);
   p.dispose(); return rt.texture;
 }
@@ -36,8 +36,8 @@ function rim(m, color, pow, solid){
 
 export function looks(){
   return {
-    gloss: rim(new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .2, metalness: .12, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: .8, iridescence: .25, iridescenceIOR: 1.4 }), '#7a8bff', 3.2, true),
-    pale: rim(new T.MeshPhysicalMaterial({ color: '#e9e6ff', roughness: .16, metalness: 0, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .55 }), '#8fb2ff', 3, true),
+    gloss: rim(new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .19, metalness: .1, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: .8, iridescence: .25, iridescenceIOR: 1.4 }), '#7a8bff', 3.2, true),
+    pale: rim(new T.MeshPhysicalMaterial({ color: '#e9e6ff', roughness: .16, metalness: 0, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .55, side: T.DoubleSide }), '#8fb2ff', 3, true),
     ink: rim(new T.MeshPhysicalMaterial({ color: '#0a0c1e', roughness: .14, metalness: .3, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: .9 }), '#4d5cff', 3.4, true),
     glass: rim(new T.MeshPhysicalMaterial({ color: '#12152e', roughness: .1, metalness: .2, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1, transparent: true, opacity: .62, side: T.DoubleSide, depthWrite: false }), '#7f93ff', 2.6, false),
     hot: new T.MeshBasicMaterial({ color: new T.Color('#7ff0ff').multiplyScalar(1.15) })
