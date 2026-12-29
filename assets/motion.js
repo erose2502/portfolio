@@ -55,30 +55,16 @@
   }
 
   /* 2. Agents: 3D swing-in, then a slight follow of the pointer */
-  var tiltX, tiltY, tiltOn = false;
   function agents(s){
     var p = parts(s), tl = gsap.timeline();
     ambIn(tl, s);
     if(p.v){
       tl.fromTo(p.v,
-        { autoAlpha: 0, rotationY: phone() ? 0 : -48, rotationX: phone() ? 22 : 6, x: phone() ? 0 : 140, y: phone() ? 40 : 0, scale: .86, transformPerspective: 1300, transformOrigin: phone() ? '50% 100%' : '100% 50%' },
-        { autoAlpha: 1, rotationY: 0, rotationX: 0, x: 0, y: 0, scale: 1, duration: 1.6, ease: 'expo.out', clearProps: 'opacity,visibility' }, .05);
-      tl.add(function(){ tiltOn = true; });
+        { autoAlpha: 0, x: phone() ? 0 : 90, y: phone() ? 40 : 0, scale: .96 },
+        { autoAlpha: 1, x: 0, y: 0, scale: 1, duration: 1.6, ease: 'expo.out', clearProps: 'opacity,visibility' }, .05);
     }
     copyIn(tl, s, .4);
     return tl;
-  }
-  if(matchMedia('(pointer: fine)').matches){
-    var av = document.querySelector('.svc[data-svc="agents"] .md');
-    if(av){
-      tiltX = gsap.quickTo(av, 'rotationY', { duration: 1.2, ease: 'power3.out' });
-      tiltY = gsap.quickTo(av, 'rotationX', { duration: 1.2, ease: 'power3.out' });
-      addEventListener('pointermove', function(e){
-        if(!tiltOn || phone() || av.querySelector('.vp.is-on')){ if(tiltOn && !phone()){ tiltX(0); tiltY(0); } return; }
-        tiltX((e.clientX / innerWidth - .5) * 5);
-        tiltY(-(e.clientY / innerHeight - .5) * 3);
-      }, { passive: true });
-    }
   }
 
   /* 3. Bell: the promo rises into place and settles, like a call connecting */
@@ -135,7 +121,6 @@
   }
   function leave(s){
     var old = tls.get(s); if(old) old.kill();
-    if(s.getAttribute('data-svc') === 'agents') tiltOn = false;
     var p = parts(s), out = [p.tag, p.q].concat(p.rest).filter(Boolean);
     var tl = gsap.timeline();
     tl.to(out, { autoAlpha: 0, y: -14, duration: .35, ease: 'power2.in', stagger: .02, overwrite: 'auto' }, 0);

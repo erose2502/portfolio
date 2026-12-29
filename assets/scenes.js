@@ -48,8 +48,8 @@
     st.addEventListener('touchstart', function(e){ x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
     st.addEventListener('touchend', function(e){ var t = e.changedTouches[0], dx = t.clientX - x; if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(t.clientY - y) * 1.6) pick((at + (dx < 0 ? 1 : nws.length - 1)) % nws.length, true); }, { passive: true });
   })();
-  /* spin the 3D icon(s) inside an element (gl.js draws them) */
-  function turn(root){ if(window.__i3 && root) (root.matches('.gt') ? [root] : $$('.gt', root)).forEach(function(x){ window.__i3.play(x); }); }
+  /* draw an element's line icon again */
+  function turn(root){ if(g && !reduce && root) draw(g.timeline(), root, 0, .6); }
 
   if(!g || reduce || !IO) return;
   document.documentElement.classList.add('gx');
@@ -59,7 +59,7 @@
   var E = 'expo.out';
   function seen(el, on, off, th){ new IntersectionObserver(function(es){ es[es.length - 1].isIntersecting ? on() : off && off(); }, { threshold: th || .35 }).observe(el); }
   function ink(root){ return $$('[pathLength]', root); }
-  function draw(tl, root, t, d){ var p = ink(root).filter(function(x){ return !x.closest('.is-3d'); }); if(root.matches('.gt') || $('.gt', root)) tl.call(turn, [root], t); if(p.length) tl.fromTo(p, { strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d || .8, ease: 'power2.inOut', stagger: .08, clearProps: 'strokeDasharray,strokeDashoffset' }, t); return tl; }
+  function draw(tl, root, t, d){ var p = ink(root); if(p.length) tl.fromTo(p, { strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d || .8, ease: 'power2.inOut', stagger: .08, clearProps: 'strokeDasharray,strokeDashoffset' }, t); return tl; }
   /* a point of light that runs along a path */
   function pulse(svg, path, tl, t, d, back){
     var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); dot.setAttribute('r', 5); dot.setAttribute('class', 'dot'); svg.appendChild(dot);
@@ -88,7 +88,7 @@
     var rows = $$('.nw, .qa', sec);
     if(rows.length) tl.fromTo(rows, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .9, ease: E, stagger: .06, clearProps: 'transform,opacity,visibility' }, .35);
     var st = $('.nst', sec);
-    if(st) tl.fromTo(st, { autoAlpha: 0, y: 60, scale: .94, rotationX: 14, transformPerspective: 1600, transformOrigin: '50% 100%' }, { autoAlpha: 1, y: 0, scale: 1, rotationX: 0, duration: 1.4, ease: E }, .1);
+    if(st) tl.fromTo(st, { autoAlpha: 0, y: 60, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.4, ease: E }, .1);
     var sp = $$('.how li', sec); sp.forEach(function(x, i){ tl.call(turn, [x], .4 + i * .18); });
     var gone = false;
     new IntersectionObserver(function(es, o){ if(es[es.length - 1].isIntersecting && !gone){ gone = true; o.disconnect(); tl.play(); } }, { rootMargin: '0px 0px -28% 0px' }).observe(sec);
@@ -140,20 +140,18 @@
     function(s){ /* a report on a schedule */
       var tl = g.timeline({ paused: true }), ln = $('.s1 svg path', s);
       tl.fromTo($('.say', s), { autoAlpha: 0, x: -20 }, { autoAlpha: 1, x: 0, duration: .6, ease: E }, 0); draw(tl, $('.say', s), .2);
-      tl.fromTo($('.s1', s), { autoAlpha: 0, y: 60, rotationX: 18, transformPerspective: 1200 }, { autoAlpha: 1, y: 0, rotationX: 0, duration: 1, ease: E }, .5)
+      tl.fromTo($('.s1', s), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1, ease: E }, .5)
         .fromTo($$('.bars i', s), { scaleY: 0 }, { scaleY: 1, duration: .8, ease: E, stagger: .08 }, 1)
         .fromTo(ln, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut' }, 1.5)
-        .fromTo($('.s2', s), { x: 0, y: 0, rotation: 0, autoAlpha: 0 }, { x: '4%', y: '-6%', rotation: 3, autoAlpha: .72, duration: .8, ease: E }, 2.7)
-        .fromTo($('.s3', s), { x: 0, y: 0, rotation: 0, autoAlpha: 0 }, { x: '8%', y: '-12%', rotation: 6, autoAlpha: .42, duration: .8, ease: E }, 2.82)
-        .fromTo($('.fly', s), { autoAlpha: 0, y: 40, scale: .5 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1, ease: 'back.out(1.6)' }, 1.7)
+        .fromTo($('.s2', s), { x: 0, y: 0, autoAlpha: 0 }, { x: '3%', y: '-5%', autoAlpha: .72, duration: .8, ease: E }, 2.7)
+        .fromTo($('.s3', s), { x: 0, y: 0, autoAlpha: 0 }, { x: '6%', y: '-10%', autoAlpha: .42, duration: .8, ease: E }, 2.82)
         .fromTo($('.rdy', s), { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: .8, ease: E }, 3.5);
-      draw(tl, $('.fly', s), 1.8); return draw(tl, $('.rdy u', s), 3.9, .5);
+      return draw(tl, $('.rdy u', s), 3.9, .5);
     },
     function(s){ /* talking to the CRM */
       var tl = g.timeline({ paused: true });
       tl.fromTo($('.bub', s), { autoAlpha: 0, y: 24, scale: .9, transformOrigin: '100% 100%' }, { autoAlpha: 1, y: 0, scale: 1, duration: .8, ease: 'back.out(1.5)' }, .1)
-        .fromTo($('.rec', s), { autoAlpha: 0, y: 44, rotationX: 14, transformPerspective: 1200 }, { autoAlpha: 1, y: 0, rotationX: 0, duration: 1, ease: E }, 1)
-        .fromTo($('.fly', s), { autoAlpha: 0, y: 40, scale: .5 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1, ease: 'back.out(1.6)' }, .8); draw(tl, $('.fly', s), .9);
+        .fromTo($('.rec', s), { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 1, ease: E }, 1);
       $$('.rec p', s).forEach(function(p, i){ var t = 1.9 + i * .7; tl.fromTo(p, { autoAlpha: 0, x: -18 }, { autoAlpha: 1, x: 0, duration: .6, ease: E }, t); draw(tl, p, t + .1, .5); });
       return tl;
     }
@@ -172,18 +170,16 @@
       tour = g.to(p, { scaleX: 1, duration: HOLD, ease: 'none', onComplete: function(){ pick((i + 1) % nws.length); } });
     }
     seen(sec, function(){ if(live) { if(tour) tour.play(); if(run[at]) run[at].play(); return; } live = true; play(at); }, function(){ if(tour) tour.pause(); if(run[at]) run[at].pause(); }, .4);
+    /* resting the pointer here gives more time to read */
     if(fine){
-      /* the stage leans toward the pointer, its layers at different depths */
-      var st = $('#nst'), X = g.quickTo(st, 'rotationX', { duration: 1, ease: 'power3' }), Y = g.quickTo(st, 'rotationY', { duration: 1, ease: 'power3' });
       sec.addEventListener('pointerenter', function(){ if(tour) tour.timeScale(.35); });
-      sec.addEventListener('pointermove', function(e){ Y((e.clientX / innerWidth - .5) * 5); X((e.clientY / innerHeight - .5) * -4); });
-      sec.addEventListener('pointerleave', function(){ if(tour) tour.timeScale(1); X(0); Y(0); });
+      sec.addEventListener('pointerleave', function(){ if(tour) tour.timeScale(1); });
     }
   })();
 
   /* ── two ways: switch on what exists, or build the piece that fits ── */
   $$('.wst').forEach(function(st){
-    var inn = $('.wst__in', st), card = st.closest('.way');
+    var card = st.closest('.way');
     if(st.getAttribute('data-w') === 'ready'){
       var m = $$('.mod', st);
       loop(st, function(){
@@ -191,7 +187,7 @@
         tl.set(m, { '--on': 0 }, 0);
         m.forEach(function(x, i){
           var t = .7 + i * 1.05;
-          tl.to(x, { '--on': 1, duration: .45, ease: 'power3.out' }, t).to(x, { y: -14, z: 40, duration: .5, ease: 'power3.out' }, t).to(x, { y: 0, z: 0, duration: .9, ease: 'power3.inOut' }, t + .6);
+          tl.to(x, { '--on': 1, duration: .45, ease: 'power3.out' }, t).to(x, { y: -8, duration: .5, ease: 'power3.out' }, t).to(x, { y: 0, duration: .9, ease: 'power3.inOut' }, t + .6);
           draw(tl, $('.gt', x), t, .8);
         });
         tl.to(m, { y: -8, duration: .5, ease: 'power2.out', stagger: .06, yoyo: true, repeat: 1 }, 4.1).to(m, { '--on': 0, duration: .5, stagger: .05 }, 6.2);
@@ -201,8 +197,8 @@
       var ts = $$('.gt.t', st), core = $('.core', st), b = $$('.bm', st), sv = $('.beams', st), from = [[-60, -50], [-80, 40], [60, -50], [80, 40]];
       loop(st, function(){
         var tl = g.timeline({ repeat: -1, repeatDelay: .2 });
-        tl.fromTo(ts, { x: function(i){ return from[i][0]; }, y: function(i){ return from[i][1]; }, rotation: function(i){ return i % 2 ? -22 : 18; }, autoAlpha: 0 }, { x: 0, y: 0, rotation: 0, autoAlpha: 1, duration: 1, ease: E, stagger: .09 }, .1)
-          .fromTo(core, { scale: .2, autoAlpha: 0, rotation: -90 }, { scale: 1, autoAlpha: 1, rotation: 0, duration: 1.1, ease: 'back.out(1.6)' }, .8)
+        tl.fromTo(ts, { x: function(i){ return from[i][0]; }, y: function(i){ return from[i][1]; }, autoAlpha: 0 }, { x: 0, y: 0, autoAlpha: 1, duration: 1, ease: E, stagger: .09 }, .1)
+          .fromTo(core, { scale: .5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.1, ease: 'back.out(1.6)' }, .8)
           .fromTo(b, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .8, ease: 'power2.inOut', stagger: .07 }, 1.2);
         for(var r = 0; r < 2; r++) b.forEach(function(p, i){ var t = 2.2 + r * 2 + i * .22; pulse(sv, p, tl, t, .8); draw(tl, ts[i], t - .25, .7); });
         [3.2, 5.2].forEach(function(t){ tl.to(core, { scale: 1.1, duration: .3, yoyo: true, repeat: 1, ease: 'power2.out' }, t); draw(tl, core, t, .8); });
@@ -211,10 +207,8 @@
       });
     }
     if(!fine) return;
-    /* the scene turns toward the pointer and the card's edge lights up under it */
-    var rx = g.quickTo(inn, 'rotationX', { duration: .9, ease: 'power3' }), ry = g.quickTo(inn, 'rotationY', { duration: .9, ease: 'power3' });
-    card.addEventListener('pointermove', function(e){ var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; ry((x - .5) * 16); rx((y - .5) * -10); card.style.setProperty('--mx', x * 100 + '%'); card.style.setProperty('--my', y * 100 + '%'); });
-    card.addEventListener('pointerleave', function(){ rx(0); ry(0); });
+    /* the card's edge lights up under the pointer */
+    card.addEventListener('pointermove', function(e){ var r = card.getBoundingClientRect(); card.style.setProperty('--mx', (e.clientX - r.left) / r.width * 100 + '%'); card.style.setProperty('--my', (e.clientY - r.top) / r.height * 100 + '%'); });
   });
 
   /* ── the flow under each service video: work passes from step to step ── */
@@ -246,7 +240,7 @@
       if(done) return; done = true;
       var tl = g.timeline();
       tl.to(path, { strokeDashoffset: 0, duration: 2.8, ease: 'power1.inOut' }, .3);
-      it.forEach(function(x, i){ var at = .5 + i * .85; tl.to(x, { autoAlpha: 1, y: 0, duration: 1, ease: E }, at).fromTo($('.gt', x), { scale: .4, rotation: -30 }, { scale: 1, rotation: 0, duration: 1, ease: 'back.out(1.8)' }, at); draw(tl, $('.gt', x), at + .15, 1); });
+      it.forEach(function(x, i){ var at = .5 + i * .85; tl.to(x, { autoAlpha: 1, y: 0, duration: 1, ease: E }, at).fromTo($('.gt', x), { scale: .6 }, { scale: 1, duration: 1, ease: 'back.out(1.8)' }, at); draw(tl, $('.gt', x), at + .15, 1); });
       var ap = $$('.tl__a a', t); if(ap.length) tl.fromTo(ap, { autoAlpha: 0, scale: .6 }, { autoAlpha: 1, scale: 1, duration: .6, ease: 'back.out(1.8)', stagger: .1 }, 3);
     }, null, .3);
   })();
