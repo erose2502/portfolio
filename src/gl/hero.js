@@ -94,16 +94,16 @@ export function hero(box, reduce){
   function draw(now){
     const t = now / 1000, k = reduce ? 1 : st.in;
     st.yaw += (tx - st.yaw) * .06; st.tilt += (ty - st.tilt) * .06;
-    all.rotation.set(st.tilt * .13, st.yaw * .3, 0); table.rotation.y = st.turn + REST;
+    all.rotation.set(st.tilt * .07, st.yaw * .22, 0); table.rotation.y = st.turn + REST;
     table.position.y = -2.4 * (1 - smooth(k * 1.6)); table.scale.setScalar(.7 + .3 * smooth(k * 1.6));
     const lk = smooth(k * 1.7 - .7), hv = reduce ? 0 : Math.sin(t * .9) * .05;
     layer.position.y = TOP + (1 - lk) * 2.6 + hv; layer.scale.setScalar(.001 + .999 * smooth(k * 2 - .7)); layer.rotation.set(st.tilt * .06, st.turn * .25, reduce ? 0 : Math.sin(t * .7) * .018);
-    star.rotation.set(0, -layer.rotation.y - all.rotation.y + st.yaw * .7 + (reduce ? .25 : Math.sin(t * .6) * .35) + st.star * PI * 2, 0);
+    star.rotation.set(0, -layer.rotation.y - all.rotation.y + st.yaw * .4 + (reduce ? .25 : Math.sin(t * .6) * .35) + st.star * PI * 2, 0);
     gy.rotation.set(1.2 + Math.sin(t * .5) * .16, t * .4, 0); star.position.y = SY + hv * 1.4; gy.position.y = star.position.y; halo.material.opacity = .5 + .12 * Math.sin(t * 1.6);
     jobs.forEach((j, i) => {
       const c = Math.cos(j.a + st.turn + REST), ik = smooth(k * 3 - .9 - i * .22);
       j.hold.position.y = 1.12 + j.lift * .16 + (reduce ? 0 : Math.sin(t * 1.1 + i * 1.7) * .035); j.hold.scale.setScalar((.7 + j.lift * .22) * Math.max(.001, ik));
-      j.hold.rotation.y = -st.turn - REST - all.rotation.y + st.yaw * .75 + j.spin; j.hold.rotation.x = st.tilt * .3; j.m.act(j.play);
+      j.hold.rotation.y = -st.turn - REST - all.rotation.y + st.yaw * .38 + j.spin; j.hold.rotation.x = st.tilt * .16; j.m.act(j.play);
       j.pool.material.opacity = (.12 + .5 * j.lift) * ik; j.mat.uniforms.k.value = (.1 + .62 * j.lift) * lk; j.mat.uniforms.t.value = t; j.ring.scale.setScalar(1 + .04 * j.lift);
       /* every name stays readable: at the back it slides out to the left of the job in front */
       v.set(0, .02, 0); j.p.localToWorld(v); v.z += .8; v.x -= .62 * smooth((-c - .45) / .5); v.project(cam);
