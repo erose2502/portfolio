@@ -72,8 +72,8 @@ export function hero(box, reduce){
   function size(){
     W = canvas.clientWidth; H = canvas.clientHeight; if(!W) return;
     r.setPixelRatio(dpr); r.setSize(W, H, false); cam.aspect = W / H;
-    const f = Math.tan(cam.fov * PI / 360), d = Math.max(8.25 / (2 * f), 8.05 / (2 * f * cam.aspect));
-    cam.position.set(0, 1.3 + d * .4, d * .917); cam.lookAt(0, 1.3, 0); cam.updateProjectionMatrix();
+    const f = Math.tan(cam.fov * PI / 360), d = Math.max(8.95 / (2 * f), 8.05 / (2 * f * cam.aspect));
+    cam.position.set(0, 1.66 + d * .4, d * .917); cam.lookAt(0, 1.66, 0); cam.updateProjectionMatrix();
   }
   function setFront(i, quiet){
     if(i === front && !quiet) return; front = i;
@@ -102,13 +102,14 @@ export function hero(box, reduce){
     gy.rotation.set(1.2 + Math.sin(t * .5) * .16, t * .4, 0); star.position.y = SY + hv * 1.4; gy.position.y = star.position.y; halo.material.opacity = .5 + .12 * Math.sin(t * 1.6);
     jobs.forEach((j, i) => {
       const c = Math.cos(j.a + st.turn + REST), ik = smooth(k * 3 - .9 - i * .22);
-      j.hold.position.y = 1.12 + j.lift * .16 + (reduce ? 0 : Math.sin(t * 1.1 + i * 1.7) * .035); j.hold.scale.setScalar((.74 + j.lift * .2) * Math.max(.001, ik));
+      j.hold.position.y = 1.12 + j.lift * .16 + (reduce ? 0 : Math.sin(t * 1.1 + i * 1.7) * .035); j.hold.scale.setScalar((.7 + j.lift * .22) * Math.max(.001, ik));
       j.hold.rotation.y = -st.turn - REST - all.rotation.y + st.yaw * .75 + j.spin; j.hold.rotation.x = st.tilt * .3; j.m.act(j.play);
       j.pool.material.opacity = (.12 + .5 * j.lift) * ik; j.mat.uniforms.k.value = (.1 + .62 * j.lift) * lk; j.mat.uniforms.t.value = t; j.ring.scale.setScalar(1 + .04 * j.lift);
-      v.set(0, .02, 0); j.p.localToWorld(v); v.z += .8; v.project(cam);
-      const n = names[i], z = .5 + .5 * c; n.style.transform = `translate(-50%,-50%) translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px) scale(${(.8 + .2 * z).toFixed(3)})`; n.style.opacity = (Math.min(1, Math.max(0, (c + .72) * 2.4)) * lk).toFixed(2); n.style.pointerEvents = c < -.6 ? 'none' : ''; n.style.zIndex = c > 0 ? 2 : 1;
+      /* every name stays readable: at the back it slides out to the left of the job in front */
+      v.set(0, .02, 0); j.p.localToWorld(v); v.z += .8; v.x -= .62 * smooth((-c - .45) / .5); v.project(cam);
+      const n = names[i], z = .5 + .5 * c; n.style.transform = `translate(-50%,-50%) translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px) scale(${(.88 + .12 * z).toFixed(3)})`; n.style.opacity = lk.toFixed(2); n.style.zIndex = c > 0 ? 2 : 1;
     });
-    v.set(0, 0, 2.62).applyAxisAngle(new T.Vector3(0, 1, 0), 0); v.y += layer.position.y; v.applyMatrix4(all.matrixWorld).project(cam); pill.style.transform = `translate(-50%,-50%) translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px)`; pill.style.opacity = lk.toFixed(2);
+    v.set(0, layer.position.y + SY + 1.62, 0); v.applyMatrix4(all.matrixWorld).project(cam); pill.style.transform = `translate(-50%,-50%) translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px)`; pill.style.opacity = lk.toFixed(2);
     const f = jobs[front], fa = f.a + st.turn + REST;
     for(let i = 0; i < NP; i++){ const q = pr[i], y = 1 - ((q[2] + t * q[3] * .5) % 1), rad = (.42 + .42 * (1 - y)) * q[1]; pp[i * 3] = Math.sin(fa) * R + Math.cos(q[0] + t * .3) * rad; pp[i * 3 + 1] = .25 + y * (TOP - .4); pp[i * 3 + 2] = Math.cos(fa) * R + Math.sin(q[0] + t * .3) * rad; }
     pg.attributes.position.needsUpdate = true; dust.material.opacity = .75 * lk * f.lift;
