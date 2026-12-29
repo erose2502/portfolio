@@ -90,7 +90,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .hero h1 em{display:block}
 .hero__act{position:relative;z-index:4;display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
 .wf{container:wf/inline-size;position:relative;width:100%;max-width:700px;margin-inline:auto;color:#F4F3EF;--line:rgba(160,174,255,.3);--g:linear-gradient(100deg,#7B45F5,#2F62F5 60%,#1787CF)}
-.wf::before{content:"";position:absolute;z-index:0;left:22%;right:-7%;top:-9%;bottom:4%;pointer-events:none;background:radial-gradient(46% 44% at 40% 34%,rgba(123,69,245,.42),transparent 72%),radial-gradient(44% 42% at 74% 66%,rgba(34,110,246,.4),transparent 72%),radial-gradient(30% 26% at 92% 92%,rgba(34,198,238,.24),transparent 74%)}
+.wf::before{content:"";position:absolute;z-index:0;left:22%;right:-7%;top:-9%;bottom:4%;pointer-events:none;background:radial-gradient(38% 34% at 40% 36%,rgba(123,69,245,.44),transparent 74%),radial-gradient(32% 34% at 64% 62%,rgba(34,110,246,.42),transparent 74%)}
 .wf__g{position:relative;z-index:1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto auto;gap:16px 84px}
 .wf__s{min-width:0}.wf__in{grid-area:1/1;align-self:start}.wf__doc{grid-area:1/2}.wf__ok{grid-area:2/2}.wf__out{grid-area:1/1/3/2;align-self:end}
 .wf__l{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none}
