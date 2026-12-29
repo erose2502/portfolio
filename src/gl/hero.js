@@ -48,7 +48,11 @@ export function hero(box, reduce){
 
   /* the layer: the newest AI */
   const fancy = !small, SY = 1.02;
-  const lens = fancy ? rim(new T.MeshPhysicalMaterial({ color: '#6f78cc', roughness: .05, metalness: 0, transmission: 1, thickness: .5, ior: 1.34, attenuationColor: new T.Color('#6a5cff'), attenuationDistance: 6, specularIntensity: .5, envMapIntensity: .045, dispersion: 3 }), '#8f7dff', 5.2, true) : L.glass;
+  const lens = fancy ? rim(new T.MeshPhysicalMaterial({ color: '#b4bcff', roughness: .05, metalness: 0, transmission: 1, thickness: .5, ior: 1.34, attenuationColor: new T.Color('#6a5cff'), attenuationDistance: 6, specularIntensity: .5, envMapIntensity: .3, dispersion: 3 }), '#8f7dff', 5.2, true) : L.glass;
+  /* glass looks through to whatever is behind it; the canvas is see-through, so give
+     the glass (and only the glass) the dark of the page to look at */
+  const behind = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshBasicMaterial({ color: '#0b0c22', depthWrite: false })); behind.position.z = -14; behind.renderOrder = -9;
+  behind.onBeforeRender = q => { behind.material.colorWrite = q.getRenderTarget() !== null; }; if(fancy) scene.add(behind);
   const disc = mesh(G.turn([[1.0, -.1], [1.06, -.17], [2.42, -.17], [2.56, -.12], [2.6, 0], [2.56, .12], [2.42, .17], [1.06, .17], [1.0, .1], [1.0, -.1]], 144), lens, 0, 0, 0, layer);
   const e1 = mesh(G.ring(2.6, .026, PI * 2, 160), 'gloss', 0, 0, 0, layer), e2 = mesh(G.ring(1.0, .024, PI * 2, 120), 'gloss', 0, 0, 0, layer); e1.rotation.x = e2.rotation.x = PI / 2;
   const star = mesh(G.star(1.12, .36, 2.9, 260, 64), 'gloss', 0, SY, 0, layer), gy = mesh(G.ring(1.34, .016, PI * 2, 128), 'pale', 0, SY, 0, layer), halo = glow('#6a5cff', 6.4, .55, layer); halo.position.set(0, SY + .5, -3.2);
