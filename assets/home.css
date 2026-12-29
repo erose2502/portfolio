@@ -362,7 +362,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 @media (max-width:860px){
   .hero{padding-top:92px;align-items:start}
   .hero__in,.gap__in,.nst,.about__in,.close__in{grid-template-columns:minmax(0,1fr)}
-  .h3{max-width:480px;margin-top:26px}
+  .h3{max-width:480px;margin-top:44px}
   .ways__g{grid-template-columns:minmax(0,1fr)}
   .wk__cap{min-height:142px}
   .wk__case{grid-template-columns:minmax(0,1fr);gap:5px}
