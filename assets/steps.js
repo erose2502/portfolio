@@ -12,18 +12,18 @@
   /* words that can appear one after another, still read as one sentence */
   $$('[data-w="words"]').forEach(function(p){ var t = p.textContent; p.setAttribute('aria-label', t); p.setAttribute('role', 'text'); p.innerHTML = t.split(' ').map(function(w){ return '<span aria-hidden="true">' + w + '</span>'; }).join(' '); });
 
-  /* ── the lines: three from the sources to the AI, one down to the person, one on to the result ── */
-  var L = [0, 1, 2, 3, 4].map(function(){ var a = document.createElementNS(NS, 'path'), b = document.createElementNS(NS, 'path'), c = document.createElementNS(NS, 'circle'); a.setAttribute('class', 'wf__l0'); b.setAttribute('class', 'wf__l1'); c.setAttribute('class', 'wf__dot'); c.setAttribute('r', 4); svg.appendChild(a); svg.appendChild(b); svg.appendChild(c); return { a: a, b: b, c: c, p: 0, n: 1 }; });
+  /* ── the lines: three from the sources to the AI, one onto the page, one down to the person, one on to the result ── */
+  var L = [0, 1, 2, 3, 4, 5].map(function(){ var a = document.createElementNS(NS, 'path'), b = document.createElementNS(NS, 'path'), c = document.createElementNS(NS, 'circle'); a.setAttribute('class', 'wf__l0'); b.setAttribute('class', 'wf__l1'); c.setAttribute('class', 'wf__dot'); c.setAttribute('r', 4); svg.appendChild(a); svg.appendChild(b); svg.appendChild(c); return { a: a, b: b, c: c, p: 0, n: 1 }; });
   function set(l){ l.b.style.strokeDasharray = l.n + ' ' + l.n; l.b.style.strokeDashoffset = l.n * (1 - l.p); var m = l.p > .01 && l.p < .99; l.c.style.opacity = m ? 1 : 0; if(m){ var o = l.b.getPointAtLength(l.n * l.p); l.c.setAttribute('cx', o.x); l.c.setAttribute('cy', o.y); } }
   function route(){
     var B = box.getBoundingClientRect(), k = B.width / (box.offsetWidth || 1) || 1, R = function(e){ var r = e.getBoundingClientRect(); return { l: (r.left - B.left) / k, r: (r.right - B.left) / k, t: (r.top - B.top) / k, b: (r.bottom - B.top) / k, x: ((r.left + r.right) / 2 - B.left) / k, y: ((r.top + r.bottom) / 2 - B.top) / k }; };
     var ch = $$('.wf__c', sets[0][at]).map(R), n = R(node), d = R(steps[1]), a = R(steps[2]), o = R(steps[3]), tall = R(steps[0]).b <= d.t + 1, D = [];
     svg.setAttribute('viewBox', '0 0 ' + box.offsetWidth + ' ' + box.offsetHeight);
     ch.forEach(function(c){ var m; if(tall){ m = (c.b + n.t) / 2; D.push('M' + c.x + ' ' + c.b + 'C' + c.x + ' ' + m + ' ' + n.x + ' ' + m + ' ' + n.x + ' ' + n.t); } else { m = (c.r + n.l) / 2; D.push('M' + c.r + ' ' + c.y + 'C' + m + ' ' + c.y + ' ' + m + ' ' + n.y + ' ' + n.l + ' ' + n.y); } });
-    var x = tall ? d.x : d.l + 46; D.push('M' + x + ' ' + d.b + 'L' + x + ' ' + a.t); D.push(tall ? 'M' + x + ' ' + a.b + 'L' + x + ' ' + o.t : 'M' + a.l + ' ' + a.y + 'C' + (a.l + o.r) / 2 + ' ' + a.y + ' ' + (a.l + o.r) / 2 + ' ' + R($('.wf__st', steps[3])).y + ' ' + o.r + ' ' + R($('.wf__st', steps[3])).y);
+    D.push(tall ? 'M' + n.x + ' ' + n.b + 'L' + n.x + ' ' + (d.t + .1) : 'M' + n.r + ' ' + n.y + 'L' + d.l + ' ' + (n.y + .1)); var x = tall ? d.x : d.l + 46; D.push('M' + x + ' ' + d.b + 'L' + x + ' ' + a.t); D.push(tall ? 'M' + x + ' ' + a.b + 'L' + x + ' ' + o.t : 'M' + a.l + ' ' + a.y + 'C' + (a.l + o.r) / 2 + ' ' + a.y + ' ' + (a.l + o.r) / 2 + ' ' + R($('.wf__st', steps[3])).y + ' ' + o.r + ' ' + R($('.wf__st', steps[3])).y);
     L.forEach(function(l, i){ l.a.setAttribute('d', D[i]); l.b.setAttribute('d', D[i]); l.n = Math.max(1, l.b.getTotalLength()); set(l); });
   }
-  function lines(a, b, c){ L.forEach(function(l, i){ l.p = i < 3 ? a : i === 3 ? b : c; set(l); }); }
+  function lines(a, b, c){ L.forEach(function(l, i){ l.p = i < 4 ? a : i === 4 ? b : c; set(l); }); }
 
   /* ── state ── */
   function step(n){ steps.forEach(function(s, i){ s.classList.toggle('is-now', i === n - 1); s.classList.toggle('is-done', i < n - 1); if(i === n - 1) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current'); }); }
@@ -42,24 +42,24 @@
     tl = g.timeline({ paused: !seen });
     /* what comes in */
     tl.set(sk, { autoAlpha: 1 }, 0).set(p.words.concat(p.plain), { opacity: 0 }, 0).set(p.card, { opacity: 0, y: 12 }, 0).set(p.up, { scaleY: 0 }, 0).set(p.across, { scaleX: 0 }, 0).set(p.line, { strokeDasharray: 1, strokeDashoffset: 1 }, 0)
-      .fromTo(p.src, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: .5, ease: 'power3.out', stagger: .14 }, .05);
+      .fromTo(p.src, { opacity: 0 }, { opacity: 1, duration: .45, ease: 'power2.out', stagger: .14 }, .05);
     if(p.spark.length) tl.fromTo(p.spark, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .8, ease: 'power2.out', stagger: .14 }, .2);
     /* AI drafts */
     [0, 1, 2].forEach(function(i){ tl.to(L[i], { p: 1, duration: .75, ease: 'power1.inOut', onUpdate: function(){ set(L[i]); } }, .75 + i * .12); });
-    tl.add(function(){ step(2); }, 1.55).fromTo(node, { rotation: 0 }, { rotation: 180, duration: 1.1, ease: 'power2.inOut' }, 1.5).to(sk, { autoAlpha: 0, duration: .4 }, 1.6);
+    tl.to(L[3], { p: 1, duration: .25, ease: 'none', onUpdate: function(){ set(L[3]); } }, 1.75).add(function(){ step(2); }, 1.55).fromTo(node, { rotation: 0 }, { rotation: 180, duration: 1.1, ease: 'power2.inOut' }, 1.5).to(sk, { autoAlpha: 0, duration: .4 }, 1.6);
     var t = 1.65; tl.to(p.plain, { opacity: 1, duration: .35, stagger: .05 }, t).to(p.words, { opacity: 1, duration: .18, stagger: .045 }, t + .2);
     if(p.card.length) tl.to(p.card, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', stagger: .16 }, t + .45);
     if(p.up.length) tl.to(p.up, { scaleY: 1, duration: .6, ease: 'power3.out', stagger: .07 }, t + .6);
     if(p.across.length) tl.to(p.across, { scaleX: 1, duration: .6, ease: 'power3.out', stagger: .14 }, t + .55);
     if(p.line.length) tl.to(p.line, { strokeDashoffset: 0, duration: .8, ease: 'power2.inOut', stagger: .1 }, t + .75);
     /* a person decides */
-    var e = Math.max(tl.duration(), t + 1.5); tl.to(L[3], { p: 1, duration: .3, ease: 'none', onUpdate: function(){ set(L[3]); } }, e).add(function(){ step(3); mode('review'); }, e + .3);
+    var e = Math.max(tl.duration(), t + 1.5); tl.to(L[4], { p: 1, duration: .3, ease: 'none', onUpdate: function(){ set(L[4]); } }, e).add(function(){ step(3); mode('review'); }, e + .3);
   }
   function approve(){
     if(phase !== 'review') return;
     if(still){ lines(1, 1, 1); steps[3].classList.add('is-lit'); step(5); mode('done'); return; }
     if(tl) tl.kill(); var ic = $('.wf__ic path', sets[2][at]); mode('send'); step(4); tl = g.timeline({ paused: !seen });
-    tl.to(L[4], { p: 1, duration: .85, ease: 'power1.inOut', onUpdate: function(){ set(L[4]); } }, .1).add(function(){ steps[3].classList.add('is-lit'); }, .85)
+    tl.to(L[5], { p: 1, duration: .85, ease: 'power1.inOut', onUpdate: function(){ set(L[5]); } }, .1).add(function(){ steps[3].classList.add('is-lit'); }, .85)
       .fromTo(ic, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .8, ease: 'power2.inOut' }, .85).add(function(){ step(5); mode('done'); }, 1.35);
   }
   function go(i){
