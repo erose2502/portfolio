@@ -128,7 +128,7 @@ export function hero(box, reduce){
     all.updateMatrixWorld(true); const off = canvas.offsetLeft, full = canvas.parentNode.clientWidth, show = b * clamp(st.words);
     li.forEach((e, i) => {
       if(i === 0) v.set(-2.75, .3, .95).applyMatrix4(all.matrixWorld); else if(i === 1) v.set(.75, 4.02, 0).applyMatrix4(all.matrixWorld);
-      else if(i === 2) v.set(.12, -3.86, .4).applyMatrix4(all.matrixWorld); else v.set(3.1, -h / 2 + 1.55, .4).applyMatrix4(all.matrixWorld);
+      else if(i === 2) v.set(.12, small ? -3.74 : -3.56, .4).applyMatrix4(all.matrixWorld); else v.set(3.1, -h / 2 + 1.55, .4).applyMatrix4(all.matrixWorld);
       v.project(cam); let x = (v.x + 1) / 2 * W + off; const y = (1 - v.y) / 2 * H + canvas.offsetTop; x = Math.min(full - half[i], Math.max(half[i], x));
       e.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; e.style.opacity = show.toFixed(2); e.style.visibility = show > .02 ? 'visible' : 'hidden';
     });

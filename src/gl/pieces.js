@@ -56,8 +56,8 @@ export function kit(L, small){
         ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach((t, i) => word(x, t, (x0 + i * D + 5.6) * k, 30.6 * k, 3.6 * k, SOFT, 600, 'center')); days(x, k, true);
       }, g);
       for(let i = 0; i < 7; i++) add(G.ring(.2, .05), 'metal', X(14 + i * 12), h / 2 + .1, 0, g, 0, PI / 2, 0);
-      const ev = [['Email', 0, 4, 3], ['Social posts', 1, 0, 5], ['Video', 2, 1, 3], ['Follow-up', 3, 0, 3]].map(([t, r, c, n]) => { const W = (n * D - 1.6) * u, b = grp(X(x0 + c * D + .3), Y(y0 + r * R + 8.1), .17, g); add(G.box(W, .32, .26, .1), 'gloss', W / 2, 0, .06, b); const f = label(t, W, .3); f.position.set(W / 2, 0, .196); b.add(f); return b; });
-      const fl = grp(X(x0 + 4.6 * D + 5.4), Y(y0 + 3 * R + 9), .1, g); add(new T.CylinderGeometry(.045, .045, 1.5, 16), 'metal', 0, .55, .5, fl, .35); add(G.cut(q => { q.moveTo(0, 0); q.lineTo(.95, .3); q.lineTo(0, .62); q.closePath(); }, .1, .05), 'gloss', .05, .68, .72, fl, .35); add(G.ball(.11), 'pale', 0, 1.28, .77, fl); add(G.turn([[0, 0], [.24, 0], [.26, .05], [.2, .1], [0, .12]]), 'gloss', 0, -.17, .1, fl, PI / 2 * .8); wash(g, L.gloss, 2);
+      const ev = [['Email', 0, 4, 3], ['Social posts', 1, 0, 5], ['Video', 2, 1, 2], ['Follow-up', 3, 0, 3]].map(([t, r, c, n]) => { const W = (n * D - 1.6) * u, b = grp(X(x0 + c * D + .3), Y(y0 + r * R + 8.1), .17, g); add(G.box(W, .32, .26, .1), 'gloss', W / 2, 0, .06, b); const f = label(t, W, .3); f.position.set(W / 2, 0, .196); b.add(f); return b; });
+      const fl = grp(X(x0 + 3.8 * D + 5.4), Y(y0 + 3 * R + 9), .1, g); add(new T.CylinderGeometry(.045, .045, 1.5, 16), 'metal', 0, .55, .5, fl, .35); add(G.cut(q => { q.moveTo(0, 0); q.lineTo(.95, .3); q.lineTo(0, .62); q.closePath(); }, .1, .05), 'gloss', .05, .68, .72, fl, .35); add(G.ball(.11), 'pale', 0, 1.28, .77, fl); add(G.turn([[0, 0], [.24, 0], [.26, .05], [.2, .1], [0, .12]]), 'gloss', 0, -.17, .1, fl, PI / 2 * .8); wash(g, L.gloss, 2);
       return { g, w, h, write: p => { s.u.value = p; ev.forEach((b, i) => { const k = pop(seg(p, .4 + i * .13, .62 + i * .13)); b.scale.set(Math.max(.001, k), 1, 1); b.visible = k > .01; }); const k = pop(seg(p, .8, 1)); fl.scale.setScalar(Math.max(.001, k)); } };
     },
     Content(){
@@ -85,11 +85,11 @@ export function kit(L, small){
         x.strokeStyle = '#4a5cf0'; x.lineWidth = 1 * k; x.lineJoin = x.lineCap = 'round'; x.beginPath(); x.roundRect(38 * k, 20 * k, 6.4 * k, 4.8 * k, 1 * k); x.moveTo(38.3 * k, 20.6 * k); x.lineTo(41.2 * k, 23 * k); x.lineTo(44.1 * k, 20.6 * k); x.stroke(); line(x, 48 * k, 21.4 * k, 38 * k, 2.2 * k);
         x.beginPath(); x.roundRect(39.3 * k, 28 * k, 3.8 * k, 6.4 * k, 1 * k); x.moveTo(40.7 * k, 32.9 * k); x.lineTo(41.7 * k, 32.9 * k); x.stroke(); line(x, 48 * k, 30.2 * k, 28 * k, 2.2 * k);
         word(x, 'Stage', 6 * k, 43.6 * k, 4.2 * k, SOFT); rr(x, 6 * k, 46 * k, 88 * k, 10 * k, 5 * k, '#fff'); ['New', 'Qualified', 'Meeting', 'Client'].forEach((t, i) => word(x, t, (17 + i * 22) * k, 52.7 * k, 4 * k, SOFT, 600, 'center'));
-        word(x, 'Reply drafted', 6 * k, 64 * k, 4.2 * k, SOFT); [[6, 67.5, 62], [6, 73, 52], [6, 78.5, 30]].forEach(([a, b, c]) => line(x, a * k, b * k, c * k, 2.2 * k));
+        word(x, 'Reply drafted', 6 * k, 64 * k, 4.2 * k, SOFT); [[6, 67.5, 36], [6, 73, 30], [6, 78.5, 22]].forEach(([a, b, c]) => line(x, a * k, b * k, c * k, 2.2 * k));
       }, g);
       const who = make('crm', L).g; who.children.slice(2).forEach(o => { o.visible = false; }); const av = grp(X(19.5) + .16, Y(22.6), .34, g); who.scale.set(.6, .6, .5); av.add(who); const f = av.children[0]; f.position.set(.02, .06, 0);
       const st = grp(X(39), Y(51), .16, g); add(G.box(1.26, .54, .28, .13), 'gloss', 0, 0, .06, st); const sl = label('Qualified', 1.22, .4); sl.position.z = .206; st.add(sl);
-      const bub = grp(X(84), Y(71), .3, g); add(G.box(1.35, .86, .34, .16), 'gloss', 0, 0, 0, bub); add(G.ball(.14), 'gloss', -.45, -.46, 0, bub); [-.3, 0, .3].forEach(x => add(G.ball(.09), 'pale', x, 0, .2, bub)); wash(st, L.gloss, .8); wash(bub, L.gloss, .8);
+      const bub = grp(X(61), Y(73), .3, g); add(G.box(1.35, .86, .34, .16), 'gloss', 0, 0, 0, bub); add(G.ball(.14), 'gloss', -.45, -.46, 0, bub); [-.3, 0, .3].forEach(x => add(G.ball(.09), 'pale', x, 0, .2, bub)); wash(st, L.gloss, .8); wash(bub, L.gloss, .8);
       return { g, w, h, write: p => { s.u.value = p; av.scale.setScalar(Math.max(.001, pop(seg(p, .2, .5)))); const k = seg(p, .55, .85), e = 1 - Math.pow(1 - k, 3); st.position.x = X(17 + 22 * e); st.scale.setScalar(Math.max(.001, pop(seg(p, .5, .62)))); bub.scale.setScalar(Math.max(.001, pop(seg(p, .78, 1)))); } };
     }
   };
