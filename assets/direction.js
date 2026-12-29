@@ -42,7 +42,7 @@
     say.textContent = `${W[i].steps[3]}. ${W[i].out}.`;
   };
   const load = n => {
-    i = n; tl && tl.kill(); P.classList.remove('is-done');
+    i = n; tl && tl.kill(); P.classList.remove('is-done', 'is-flood');
     tabs.forEach((t, k) => t.setAttribute('aria-pressed', k === n)); keys.forEach((t, k) => t.classList.toggle('on', k === n));
     $$('.r', raw).forEach((e, k) => e.classList.toggle('on', k === n)); [draft, fin].forEach(L => $$('.d', L).forEach((e, k) => e.classList.toggle('on', k === n)));
     $$('li', rail).forEach((l, k) => { $('b', l).textContent = W[n].steps[k]; $('small', l).textContent = k === 0 ? W[n].src : ''; });
@@ -69,17 +69,17 @@
     tl.to(rail, { '--p': .75, duration: .6 }, 2.95).add(waiting, 3.0).to(disc, { autoAlpha: 1, scale: 1, duration: .55, ease: 'back.out(1.6)' }, 3.0);
   };
   const lens = { r: 0 };
-  const peek = on => { if (still || phase !== 'review') return; G.to(lens, { r: on ? r0() + 34 : r0(), duration: .45, ease: 'power3.out', overwrite: true, onUpdate: () => phase === 'review' && clip(lens.r) }); };
+  const peek = on => { if (still || phase !== 'review') return; G.to(lens, { r: on ? r0() + 84 : r0(), duration: .45, ease: 'power3.out', overwrite: true, onUpdate: () => phase === 'review' && clip(lens.r) }); };
   disc.addEventListener('pointerenter', e => e.pointerType === 'mouse' && peek(1)); disc.addEventListener('pointerleave', () => peek(0));
   disc.addEventListener('focus', () => disc.matches(':focus-visible') && peek(1)); disc.addEventListener('blur', () => peek(0));
   disc.addEventListener('click', () => {
     if (phase === 'done') return play(i);
     if (phase !== 'review') return;
     if (still) { fin.style.clipPath = 'none'; rail.style.setProperty('--p', 1); return done(); }
-    done(); G.killTweensOf(lens);
+    phase = 'flood'; step(3); P.classList.add('is-flood'); G.killTweensOf(lens);
     const far = Math.hypot(sheet.clientWidth, sheet.clientHeight);
     lens.r = Math.max(lens.r, r0());
-    tl = G.timeline().to(lens, { r: far, duration: 1, ease: 'power2.inOut', onUpdate: () => clip(lens.r), onComplete: () => { fin.style.clipPath = 'none'; } }, 0)
+    tl = G.timeline().to(lens, { r: far, duration: 1, ease: 'power2.inOut', onUpdate: () => clip(lens.r), onComplete: () => { fin.style.clipPath = 'none'; P.classList.remove('is-flood'); done(); } }, 0)
       .to(rail, { '--p': 1, duration: 1, ease: 'power2.inOut' }, 0);
   });
   tabs.forEach((t, k) => t.addEventListener('click', () => play(k)));
