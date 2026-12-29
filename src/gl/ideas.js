@@ -25,7 +25,7 @@ export function idea(box, n){
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16;
     const s = new T.Shape(), a = w / 2, b = h / 2, q = rad; s.moveTo(-a + q, -b); s.lineTo(a - q, -b); s.quadraticCurveTo(a, -b, a, -b + q); s.lineTo(a, b - q); s.quadraticCurveTo(a, b, a - q, b); s.lineTo(-a + q, b); s.quadraticCurveTo(-a, b, -a, b - q); s.lineTo(-a, -b + q); s.quadraticCurveTo(-a, -b, -a + q, -b);
     const g = new T.ShapeGeometry(s, 16), p = g.attributes.position, uv = g.attributes.uv; for(let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + .5, p.getY(i) / h + .5);
-    const m = o.lit ? new T.MeshBasicMaterial({ map: t, toneMapped: false }) : new T.MeshPhysicalMaterial({ map: t, roughness: .55, clearcoat: .25, clearcoatRoughness: .3, envMapIntensity: .3 });
+    const m = o.lit ? new T.MeshBasicMaterial({ map: t, toneMapped: false }) : new T.MeshPhysicalMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .3, color: '#c9cbe0', roughness: .55, clearcoat: .25, clearcoatRoughness: .3, envMapIntensity: .3 });
     const f = new T.Mesh(g, m); f.receiveShadow = true; return f;
   };
   const rr = (x, a, b, w, h, q, f) => { x.beginPath(); x.roundRect(a, b, w, h, q); x.fillStyle = f; x.fill(); };
@@ -61,26 +61,26 @@ export function idea(box, n){
       const a = star(.92, s, X(100) + .15, Y(6), 1.0); glow('#7a5cff', 4, .55, X(100) + .15, Y(6), .5, s); beam([[X(98), Y(14), 1.0], [X(104), Y(28), 1.25], [X(99), Y(42), 1.1], [X(88), Y(48), .9]], .032, s);
       /* the person signs it off */
       add(G.tube([[0, 0], [.16, .3], [.24, .06], [.4, .26], [.5, .02], [.72, .22], [.86, .06], [1.3, .16]].map(([p, q]) => [X(11) + p, Y(120) + q, .125]), .022), 'ink', 0, 0, 0, s);
-      const pen = make('pen', L).g; pen.children[1].visible = false; const ph = grp(X(37) + .02, Y(118.4), .16, s); ph.rotation.set(.5, .5, -.2); pen.position.set(.88, .86, 0); pen.scale.setScalar(1.24); ph.add(pen); pen.traverse(o => { o.castShadow = true; });
+      const pen = make('pen', L).g; pen.children[1].visible = false; const ph = grp(X(37) + .02, Y(118.4), .16, s); ph.rotation.set(.5, .5, -.2); pen.position.set(.88, .86, 0); pen.scale.set(.95, 1.2, .95); ph.add(pen); pen.traverse(o => { o.castShadow = true; });
       seal(.82, s, X(87), Y(118), .34);
     },
     /* 2. the desk where the work happens */
     2(){
-      el = .36; look = [0, .95, 0]; need = [8.9, 8.2]; const d = grp(0, 0, 0); d.rotation.y = .34;
-      add(G.box(8.2, .22, 4.9, .1), 'slab', 0, -.12, .1, d); [[-3.7, -1.9], [3.7, -1.9], [-3.7, 2.1], [3.7, 2.1]].forEach(([x, z]) => add(new T.CylinderGeometry(.09, .06, 1.7, 20), 'metal', x, -1.05, z, d));
-      const lap = grp(-.75, 0, -.25, d); add(G.box(4.5, .17, 3, .08), 'metal', 0, .1, .2, lap); add(G.box(4.1, .03, 1.5, .014), 'dark', 0, .19, -.18, lap);
+      el = .36; look = [0, .95, 0]; need = [8.5, 8.2]; const d = grp(-.1, 0, 0); d.rotation.y = .2;
+      add(G.box(7.7, .22, 4.6, .1), 'slab', .05, -.12, .1, d); [[-3.45, -1.8], [3.5, -1.8], [-3.45, 2.0], [3.5, 2.0]].forEach(([x, z]) => add(new T.CylinderGeometry(.09, .06, 1.7, 20), 'metal', x, -1.05, z, d));
+      const lap = grp(-.8, 0, -.3, d); add(G.box(4.5, .17, 3, .08), 'metal', 0, .1, .2, lap); add(G.box(4.1, .03, 1.5, .014), 'dark', 0, .19, -.18, lap);
       for(let j = 0; j < 5; j++) for(let i = 0; i < 13; i++){ if(j === 4 && i > 3 && i < 9){ if(i === 4) add(G.box(1.46, .07, .23, .03), 'key', 0, .215, .42, lap); continue; } add(G.box(.27, .07, .23, .03), 'key', -1.86 + i * .31, .215, -.78 + j * .3, lap); }
       add(G.box(1.35, .02, .84, .009), 'slab', 0, .19, 1.14, lap);
       const lid = grp(0, .16, -1.28, lap); lid.rotation.x = -.24; add(G.box(4.5, 3.05, .12, .055), 'metal', 0, 1.53, 0, lid);
       const f = face(4.28, 2.82, .08, 1600, (x, W, H) => {
         const u = W / 100; const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2A1C74'); g.addColorStop(.6, '#141C58'); g.addColorStop(1, '#0B4568'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-        x.save(); x.translate(27 * u, 5 * u); x.shadowColor = 'rgba(0,0,10,.5)'; x.shadowBlur = 5 * u; rr(x, 0, 0, 46 * u, 70 * u, 2 * u, '#fff'); x.shadowBlur = 0; x.beginPath(); x.roundRect(0, 0, 46 * u, 70 * u, 2 * u); x.clip(); report(true)(x, 46 * u, 70 * u); x.restore();
+        x.save(); x.translate(23 * u, 5 * u); x.shadowColor = 'rgba(0,0,10,.5)'; x.shadowBlur = 5 * u; rr(x, 0, 0, 54 * u, 90 * u, 2 * u, '#fff'); x.shadowBlur = 0; x.beginPath(); x.roundRect(0, 0, 54 * u, 90 * u, 2 * u); x.clip(); report(true)(x, 54 * u, 90 * u); x.restore();
         line(x, 32 * u, 65 * u, 36 * u, .1, '#fff');
       }, { lit: true }); f.position.set(0, 1.53, .065); lid.add(f); glow('#5a5cff', 7, .34, 0, 1.6, .5, lid, 5);
       /* the AI at work on the screen */
-      star(.62, d, 1.65, 3.42, -.7); glow('#7a5cff', 3, .5, 1.65, 3.42, -.9, d);
+      star(.66, d, 1.42, 3.35, -.5); glow('#7a5cff', 3, .5, 1.42, 3.35, -.7, d);
       /* the phone where a person approves */
-      const ph = grp(2.75, .02, 1.15, d); ph.rotation.set(0, -.36, 0); add(G.box(1.1, .16, .8, .07), 'metal', 0, .08, -.16, ph); const p = grp(0, .14, 0, ph); p.rotation.x = -.26; add(G.box(1.36, 2.7, .15, .073), 'metal', 0, 1.35, 0, p);
+      const ph = grp(2.55, .02, 1.05, d); ph.rotation.set(0, -.3, 0); ph.scale.setScalar(1.22); add(G.box(1.1, .16, .8, .07), 'metal', 0, .08, -.16, ph); const p = grp(0, .14, 0, ph); p.rotation.x = -.26; add(G.box(1.36, 2.7, .15, .073), 'metal', 0, 1.35, 0, p);
       const s = face(1.27, 2.61, .17, 760, (x, W, H) => {
         const u = W / 100; const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#F8F7FF'); g.addColorStop(1, '#D5DAFB'); x.fillStyle = g; x.fillRect(0, 0, W, H); rr(x, 34 * u, 5 * u, 32 * u, 8 * u, 4 * u, '#0B0E22');
         word(x, 'Ready for you', 50 * u, 29 * u, 10.4 * u, INK, 600, 'center');
@@ -88,34 +88,34 @@ export function idea(box, n){
         rr(x, 9 * u, 128 * u, 82 * u, 27 * u, 13.5 * u, '#1B3BFF'); word(x, 'Approve', 57 * u, 145.6 * u, 12 * u, '#fff', 600, 'center'); tick(x, 22 * u, 141.5 * u, 4.6 * u, '#fff'); word(x, 'Ask for a change', 50 * u, 173 * u, 7.6 * u, '#3B4377', 600, 'center');
       }, { lit: true }); s.position.set(0, 1.35, .079); p.add(s); glow('#8f9bff', 3.4, .3, 0, 1.4, .3, p);
       /* the work travels from one to the other */
-      const c = beam([[.95, 2.5, .2], [1.7, 3.0, .9], [2.35, 3.15, 1.3], [2.75, 2.95, 1.35]], .03, d); const m = sheet(.62, .82, .05, report(true), 420, d, ...c.getPointAt(.42).toArray()); m.rotation.set(-.1, -.3, -.18);
+      const c = beam([[1.1, 1.7, .1], [1.5, 2.3, .8], [2.0, 2.2, 1.25]], .03, d); const m = sheet(.01, .01, .01, report(true), 20, d, ...c.getPointAt(.5).toArray()); m.visible = false;
       /* a mug, so it is somebody's desk */
-      const mug = grp(-3.35, 0, 1.35, d); add(G.turn([[0, 0], [.4, 0], [.46, .05], [.47, .9], [.44, .94], [.4, .9], [.39, .12], [0, .1]]), 'gloss', 0, 0, 0, mug); add(G.ring(.25, .062, PI * 1.15, 40), 'gloss', -.45, .47, 0, mug, 0, 0, PI * .43); add(new T.CylinderGeometry(.395, .395, .02, 40), 'ink', 0, .74, 0, mug); wash(mug, L.gloss, .7);
+      const mug = grp(-3.05, 0, 1.55, d); add(G.turn([[0, 0], [.4, 0], [.46, .05], [.47, .9], [.44, .94], [.4, .9], [.39, .12], [0, .1]]), 'gloss', 0, 0, 0, mug); add(G.ring(.25, .062, PI * 1.15, 40), 'gloss', -.45, .47, 0, mug, 0, 0, PI * .43); add(new T.CylinderGeometry(.395, .395, .02, 40), 'ink', 0, .74, 0, mug); wash(mug, L.gloss, .7);
     },
     /* 3. client work on a production line */
     3(){
-      el = .3; look = [0, .7, 0]; need = [9.6, 8.4]; const d = grp(0, 0, 0); d.rotation.y = .5;
+      el = .3; look = [0, .75, 0]; need = [9.7, 8.4]; const d = grp(0, 0, 0); d.rotation.y = .3;
       const LN = 9.2; add(G.cut(s => { s.absarc(LN / 2 - .4, 0, .4, -PI / 2, PI / 2); s.lineTo(-LN / 2 + .4, .4); s.absarc(-LN / 2 + .4, 0, .4, PI / 2, PI * 1.5); s.closePath(); }, 1.9, .01, 2), 'dark', 0, 0, 0, d);
       for(let i = 0; i < 26; i++) add(G.box(.05, .035, 1.88, .015), 'key', -LN / 2 + .5 + i * .328, .415, 0, d);
       [-1.06, 1.06].forEach(z => { add(G.box(LN - .5, .34, .14, .06), 'metal', 0, .02, z, d); for(let i = 0; i < 10; i++) add(new T.CylinderGeometry(.1, .1, .05, 24), 'gloss', -4 + i * .89, .02, z + Math.sign(z) * .08, d, PI / 2); }); [-3.4, 0, 3.4].forEach(x => [-.95, .95].forEach(z => { add(G.box(.18, 1.5, .18, .06), 'metal', x, -.85, z, d); add(G.box(.42, .1, .42, .04), 'dark', x, -1.62, z, d); }));
       /* a brief goes in */
-      const b = make('brief', L).g; b.scale.setScalar(.92); const bh = grp(-3.55, 1.36, 0, d); bh.rotation.set(-.12, .12, 0); bh.add(b); b.traverse(o => { o.castShadow = true; });
+      const b = make('brief', L).g; b.scale.setScalar(.92); const bh = grp(-3.65, 1.36, .1, d); bh.rotation.set(-.12, .12, 0); bh.add(b); b.traverse(o => { o.castShadow = true; });
       /* the AI machine */
-      const m = grp(-.75, .4, 0, d); add(G.cut(s => { s.moveTo(-1.5, 0); s.lineTo(-1.5, 2.3); s.quadraticCurveTo(-1.5, 2.7, -1.1, 2.7); s.lineTo(1.1, 2.7); s.quadraticCurveTo(1.5, 2.7, 1.5, 2.3); s.lineTo(1.5, 0); s.lineTo(1.12, 0); s.lineTo(1.12, 1.5); s.quadraticCurveTo(1.12, 1.9, .72, 1.9); s.lineTo(-.72, 1.9); s.quadraticCurveTo(-1.12, 1.9, -1.12, 1.5); s.lineTo(-1.12, 0); s.closePath(); }, 1.7, .07), 'slab', 0, 0, 0, m, 0, PI / 2);
+      const m = grp(-1.35, .4, 0, d); add(G.cut(s => { s.moveTo(-1.5, 0); s.lineTo(-1.5, 2.3); s.quadraticCurveTo(-1.5, 2.7, -1.1, 2.7); s.lineTo(1.1, 2.7); s.quadraticCurveTo(1.5, 2.7, 1.5, 2.3); s.lineTo(1.5, 0); s.lineTo(1.12, 0); s.lineTo(1.12, 1.5); s.quadraticCurveTo(1.12, 1.9, .72, 1.9); s.lineTo(-.72, 1.9); s.quadraticCurveTo(-1.12, 1.9, -1.12, 1.5); s.lineTo(-1.12, 0); s.closePath(); }, 1.7, .07), 'slab', 0, 0, 0, m, 0, PI / 2);
       add(G.box(1.86, .7, .1, .05), 'gloss', 0, 2.28, 0, m).visible = false; const side = grp(0, 1.15, 1.6, m); add(G.box(1.45, 1.9, .12, .05), 'ink', 0, 0, 0, side); star(.56, side, 0, .12, .2); glow('#7a5cff', 2.4, .6, 0, .12, .16, side); [0, 1, 2].forEach(i => add(G.ball(.06), 'hot', -.2 + i * .2, -.74, .08, side)); wash(m, L.gloss, 1.4);
       glow('#59c8ff', 2.6, .5, 1.0, .9, 0, m); add(new T.CylinderGeometry(.05, .05, .5, 16), 'metal', .4, 2.98, 0, m); add(G.ball(.14), 'hot', .4, 3.3, 0, m);
       /* a person checks it */
-      const p = grp(1.75, .1, -1.85, d); add(G.turn([[0, 0], [.62, 0], [.74, .3], [.72, 1.1], [.52, 1.5], [.2, 1.66], [0, 1.68]]), 'gloss', 0, -.2, 0, p).scale.z = .7; add(G.ball(.4), 'pale', 0, 1.92, 0, p); add(new T.SphereGeometry(.43, 40, 20, 0, PI * 2, 0, PI * .52), 'ink', 0, 1.96, -.03, p, -.22); add(G.tube([[.55, 1.1, .1], [.85, .95, .7], [.55, 1.25, 1.3]], .15), 'gloss', 0, 0, 0, p); add(G.ball(.18), 'pale', .52, 1.3, 1.36, p); wash(p, L.gloss, 1);
-      const st = grp(2.25, 1.75, -.35, d); add(new T.CylinderGeometry(.1, .13, .62, 24), 'pale', 0, .1, 0, st); add(G.turn([[0, -.42], [.4, -.42], [.42, -.3], [.3, -.18], [0, -.16]]), 'gloss', 0, 0, 0, st); st.visible = false;
+      const p = grp(1.15, .55, -1.55, d); p.scale.setScalar(1.22); add(G.turn([[0, 0], [.62, 0], [.74, .3], [.72, 1.1], [.52, 1.5], [.2, 1.66], [0, 1.68]]), 'gloss', 0, -.2, 0, p).scale.z = .7; add(G.ball(.4), 'pale', 0, 1.92, 0, p); add(new T.SphereGeometry(.43, 40, 20, 0, PI * 2, 0, PI * .52), 'ink', 0, 1.96, -.03, p, -.22); add(G.tube([[.55, 1.05, .1], [.72, .8, .62], [.3, .86, 1.12]], .15), 'gloss', 0, 0, 0, p); add(G.ball(.18), 'pale', .24, .9, 1.16, p); wash(p, L.gloss, 1);
+      const st = grp(1.42, 1.32, -.1, d); add(new T.CylinderGeometry(.1, .13, .62, 24), 'pale', 0, .1, 0, st); add(G.turn([[0, -.42], [.4, -.42], [.42, -.3], [.3, -.18], [0, -.16]]), 'gloss', 0, 0, 0, st); wash(st, L.gloss, .6);
       /* the finished report comes out, approved */
-      const o = grp(3.35, 1.72, .05, d); o.rotation.set(-.1, .1, 0); sheet(1.95, 2.55, .12, report(true), 900, o, 0, 0, 0); seal(.42, o, .82, -.98, .2);
-      const mid = grp(1.35, 1.35, .1, d); mid.rotation.set(-.1, .1, 0); sheet(1.3, 1.72, .1, report(true), 700, mid, 0, 0, 0);
+      const o = grp(3.45, 1.78, .1, d); o.rotation.set(-.1, .1, 0); sheet(1.95, 2.55, .12, report(true), 900, o, 0, 0, 0); seal(.42, o, .82, -.98, .2);
+      const mid = grp(1.4, .52, .1, d); mid.rotation.set(-1.52, 0, 0); sheet(1.3, 1.72, .1, report(true), 700, mid, 0, 0, 0);
     }
   };
   ideas[n]();
   const v = new T.Vector3();
   const size = () => { const W = canvas.clientWidth, H = canvas.clientHeight; r.setPixelRatio(2); r.setSize(W, H, false); cam.aspect = W / H; const f = Math.tan(cam.fov * PI / 360), d = Math.max(need[1] / (2 * f), need[0] / (2 * f * cam.aspect)) * 1.12; cam.position.set(look[0], look[1] + d * Math.sin(el), d * Math.cos(el)); cam.lookAt(...look); cam.updateProjectionMatrix(); r.render(scene, cam); };
   size(); new ResizeObserver(size).observe(canvas);
-  box.classList.add('is-live'); box.querySelectorAll('.h3__f,.h3__t,.h3__b').forEach(e => { e.style.visibility = 'hidden'; });
+  box.classList.add('is-live'); box.querySelectorAll('.h3__f').forEach(e => { e.style.visibility = 'hidden'; });
   return { scene, cam, size, all };
 }
