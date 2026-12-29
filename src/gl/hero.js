@@ -12,7 +12,7 @@ const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x
 export function hero(box, reduce){
   const gs = window.gsap, small = Math.min(innerWidth, screen.width) < 760, canvas = box.querySelector('canvas');
   const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  r.setClearColor(0, 0); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.05;
+  r.setClearColor(0, 0); r.transmissionResolutionScale = .6; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(27, 1, .1, 60), L = looks(); scene.environment = room(r); lights(scene);
   const all = new T.Group(), table = new T.Group(), layer = new T.Group(); scene.add(all); all.add(table, layer);
   const mesh = (g, m, x = 0, y = 0, z = 0, to = table) => { const o = new T.Mesh(g, typeof m === 'string' ? L[m] : m); o.position.set(x, y, z); to.add(o); return o; };
@@ -66,7 +66,7 @@ export function hero(box, reduce){
 
   /* names stay in the page as real buttons and follow the models */
   const names = [...box.querySelectorAll('[data-job]')], pill = box.querySelector('.h3__say'), say = box.querySelector('.h3__say b'), st = { turn: 0, tilt: 0, yaw: 0, in: reduce ? 1 : 0, star: 0 };
-  let front = 0, W = 1, H = 1, live = false, raf = 0, last = 0, auto = 0, drag = null, vel = 0, tw = null, tx = 0, ty = 0, slow = 0, dpr = Math.min(small ? 1.75 : 2, devicePixelRatio || 1);
+  let front = 0, W = 1, H = 1, live = false, raf = 0, last = 0, auto = 0, drag = null, vel = 0, tw = null, tx = 0, ty = 0, slow = 0, dpr = Math.min(small ? 2 : 1.6, devicePixelRatio || 1);
   const v = new T.Vector3();
 
   function size(){
@@ -118,7 +118,7 @@ export function hero(box, reduce){
     raf = 0; if(!live) return;
     const dt = Math.min(60, now - last || 16); last = now;
     /* step the sharpness down if this device can't keep up */
-    if(dt > 26) slow++; else slow = Math.max(0, slow - .5); if(slow > 40 && dpr > 1){ dpr = Math.max(1, dpr - .4); slow = 0; size(); }
+    if(dt > 21) slow++; else slow = Math.max(0, slow - .5); if(slow > 30 && dpr > 1){ dpr = Math.max(1, dpr - .3); slow = 0; size(); }
     if(!drag && Math.abs(vel) > .0006){ st.turn += vel * dt; vel *= Math.pow(.994, dt); if(Math.abs(vel) <= .0009){ vel = 0; go(near(), .8); } }
     if(!drag && !vel && now > auto){ wait(4.6); go((front + 1) % 4, 1.5); }
     draw(now); raf = requestAnimationFrame(tick);
