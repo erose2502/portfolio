@@ -8,11 +8,11 @@
   const lines = () => phone.matches ? $$('.ln > span', h1) : $$('.ln', h1);
   const width = (el, w) => { el.style.fontVariationSettings = `'wdth' ${w}`; return el.getBoundingClientRect().width; };
   const fit = () => {
-    $$('.ln, .ln > span', h1).forEach(e => e.style.fontVariationSettings = '');
+    $$('.ln, .ln > span', h1).forEach(e => { e.style.fontVariationSettings = ''; e.style.letterSpacing = ''; });
     const room = h1.clientWidth;
     return lines().map(el => {
       let a = 62, b = 125;
-      if (width(el, b) <= room) return [el, b];
+      if (width(el, b) <= room) { const n = el.textContent.length; el.style.letterSpacing = `calc(-.022em + ${((room - width(el, b)) / n).toFixed(2)}px)`; return [el, b]; }
       if (width(el, a) >= room) return [el, a];
       for (let i = 0; i < 9; i++) { const m = (a + b) / 2; width(el, m) > room ? b = m : a = m; }
       width(el, a); return [el, a];
