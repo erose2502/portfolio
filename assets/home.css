@@ -223,6 +223,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 /* ── the newest AI: one stage, four tabs under it ── */
 .new{background:radial-gradient(44% 46% at 24% 42%,rgba(104,66,240,.3),transparent 72%),radial-gradient(40% 44% at 80% 64%,rgba(20,150,205,.22),transparent 72%),#07080D}
 .new .t2{text-align:center;font-size:clamp(36px,4.1vw,60px)}
+.new .lead{margin:12px auto 0;max-width:none;text-align:center;text-wrap:balance}
 .defs{position:absolute}
 .nst{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;width:min(1180px,100%);margin:clamp(18px,3svh,32px) auto 0;border-radius:38px;overflow:hidden;-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);transform-style:preserve-3d}
 .npan{display:grid;padding:0 0 0 clamp(26px,3.4vw,52px)}
@@ -244,7 +245,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .nw__p{position:absolute;left:14px;right:14px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,#A78BFA,#22D3EE);transform:scaleX(0);transform-origin:0 50%;opacity:0}
 .nw.on .nw__p{opacity:1}
 .nw.still .nw__p{transform:none!important}
-.new__st{position:relative;container-type:inline-size;height:min(57svh,540px);aspect-ratio:640/460;overflow:hidden}
+.new__st{position:relative;container-type:inline-size;height:clamp(300px,calc(100svh - 356px),min(57svh,540px));aspect-ratio:640/460;overflow:hidden}
 .scn{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
 .scn.on{opacity:1;visibility:visible}
 .scn>*{position:absolute}
