@@ -80,11 +80,10 @@ export function hero(box, reduce){
 
   /* the glowing paths between them */
   const curve = p => new T.CatmullRomCurve3(p.map(q => new T.Vector3(...q)), false, 'centripetal');
-  const sx = Math.sin(SIDE) * R, sz = Math.cos(SIDE) * R;
   const paths = [
-    curve([[-sx - .25, 1.72, sz + .35], [-sx - .85, 2.2, sz + .7], [-sx - 1.0, 2.95, sz + .8], [-sx - .4, 3.62, sz + .8], [-1.5, 3.95, .3], [-.8, 4.0, .16]]),
-    curve([[.5, 3.72, .3], [1.05, 3.5, 1.5], [1.32, 3.12, 2.62], [1.28, 2.5, 2.96], [1.08, 1.9, 2.86], [.86, 1.36, 2.74]]),
-    curve([[.98, .98, 2.72], [1.6, .82, 2.62], [2.3, .86, 2.05], [2.62, 1.0, 1.25], [sx + .3, 1.12, sz + .75]])
+    curve([[-2.45, 1.7, .3], [-3.05, 2.15, .6], [-3.28, 2.9, .7], [-2.85, 3.6, .7], [-1.9, 3.98, .5], [-1.02, 4.04, .2]]),
+    curve([[.5, 3.72, .3], [.95, 3.5, 1.6], [1.1, 3.1, 2.7], [1.0, 2.4, 3.05], [.76, 1.7, 3.1], [.5, 1.06, 3.0]]),
+    curve([[.62, 1.1, 3.0], [1.05, 1.52, 2.8], [1.6, 1.72, 2.1], [2.0, 1.62, 1.2], [2.08, 1.3, .5]])
   ].map(c => {
     const u = { p: { value: 0 }, o: { value: 0 }, t: { value: 0 }, run: { value: 0 }, w: { value: 0 } }, vs = 'varying vec2 u; varying vec3 n, v; void main(){ u = uv; vec4 q = modelViewMatrix * vec4(position, 1.); v = normalize(-q.xyz); n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * q; }';
     const fs = 'uniform float p, o, t, run, w; varying vec2 u; varying vec3 n, v; void main(){ float f = pow(abs(dot(normalize(n), normalize(v))), mix(.5, 2.4, w)); float on = 1. - smoothstep(p - .015, p + .002, u.x); float wave = pow(.5 + .5 * sin((u.x * 2.2 - t * .55) * 6.2832), 14.) * run; float head = exp(-pow((u.x - p) * 16., 2.)) * step(.004, p) * step(p, .996); vec3 c = mix(vec3(.56, .36, 1.), vec3(.16, .86, 1.), u.x); float k = mix(.2 + on * (.72 + wave * .9) + head * 1.4, on * (.2 + wave * .34) + head * .7, w); gl_FragColor = vec4(mix(c, vec3(1.), clamp(head * .7 + wave * on * .45, 0., 1.) * (1. - w)) * k * f * o, 1.); }';
@@ -171,17 +170,17 @@ export function hero(box, reduce){
     const lk = smooth(k * 1.7 - .7), hv = reduce ? 0 : Math.sin(t * .9) * .05;
     layer.position.y = TOP + (1 - lk) * 2.6 + hv; layer.scale.setScalar(.001 + .999 * smooth(k * 2 - .7)); layer.rotation.set(st.tilt * .06, st.turn * .25, reduce ? 0 : Math.sin(t * .7) * .018);
     star.rotation.set(0, -layer.rotation.y - all.rotation.y + st.yaw * .4 + (reduce ? .25 : Math.sin(t * .6) * .35) + st.star * PI * 2, 0); star.scale.setScalar(1 + st.hot * .1);
-    gy.rotation.set(1.2 + Math.sin(t * .5) * .16, t * .4 + st.star * PI * 2, 0); star.position.y = SY + hv * 1.4; gy.position.y = star.position.y; halo.material.opacity = .5 + .12 * Math.sin(t * 1.6) + st.hot * .4;
+    gy.rotation.set(1.2 + Math.sin(t * .5) * .16, Math.sin(t * .35) * .5 + st.star * PI * 2, 0); star.position.y = SY + hv * 1.4; gy.position.y = star.position.y; halo.material.opacity = .5 + .12 * Math.sin(t * 1.6) + st.hot * .4;
     spots.forEach((s, i) => {
-      const ik = smooth(k * 3 - .9 - i * .22), sz = i === 1 ? .8 : .74;
-      s.hold.position.y = (i === 1 ? 1.0 : 1.02) + s.lift * .1 + (reduce ? 0 : Math.sin(t * 1.1 + i * 1.7) * .03); s.hold.scale.setScalar((sz + s.lift * .1 + s.bump * .06) * Math.max(.001, ik) * (1 - .3 * spin));
+      const ik = smooth(k * 3 - .9 - i * .22), sz = i === 1 ? .8 : .7;
+      s.hold.position.y = (i === 1 ? 1.0 : .98) + s.lift * .06 + (reduce ? 0 : Math.sin(t * 1.1 + i * 1.7) * .03); s.hold.scale.setScalar((sz + s.lift * .07 + s.bump * .05) * Math.max(.001, ik) * (1 - .3 * spin));
       s.hold.rotation.y = -st.turn - all.rotation.y + st.yaw * .38; s.hold.rotation.x = st.tilt * .16;
       s.pool.material.opacity = (.12 + .5 * s.lift + .5 * s.bump) * ik; s.mat.uniforms.k.value = (.06 + .5 * s.lift + .5 * s.bump) * lk; s.mat.uniforms.t.value = t; s.ring.scale.setScalar(1 + .04 * s.lift + .12 * s.bump);
     });
     const f = flows[now_]; f.src.act(f.src.play); f.out.act(f.out.play); f.out.g.scale.setScalar(Math.max(.01, f.out.k)); person.act(person.play); f.ghost.scale.setScalar(.96);
     paths.forEach((p, i) => { const u = p.u; u.p.value = p.p; u.t.value = t; u.run.value = reduce ? 0 : 1; u.o.value = lk * st.path; const m = p.p > .004 && p.p < .996; p.head.material.opacity = m ? .95 : 0; if(m) p.head.position.copy(p.c.getPointAt(p.p)); });
     /* the page rides down to the person, waits beside them, then rides on */
-    if(draft.visible){ const q = st.ride, a = paths[1].c, b = paths[2].c; if(q <= 1) a.getPointAt(q, v); else { a.getPointAt(1, v); b.getPointAt(q - 1, v2); v.lerp(v2, smooth((q - 1) * 5)); } draft.position.copy(v); const e = q <= 1 ? smooth(q * 3) : 1 - smooth((q - 1.72) / .28); draft.scale.setScalar(Math.max(.001, e) * (.86 + (reduce ? 0 : Math.sin(t * 2.2) * .012))); draft.rotation.set(-.12, -st.turn - .22 + st.yaw * .2 + (q <= 1 ? (1 - q) * PI * 2 : 0), -.05); stamp.visible = st.stamp > .01; stamp.scale.setScalar(Math.max(.001, st.stamp)); }
+    if(draft.visible){ const q = st.ride, a = paths[1].c, b = paths[2].c; if(q <= 1) a.getPointAt(q, v); else { a.getPointAt(1, v); b.getPointAt(q - 1, v2); v.lerp(v2, smooth((q - 1) * 5)); } draft.position.copy(v); const e = q <= 1 ? smooth(q * 3) : 1 - smooth((q - 1.72) / .28); draft.scale.setScalar(Math.max(.001, e) * (.74 + (reduce ? 0 : Math.sin(t * 2.2) * .012))); draft.rotation.set(-.12, -st.turn - .22 + st.yaw * .2 + (q <= 1 ? (1 - q) * PI * 2 : 0), -.05); stamp.visible = st.stamp > .01; stamp.scale.setScalar(Math.max(.001, st.stamp)); }
     /* labels: under each place, kept inside the picture */
     all.updateMatrixWorld(true); const off = canvas.offsetLeft, full = canvas.parentNode.clientWidth, show = lk * st.words;
     li.forEach((e, i) => {
