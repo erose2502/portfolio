@@ -86,7 +86,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .hero{min-height:100svh;display:grid;align-items:center;padding:96px var(--gut) 32px;overflow:clip;background:
   radial-gradient(34% 44% at 74% 34%,rgba(106,70,246,.36),transparent 72%),radial-gradient(30% 34% at 84% 72%,rgba(24,160,214,.22),transparent 74%),#07080D}
 .hero__in{width:100%;max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:clamp(16px,2vw,40px);align-items:center}
-.hero h1{position:relative;z-index:2;font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.7vw,86px);line-height:.97;letter-spacing:-.022em;text-wrap:balance}
+.hero h1{position:relative;z-index:2;font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.5vw,81px);line-height:.97;letter-spacing:-.022em;text-wrap:balance}
 .hero h1 em{display:block}
 .hero__act{position:relative;z-index:4;display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
 .wf{container:wf/inline-size;position:relative;width:100%;max-width:700px;margin-inline:auto;color:#F4F3EF;--line:rgba(160,174,255,.3);--g:linear-gradient(100deg,#7B45F5,#2F62F5 60%,#1787CF)}
