@@ -89,8 +89,9 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .hero h1{position:relative;z-index:2;font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.7vw,86px);line-height:.97;letter-spacing:-.022em;text-wrap:balance}
 .hero h1 em{display:block}
 .hero__act{position:relative;z-index:4;display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
-.h3{position:relative;width:100%;max-width:min(700px,calc(100svh - 206px));margin-inline:auto;-webkit-user-select:none;user-select:none}
-.h3__c{position:relative;aspect-ratio:1/.98}
+.h3{position:relative;width:100%;max-width:min(700px,max(400px,calc(100svh - 236px)));margin-inline:auto;-webkit-user-select:none;user-select:none}
+.h3__c{position:relative}
+.h3__v{position:relative;aspect-ratio:1/.98}
 .h3 canvas{position:absolute;inset:-12%;width:124%;height:124%;touch-action:pan-y;cursor:grab;opacity:0;outline:0}
 .h3.is-live canvas{opacity:1}
 .h3.is-drag canvas{cursor:grabbing!important}
@@ -110,17 +111,18 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .h3__s.is-done i u{opacity:0}
 .h3__s.is-done i::after{opacity:1;transform:rotate(42deg) scale(1)}
 .h3__s--ai{background:linear-gradient(160deg,rgba(74,78,170,.95),rgba(26,26,66,.95) 60%)}
-.h3__s--ok{z-index:4;min-height:52px;padding-right:5px}
+/* the approve bar has a row of its own, between the scene and the four buttons */
+.h3__s--ok{position:relative;z-index:4;width:max-content;max-width:100%;min-height:54px;margin:-20px auto 0;padding-right:5px}
 .h3__ok{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:7px;min-width:92px;min-height:44px;margin-left:5px;padding:0 16px;border:0;border-radius:99px;font:600 15px/1 var(--sans);color:#0B0D1C;background:#F4F3EF;cursor:pointer;transition:background-color .3s,color .3s,opacity .3s,transform .2s}
 .h3__ok svg{display:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .h3__ok[data-m="done"] svg{display:block}
 .h3__ok[data-m="done"]{color:#F4F3EF;background:rgba(150,164,255,.24);box-shadow:inset 0 1px 0 rgba(214,222,255,.35)}
 .h3__ok[aria-disabled="true"]{color:rgba(244,243,239,.62);background:rgba(150,164,255,.14);cursor:default}
-.h3__ok[data-m="review"]{animation:okay 2s ease-in-out infinite}
+.h3__ok[data-m="review"]{animation:okay 2s ease-in-out 3}
 @keyframes okay{0%,100%{box-shadow:0 0 0 0 rgba(170,184,255,.55)}50%{box-shadow:0 0 0 7px rgba(170,184,255,0)}}
 @media (hover:hover){.h3__ok:not([aria-disabled="true"]):hover{transform:translateY(-1px)}.h3__j:hover{color:#fff}}
 /* the four workflows to choose from */
-.h3__t{position:relative;z-index:3;display:flex;justify-content:center;gap:4px;width:max-content;max-width:100%;margin:6px auto 0;padding:4px;border-radius:99px;background:rgba(12,14,30,.8);box-shadow:inset 0 1px 0 rgba(214,222,255,.2),inset 0 0 0 1px rgba(190,200,255,.16)}
+.h3__t{position:relative;z-index:3;display:flex;justify-content:center;gap:4px;width:max-content;max-width:100%;margin:14px auto 0;padding:4px;border-radius:99px;background:rgba(12,14,30,.8);box-shadow:inset 0 1px 0 rgba(214,222,255,.2),inset 0 0 0 1px rgba(190,200,255,.16)}
 .h3__j{position:relative;min-height:44px;padding:0 17px;border:0;border-radius:99px;background:none;font:600 15px/1 var(--sans);color:rgba(244,243,239,.82);white-space:nowrap;cursor:pointer;transition:color .3s}
 .h3__j::before{content:"";position:absolute;inset:0;border-radius:99px;opacity:0;background:linear-gradient(100deg,#6B3DF2,#2F62F5 60%,#1787CF);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);transition:opacity .4s}
 .h3__j span{position:relative}
@@ -129,8 +131,8 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .h3__j:focus-visible,.h3__ok:focus-visible{outline:2px solid #C9D2FF;outline-offset:3px}
 .h3__b{margin-top:10px;text-align:center;font-size:14px;color:rgba(244,243,239,.7)}
 /* no 3D on this device: the same four steps as a list */
-.h3.is-off .h3__c{aspect-ratio:auto}.h3.is-off .h3__p{position:static;height:auto;max-height:46svh}
-.h3.is-off .h3__f{display:grid;justify-items:center;gap:8px;margin-top:10px}.h3.is-off .h3__s{position:static;opacity:1;padding-right:15px}.h3.is-off .h3__ok{display:none}
+.h3.is-off .h3__v{aspect-ratio:auto}.h3.is-off .h3__p{position:static;height:auto;max-height:46svh}
+.h3.is-off .h3__f{display:grid;justify-items:center;gap:8px;margin-top:10px}.h3.is-off .h3__s{position:static;margin:0;opacity:1;padding-right:15px}.h3.is-off .h3__ok{display:none}
 
 /* ── the problem ── */
 .gap{background:#08090C}
@@ -431,7 +433,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
   .hero h1{font-size:clamp(40px,11.6vw,54px)}
   .hero__act .btn{flex:1 1 100%}
   .way>.btn{align-self:stretch}
-  .hero h1{line-height:.94}.hero__act{margin-top:22px}.h3{margin-top:30px}.h3__s{font-size:13px;gap:7px;min-height:36px;padding:4px 12px 4px 5px}.h3__s i{width:25px;height:25px;font-size:13px}.h3__s--side{white-space:normal;max-width:158px;border-radius:20px}.h3__s--side b{max-width:112px;text-wrap:balance}.h3__s--side span{white-space:nowrap}.h3__s--ok{min-height:50px;padding:3px 3px 3px 6px}.h3__ok{min-width:84px;padding:0 13px;font-size:14px}.h3__t{margin-top:32px}.h3__j{padding:0 13px;font-size:14px}
+  .hero h1{line-height:.94}.hero__act{margin-top:22px}.h3{margin-top:30px}.h3__s{font-size:13px;gap:7px;min-height:36px;padding:4px 12px 4px 5px}.h3__s i{width:25px;height:25px;font-size:13px}.h3__s--side{white-space:normal;max-width:158px;border-radius:20px}.h3__s--side b{max-width:112px;text-wrap:balance}.h3__s--side span{white-space:nowrap}.h3__s--ok{min-height:50px;padding:3px 3px 3px 6px}.h3__ok{min-width:84px;padding:0 13px;font-size:14px}.h3__j{padding:0 13px;font-size:14px}
   .cf{top:122px}
   .act .btn{padding:10px 18px}
   .bk{bottom:82px}

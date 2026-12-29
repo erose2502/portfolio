@@ -45,15 +45,15 @@ export function hero(box, reduce){
   const halo = glow('#7a5cff', 3.6, 3.6, desk), scan = glow('#6fb4ff', 6.4, .7, desk);
 
   /* the path of light from what came in to the AI */
-  const U = { p: { value: 0 }, o: { value: 0 }, t: { value: 0 }, run: { value: reduce ? 0 : 1 } }, curve = new T.CatmullRomCurve3([[-2.95, 2.3, .9], [-2.7, 3.15, .95], [-1.5, 3.72, .9], [.3, 3.86, .8], [1.55, 3.6, .75], [2.1, 3.2, .7]].map(q => new T.Vector3(...q)), false, 'centripetal');
+  const U = { p: { value: 0 }, o: { value: 0 }, t: { value: 0 }, run: { value: 0 } }, curve = new T.CatmullRomCurve3([[-2.95, 2.3, .9], [-2.7, 3.15, .95], [-1.5, 3.72, .9], [.3, 3.86, .8], [1.55, 3.6, .75], [2.1, 3.2, .7]].map(q => new T.Vector3(...q)), false, 'centripetal');
   [[.024, 0], [.12, 1]].forEach(([q, w]) => { const m = new T.Mesh(new T.TubeGeometry(curve, 90, q, 12), new T.ShaderMaterial({ ...LIT, blendSrc: T.OneFactor, uniforms: { ...U, w: { value: w } }, vertexShader: 'varying vec2 u; varying vec3 n, v; void main(){ u = uv; vec4 q = modelViewMatrix * vec4(position, 1.); v = normalize(-q.xyz); n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * q; }',
     fragmentShader: 'uniform float p, o, t, run, w; varying vec2 u; varying vec3 n, v; void main(){ float f = pow(abs(dot(normalize(n), normalize(v))), mix(.5, 2.4, w)); float on = 1. - smoothstep(p - .015, p + .002, u.x); float wave = pow(.5 + .5 * sin((u.x * 2.2 - t * .55) * 6.2832), 14.) * run; float head = exp(-pow((u.x - p) * 16., 2.)) * step(.004, p) * step(p, .996); vec3 c = mix(vec3(.56, .36, 1.), vec3(.16, .86, 1.), u.x); float k = mix(on * (.7 + wave * .9) + head * 1.4, on * (.18 + wave * .34) + head * .7, w) * smoothstep(0., .05, u.x) * smoothstep(1., .96, u.x); vec3 q = min(mix(c, vec3(1.), clamp(head * .7 + wave * on * .45, 0., 1.) * (1. - w)) * k * f * o, vec3(1.)); gl_FragColor = vec4(q, max(q.r, max(q.g, q.b))); }' })); m.renderOrder = 4; all.add(m); });
 
   /* the words are real page text; they follow the piece they belong to */
   const li = [...box.querySelectorAll('.h3__s')], txt = li.map(e => e.querySelector('b')), ok = box.querySelector('.h3__ok'), okT = ok.querySelector('span'), live = box.querySelector('[aria-live]');
-  const st = { turn: 0, drag: 0, tilt: 0, yaw: 0, in: reduce ? 1 : 0, star: 0, hot: 0, path: 0, lit: 1, words: 1, write: 0, pen: 0, sig: 0, seal: 0, burst: 1, src: 1, play: 1, bump: 0 };
+  const st = { turn: 0, drag: 0, glide: 0, in: reduce ? 1 : 0, star: 0, hot: 0, path: 0, lit: 1, words: 1, write: 0, pen: 0, sig: 0, seal: 0, burst: 1, src: 1, play: 1, bump: 0 };
   const still = reduce || !gs;
-  let now_ = 0, phase = '', W = 1, H = 1, on = false, raf = 0, last = 0, drag = null, tl = null, sw = null, intro = null, tx = 0, ty = 0, slow = 0, dpr = Math.min(small ? 2 : 1.6, devicePixelRatio || 1), half = [], heard = false;
+  let now_ = 0, phase = '', W = 1, H = 1, on = false, raf = 0, last = 0, drag = null, tl = null, sw = null, intro = null, slow = 0, rest = 0, dpr = Math.min(small ? 2 : 1.6, devicePixelRatio || 1), half = [], heard = false;
   const v = new T.Vector3();
 
   function size(){
@@ -72,14 +72,14 @@ export function hero(box, reduce){
     ok.setAttribute('aria-label', done ? 'Replay the ' + tabs[now_].textContent + ' example' : 'Approve: ' + flows[now_].say[2]); room_();
     if(heard) live.textContent = m === 'review' ? `${flows[now_].say[0]}, then ${flows[now_].say[1]}. ${flows[now_].say[2]}: waiting for you to approve.` : done ? `Approved. ${flows[now_].say[3]}.` : '';
   }
-  function clear(){ Object.assign(st, { path: 0, lit: 1, write: 0, pen: 0, sig: 0, seal: 0, burst: 1, hot: 0, src: 1, play: 1, bump: 0 }); flows.forEach((f, i) => { f.piece.g.visible = f.src.visible = i === now_; }); }
+  function clear(){ Object.assign(st, { path: 0, lit: 1, glide: 0, write: 0, pen: 0, sig: 0, seal: 0, burst: 1, hot: 0, src: 1, play: 1, bump: 0 }); flows.forEach((f, i) => { f.piece.g.visible = f.src.visible = i === now_; }); }
 
   /* steps one and two, then stop and wait for the person */
   function play(){
     if(tl) tl.kill(); clear();
     if(still){ st.path = st.write = st.pen = 1; step(3); mode('review'); draw(0); return; }
     mode('run'); step(1); tl = gs.timeline({ paused: !on });
-    tl.fromTo(st, { play: 0 }, { play: 1, duration: 1, ease: 'none' }, .05).fromTo(st, { bump: 1 }, { bump: 0, duration: 1.1, ease: 'power2.out' }, .05).to(st, { path: 1, duration: 1.05, ease: 'power1.inOut' }, .6)
+    tl.fromTo(st, { play: 0 }, { play: 1, duration: 1, ease: 'none' }, .05).fromTo(st, { bump: 1 }, { bump: 0, duration: 1.1, ease: 'power2.out' }, .05).to(st, { path: 1, duration: 1.05, ease: 'power1.inOut' }, .6).to(st, { glide: 1, duration: .3 }, 1.5).to(st, { glide: 0, duration: .5 }, 3.4)
       .add(() => step(2), 1.5).to(st, { hot: 1, duration: .4 }, 1.45).fromTo(st, { star: 0 }, { star: 1, duration: 2.3, ease: 'power2.inOut' }, 1.5).to(st, { write: 1, duration: 2.1, ease: 'power1.inOut' }, 1.6).to(st, { hot: .2, duration: .7 }, 3.6)
       .to(st, { pen: 1, duration: .9, ease: 'power3.out' }, 3.45).add(() => step(3), 3.7).add(() => mode('review'), 3.95);
   }
@@ -107,28 +107,27 @@ export function hero(box, reduce){
   }
 
   function draw(ms){
-    const t = ms / 1000, k = reduce ? 1 : st.in, f = flows[now_], n = f.n, w = f.piece.w, h = f.piece.h, idle = reduce ? 0 : 1, a = smooth(k * 1.4), b = smooth(k * 2 - 1);
-    st.yaw += (tx - st.yaw) * .06; st.tilt += (ty - st.tilt) * .06;
-    all.position.y = Math.sin(t * .9) * .045 * idle;
-    desk.rotation.set(-.08 + st.tilt * .07, -.42 + st.yaw * .16 - (1 - a) * 1.5, .03 + Math.sin(t * .6) * .008 * idle); desk.scale.setScalar(.6 + .4 * a + st.bump * (st.bump < 0 ? .025 : 0)); desk.position.y = -.1 - (1 - a) * 2.4;
+    const t = ms / 1000, k = reduce ? 1 : st.in, f = flows[now_], n = f.n, w = f.piece.w, h = f.piece.h, a = smooth(k * 1.4), b = smooth(k * 2 - 1);
+    desk.rotation.set(-.08, -.42 - (1 - a) * 1.5, .03); desk.scale.setScalar(.6 + .4 * a + st.bump * (st.bump < 0 ? .025 : 0)); desk.position.y = -.1 - (1 - a) * 2.4;
     flip.rotation.y = st.turn + st.drag;
     f.piece.write(st.write);
-    f.src.position.set(-2.9, 1.42 + Math.sin(t * 1.3) * .06 * idle, .95); f.src.scale.setScalar(Math.max(.001, (.74 + Math.max(0, st.bump) * .08) * st.src * b)); f.src.rotation.set(st.tilt * .12, st.yaw * .3, 0); f.act(st.play);
+    f.src.position.set(-2.9, 1.42, .95); f.src.scale.setScalar(Math.max(.001, (.74 + Math.max(0, st.bump) * .08) * st.src * b)); f.act(st.play);
     /* the star rests at the top corner and runs down the edge while it writes */
-    const wr = st.write > 0 && st.write < 1 ? Math.sin(st.write * PI) : 0, sy = mix(h / 2 - .1, mix(h / 2, -h / 2, st.write), clamp(wr * 1.6)), sx = w / 2 + .12 + Math.sin(t * 1.1) * .03 * idle;
-    star.position.set(sx, sy + Math.sin(t * 1.5) * .04 * idle, .85); star.scale.setScalar((.8 + st.hot * .1) * Math.max(.001, b)); star.rotation.set(0, .42 + Math.sin(t * .6) * .3 * idle + st.star * PI * 4, 0);
+    const wr = st.write > 0 && st.write < 1 ? Math.sin(st.write * PI) : 0, sy = mix(h / 2 - .1, mix(h / 2, -h / 2, st.write), clamp(wr * 1.6)), sx = w / 2 + .12;
+    star.position.set(sx, sy, .85); star.scale.setScalar((.8 + st.hot * .1) * Math.max(.001, b)); star.rotation.set(0, st.star * PI * 4, 0);
     halo.position.set(sx, star.position.y, .3); halo.material.opacity = (.42 + st.hot * .4) * b; scan.position.set(0, mix(h / 2, -h / 2, st.write), .5); scan.scale.set(w * 1.35, .8, 1); scan.material.opacity = clamp(wr * 3) * .75;
     /* the slip, the pen and the seal sit on the lower edge of whatever piece is up */
     slip.position.set(-w / 2 + (n === 'Content' ? 1.2 : 1.35), -h / 2 + (n === 'Content' ? 0 : .22), .42); sig.visible = st.sig > .005; sig.geometry.setDrawRange(0, Math.floor(sigN * st.sig / 3) * 3);
-    pen.visible = st.pen > .002; sigC.getPoint(st.sig, v); const up = 1 - st.pen; pen.position.set(v.x + up * 1.5 + (st.sig > 0 && st.sig < 1 ? 0 : .02), v.y + up * 1.1 + (1 - Math.min(1, st.sig * 30)) * .05 + Math.sin(t * 2) * .02 * idle, v.z + .02 + up * 1.6); pen.rotation.set(.6, .1, -.98 - up * .3); pen.scale.setScalar(clamp(st.pen * 2, .001));
+    pen.visible = st.pen > .002; sigC.getPoint(st.sig, v); const up = 1 - st.pen; pen.position.set(v.x + up * 1.5 + (st.sig > 0 && st.sig < 1 ? 0 : .02), v.y + up * 1.1 + (1 - Math.min(1, st.sig * 30)) * .05, v.z + .02 + up * 1.6); pen.rotation.set(.6, .1, -.98 - up * .3); pen.scale.setScalar(clamp(st.pen * 2, .001));
     const s = st.seal; seal.visible = s > .01; seal.position.set(w / 2 - .55, -h / 2 + .55, .46 + (1 - s) * 2.2); seal.scale.setScalar(.72 * (1 + (1 - s) * .9) * clamp(s * 4, .001)); seal.rotation.set(0, 0, (1 - s) * -1.1);
     ring.position.set(seal.position.x, seal.position.y, .62); ring.scale.setScalar(1 + st.burst * 2.6); ring.material.opacity = (1 - st.burst) * .8;
-    U.p.value = st.path; U.t.value = t; U.o.value = b * st.lit;
+    U.p.value = st.path; U.run.value = st.glide; U.t.value = t; U.o.value = b * st.lit;
     /* labels: each beside its own object, kept inside the picture */
     all.updateMatrixWorld(true); const off = canvas.offsetLeft, full = canvas.parentNode.clientWidth, show = b * clamp(st.words);
     li.forEach((e, i) => {
+      if(i === 2){ e.style.opacity = show.toFixed(2); e.style.visibility = show > .02 ? 'visible' : 'hidden'; return; }
       if(i === 0) v.set(-2.75, .3, .95).applyMatrix4(all.matrixWorld); else if(i === 1) v.set(.75, 4.02, 0).applyMatrix4(all.matrixWorld);
-      else if(i === 2) v.set(.12, small ? -3.74 : -3.56, .4).applyMatrix4(all.matrixWorld); else v.set(3.1, -h / 2 + 1.55, .4).applyMatrix4(all.matrixWorld);
+      else v.set(3.1, -h / 2 + 1.55, .4).applyMatrix4(all.matrixWorld);
       v.project(cam); let x = (v.x + 1) / 2 * W + off; const y = (1 - v.y) / 2 * H + canvas.offsetTop; x = Math.min(full - half[i], Math.max(half[i], x));
       e.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; e.style.opacity = show.toFixed(2); e.style.visibility = show > .02 ? 'visible' : 'hidden';
     });
@@ -138,16 +137,16 @@ export function hero(box, reduce){
     raf = 0; if(!on) return;
     const dt = Math.min(60, now - last || 16); last = now;
     /* step the sharpness down if this device can't keep up */
-    if(dt > 21) slow++; else slow = Math.max(0, slow - .5); if(slow > 30 && dpr > 1){ dpr = Math.max(1, dpr - .3); slow = 0; size(); }
-    draw(now); raf = requestAnimationFrame(tick);
+    if(dt > 21 && rest < 4) slow++; else slow = Math.max(0, slow - .5); if(slow > 30 && dpr > 1){ dpr = Math.max(1, dpr - .3); slow = 0; size(); }
+    if([tl, sw, intro].some(x => x && x.isActive()) || drag || gs.isTweening(st)) rest = 0; else rest++;
+    if(rest < 4) draw(now); raf = requestAnimationFrame(tick);
   }
-  function run(q){ q = q && !document.hidden; if(q === on) return; on = q; [tl, sw, intro].forEach(x => x && x.paused(!on)); if(on && !reduce){ last = 0; raf = requestAnimationFrame(tick); } else if(raf){ cancelAnimationFrame(raf); raf = 0; } }
+  function run(q){ q = q && !document.hidden; if(q === on) return; on = q; [tl, sw, intro].forEach(x => x && x.paused(!on)); if(on && !reduce){ last = rest = 0; raf = requestAnimationFrame(tick); } else if(raf){ cancelAnimationFrame(raf); raf = 0; } }
 
-  /* pointer: lean on move, swipe sideways for the next piece, press the piece to use it. Vertical swipes still scroll the page. */
+  /* pointer: nothing leans or drifts on its own; swipe sideways for the next piece, press the piece to use it. Vertical swipes still scroll the page. */
   const ray = new T.Raycaster(), m2 = new T.Vector2();
   const hit = e => { const b = canvas.getBoundingClientRect(); m2.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(m2, cam); return ray.intersectObjects([flows[now_].piece.g, slip], true).length > 0; };
   const can = e => (phase === 'review' || phase === 'done') && hit(e);
-  if(!reduce) box.closest('section').addEventListener('pointermove', e => { if(e.pointerType === 'touch') return; tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   canvas.addEventListener('pointerdown', e => { if(sw && sw.isActive()) return; drag = { x: e.clientX, moved: false, dx: 0 }; canvas.setPointerCapture(e.pointerId); box.classList.add('is-drag'); });
   canvas.addEventListener('pointermove', e => {
     if(!drag){ if(e.pointerType !== 'touch') canvas.style.cursor = can(e) ? 'pointer' : 'grab'; return; }
