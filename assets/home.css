@@ -440,7 +440,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
   .wk__g{order:3;width:100%;margin:0}
   .wk__g button{flex:1 1 auto;padding:0 10px;font-size:13.5px}
 }
-@media (max-width:374px){.h3__j{padding:0 10px;font-size:13.5px}.nav .brand span,.dock .dots{display:none}}
+@media (max-width:374px){.h3__t{gap:0}.h3__j{padding:0 9px;font-size:13px}.nav .brand span,.dock .dots{display:none}}
 @media (max-height:700px) and (max-width:640px){.proof{display:none}}
 @media (prefers-reduced-motion:reduce){.ask>i:last-child,.drop__p.is-open{animation:none}.np,.pv,.pv__m>img,.scn{transition:none}.h3__ok{animation:none!important}.h3 *{transition:none!important}}
 @media (prefers-reduced-transparency:reduce){.nst,.way,.fl,.say,.rdy,.ask,.rec,.tabs a,.h3__s,.h3__t{background:#12142A;-webkit-backdrop-filter:none;backdrop-filter:none}}
