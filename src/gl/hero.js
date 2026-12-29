@@ -10,6 +10,8 @@ const MODELS = { Reporting: ['chart', 'deck'], Campaigns: ['brief', 'horn'], Con
 
 /* light is added to the picture without making the canvas itself opaque */
 const ADD = { transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.SrcAlphaFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor };
+/* light that also has to show outside the models, over the page itself */
+const LIT = { ...ADD, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor };
 const PI = Math.PI, R = 2.06, TOP = 2.95, SIDE = 1.72;
 const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
@@ -82,13 +84,13 @@ export function hero(box, reduce){
   const curve = p => new T.CatmullRomCurve3(p.map(q => new T.Vector3(...q)), false, 'centripetal');
   const paths = [
     curve([[-2.45, 1.7, .3], [-3.05, 2.15, .6], [-3.28, 2.9, .7], [-2.85, 3.6, .7], [-1.9, 3.98, .5], [-1.02, 4.04, .2]]),
-    curve([[.5, 3.72, .3], [.95, 3.5, 1.6], [1.1, 3.1, 2.7], [1.0, 2.4, 3.05], [.76, 1.7, 3.1], [.5, 1.06, 3.0]]),
-    curve([[.62, 1.1, 3.0], [1.05, 1.52, 2.8], [1.6, 1.72, 2.1], [2.0, 1.62, 1.2], [2.08, 1.3, .5]])
+    curve([[.5, 3.72, .3], [.95, 3.5, 1.6], [1.1, 3.1, 2.7], [1.0, 2.4, 3.05], [.7, 1.7, 3.1], [.36, 1.02, 3.0]]),
+    curve([[.5, 1.1, 3.0], [1.05, 1.52, 2.8], [1.6, 1.72, 2.1], [2.0, 1.62, 1.2], [2.08, 1.3, .5]])
   ].map(c => {
     const u = { p: { value: 0 }, o: { value: 0 }, t: { value: 0 }, run: { value: 0 }, w: { value: 0 } }, vs = 'varying vec2 u; varying vec3 n, v; void main(){ u = uv; vec4 q = modelViewMatrix * vec4(position, 1.); v = normalize(-q.xyz); n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * q; }';
-    const fs = 'uniform float p, o, t, run, w; varying vec2 u; varying vec3 n, v; void main(){ float f = pow(abs(dot(normalize(n), normalize(v))), mix(.5, 2.4, w)); float on = 1. - smoothstep(p - .015, p + .002, u.x); float wave = pow(.5 + .5 * sin((u.x * 2.2 - t * .55) * 6.2832), 14.) * run; float head = exp(-pow((u.x - p) * 16., 2.)) * step(.004, p) * step(p, .996); vec3 c = mix(vec3(.56, .36, 1.), vec3(.16, .86, 1.), u.x); float k = mix(.2 + on * (.72 + wave * .9) + head * 1.4, on * (.2 + wave * .34) + head * .7, w); gl_FragColor = vec4(mix(c, vec3(1.), clamp(head * .7 + wave * on * .45, 0., 1.) * (1. - w)) * k * f * o, 1.); }';
-    [[.024, 0], [.13, 1]].forEach(([q, w]) => { const m = new T.Mesh(new T.TubeGeometry(c, 90, q, 12, false), new T.ShaderMaterial({ ...ADD, uniforms: { ...u, w: { value: w } }, vertexShader: vs, fragmentShader: fs })); m.renderOrder = 4; table.add(m); });
-    const head = glow('#a9e6ff', .62, 0, table); head.renderOrder = 5; return { c, u, p: 0, head };
+    const fs = 'uniform float p, o, t, run, w; varying vec2 u; varying vec3 n, v; void main(){ float f = pow(abs(dot(normalize(n), normalize(v))), mix(.5, 2.4, w)); float on = 1. - smoothstep(p - .015, p + .002, u.x); float wave = pow(.5 + .5 * sin((u.x * 2.2 - t * .55) * 6.2832), 14.) * run; float head = exp(-pow((u.x - p) * 16., 2.)) * step(.004, p) * step(p, .996); vec3 c = mix(vec3(.56, .36, 1.), vec3(.16, .86, 1.), u.x); float k = mix(.2 + on * (.72 + wave * .9) + head * 1.4, on * (.2 + wave * .34) + head * .7, w); vec3 q = min(mix(c, vec3(1.), clamp(head * .7 + wave * on * .45, 0., 1.) * (1. - w)) * k * f * o, vec3(1.)); gl_FragColor = vec4(q, max(q.r, max(q.g, q.b))); }';
+    [[.024, 0], [.13, 1]].forEach(([q, w]) => { const m = new T.Mesh(new T.TubeGeometry(c, 90, q, 12, false), new T.ShaderMaterial({ ...LIT, blendSrc: T.OneFactor, uniforms: { ...u, w: { value: w } }, vertexShader: vs, fragmentShader: fs })); m.renderOrder = 4; table.add(m); });
+    const head = glow('#a9e6ff', .62, 0, table); Object.assign(head.material, LIT); head.renderOrder = 5; return { c, u, p: 0, head };
   });
 
   /* sparks of light falling from the layer onto the place in use */
@@ -144,7 +146,7 @@ export function hero(box, reduce){
       .add(() => step(4), .7).fromTo(paths[2], { p: 0 }, { p: 1, duration: 1.05, ease: 'power1.inOut' }, .7).to(st, { ride: 2, duration: 1.05, ease: 'power1.inOut' }, .7); lift(2, 1.1);
     tl.add(() => { draft.visible = false; f.ghost.visible = false; f.out.g.visible = true; f.out.k = .01; f.out.play = 0; }, 1.7)
       .to(f.out, { k: 1, duration: .9, ease: 'back.out(1.7)' }, 1.71).to(f.out, { play: 1, duration: 1.2, ease: 'none' }, 1.75).fromTo(spots[2], { bump: 0 }, { bump: 1, duration: .15 }, 1.7).to(spots[2], { bump: 0, duration: 1, ease: 'power2.out' }, 1.86)
-      .add(() => { step(5); mode('done'); }, 2.6);
+      .to(st, { path: .6, duration: .9 }, 2.4).add(() => { step(5); mode('done'); }, 2.6);
   }
   const press = () => { heard = true; if(phase === 'review') approve(); else if(phase === 'done') play(); };
 
@@ -185,7 +187,7 @@ export function hero(box, reduce){
     all.updateMatrixWorld(true); const off = canvas.offsetLeft, full = canvas.parentNode.clientWidth, show = lk * st.words;
     li.forEach((e, i) => {
       if(i === 1) v.set(0, layer.position.y + SY + 1.62, 0).applyMatrix4(all.matrixWorld);
-      else { const s = spots[i === 0 ? 0 : i - 1]; s.p.localToWorld(v.set(0, .02, 0)); v.z += i === 2 ? .8 : .95; }
+      else { const s = spots[i === 0 ? 0 : i - 1]; s.p.localToWorld(v.set(0, .02, 0)); v.z += i === 2 ? .8 : .95; v.x += i === 0 ? -.22 : i === 3 ? .22 : 0; }
       v.project(cam); let x = (v.x + 1) / 2 * W + off; const y = (1 - v.y) / 2 * H + canvas.offsetTop; x = Math.min(full - half[i], Math.max(half[i], x));
       e.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; e.style.opacity = show.toFixed(2); e.style.visibility = show > .02 ? 'visible' : 'hidden';
     });
