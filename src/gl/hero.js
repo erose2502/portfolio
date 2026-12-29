@@ -72,8 +72,8 @@ export function hero(box, reduce){
   function size(){
     W = canvas.clientWidth; H = canvas.clientHeight; if(!W) return;
     r.setPixelRatio(dpr); r.setSize(W, H, false); cam.aspect = W / H;
-    const f = Math.tan(cam.fov * PI / 360), d = Math.max(8.95 / (2 * f), 8.05 / (2 * f * cam.aspect));
-    cam.position.set(0, 1.66 + d * .4, d * .917); cam.lookAt(0, 1.66, 0); cam.updateProjectionMatrix();
+    const f = Math.tan(cam.fov * PI / 360), d = Math.max(9.35 / (2 * f), 8.05 / (2 * f * cam.aspect));
+    cam.position.set(0, 1.78 + d * .4, d * .917); cam.lookAt(0, 1.78, 0); cam.updateProjectionMatrix();
   }
   function setFront(i, quiet){
     if(i === front && !quiet) return; front = i;
