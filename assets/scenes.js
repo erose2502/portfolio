@@ -89,7 +89,7 @@
     if(rows.length) tl.fromTo(rows, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .9, ease: E, stagger: .06, clearProps: 'transform,opacity,visibility' }, .35);
     var st = $('.nst', sec);
     if(st) tl.fromTo(st, { autoAlpha: 0, y: 60, scale: .94, rotationX: 14, transformPerspective: 1600, transformOrigin: '50% 100%' }, { autoAlpha: 1, y: 0, scale: 1, rotationX: 0, duration: 1.4, ease: E }, .1);
-    var sp = $$('.steps li', sec); sp.forEach(function(x, i){ tl.call(turn, [x], .4 + i * .18); });
+    var sp = $$('.how li', sec); sp.forEach(function(x, i){ tl.call(turn, [x], .4 + i * .18); });
     var gone = false;
     new IntersectionObserver(function(es, o){ if(es[es.length - 1].isIntersecting && !gone){ gone = true; o.disconnect(); tl.play(); } }, { rootMargin: '0px 0px -28% 0px' }).observe(sec);
   }
@@ -99,7 +99,7 @@
   function sink(){
     if(innerWidth < 1021) return;
     pan.forEach(function(o){
-      var h = o.s.offsetHeight, p = Math.max(0, Math.min(1, (scrollY - o.s.offsetTop - (h - innerHeight)) / innerHeight));
+      var h = Math.max(o.s.offsetHeight, innerHeight), p = Math.max(0, Math.min(1, (scrollY - o.s.offsetTop - (h - innerHeight)) / innerHeight));
       if(p >= .999) p = 0;
       if(p === o.p) return; o.p = p;
       if(p) g.set(o.el, { y: p * innerHeight * .26, scale: 1 - p * .07, opacity: 1 - p * 1.05 }); else g.set(o.el, { clearProps: 'transform,opacity' });

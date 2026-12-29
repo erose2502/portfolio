@@ -48,7 +48,7 @@ export function hero(box, reduce){
 
   /* the layer: the newest AI */
   const fancy = !small, SY = 1.02;
-  const lens = fancy ? rim(new T.MeshPhysicalMaterial({ color: '#8b93e0', roughness: .05, metalness: 0, transmission: 1, thickness: .5, ior: 1.34, attenuationColor: new T.Color('#6a5cff'), attenuationDistance: 6, specularIntensity: .5, envMapIntensity: .16, dispersion: 3 }), '#7a6bff', 2.4, true) : L.glass;
+  const lens = fancy ? rim(new T.MeshPhysicalMaterial({ color: '#6f78cc', roughness: .05, metalness: 0, transmission: 1, thickness: .5, ior: 1.34, attenuationColor: new T.Color('#6a5cff'), attenuationDistance: 6, specularIntensity: .5, envMapIntensity: .16, dispersion: 3 }), '#8f7dff', 5.2, true) : L.glass;
   const disc = mesh(G.turn([[1.0, -.1], [1.06, -.17], [2.42, -.17], [2.56, -.12], [2.6, 0], [2.56, .12], [2.42, .17], [1.06, .17], [1.0, .1], [1.0, -.1]], 144), lens, 0, 0, 0, layer);
   const e1 = mesh(G.ring(2.6, .026, PI * 2, 160), 'gloss', 0, 0, 0, layer), e2 = mesh(G.ring(1.0, .024, PI * 2, 120), 'gloss', 0, 0, 0, layer); e1.rotation.x = e2.rotation.x = PI / 2;
   const star = mesh(G.star(1.12, .36, 2.9, 260, 64), 'gloss', 0, SY, 0, layer), gy = mesh(G.ring(1.34, .016, PI * 2, 128), 'pale', 0, SY, 0, layer), halo = glow('#6a5cff', 4.6, .55, layer), halo2 = glow('#36dcff', 2, .3, layer); halo.position.set(0, SY, -.6); halo2.position.set(.4, SY - .3, -.4);
@@ -68,8 +68,8 @@ export function hero(box, reduce){
   function size(){
     W = canvas.clientWidth; H = canvas.clientHeight; if(!W) return;
     r.setPixelRatio(dpr); r.setSize(W, H, false); cam.aspect = W / H;
-    const f = Math.tan(cam.fov * PI / 360), d = Math.max(7.25 / (2 * f), 7.4 / (2 * f * cam.aspect));
-    cam.position.set(0, 1.72 + d * .4, d * .917); cam.lookAt(0, 1.72, 0); cam.updateProjectionMatrix();
+    const f = Math.tan(cam.fov * PI / 360), d = Math.max(7.6 / (2 * f), 7.4 / (2 * f * cam.aspect));
+    cam.position.set(0, 1.3 + d * .4, d * .917); cam.lookAt(0, 1.3, 0); cam.updateProjectionMatrix();
   }
   function setFront(i, quiet){
     if(i === front && !quiet) return; front = i;

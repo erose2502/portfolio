@@ -13,14 +13,14 @@ export function make(name, L){
   let act = () => {};
   const K = {
     horn(){
-      const h = grp(-.1, .02); h.rotation.set(.12, -.72, .2);
+      const h = grp(-.24, .02); h.rotation.set(.12, -.5, .2);
       const a = grp(0, 0, 0, h); a.rotation.z = -PI / 2;
       add(G.turn([[.24, -.62], [.27, -.5], [.31, -.1], [.45, .3], [.72, .6], [.8, .68], [.77, .74], [.68, .68]]), 'gloss', 0, 0, 0, 0, 0, 0, a);
       add(G.turn([[.7, .69], [.42, .34], [.2, .05], [0, .02]]), 'gloss', 0, 0, 0, 0, 0, 0, a);
       add(G.ball(.2), 'pale', 0, .3, 0, 0, 0, 0, a);
       add(G.box(.52, .74, .74, .24), 'pale', -.78, 0, 0, 0, 0, 0, h);
       add(G.pill(.13, .42), 'gloss', -.52, -.55, 0, 0, 0, .3, h);
-      const w = [.42, .68].map((r, i) => add(G.ring(r, .06, 1.5, 32), 'pale', .78, 0, 0, 0, 0, -.75, h));
+      const w = [.42, .68].map((r, i) => add(G.ring(r, .06, 1.5, 32), 'pale', .98, 0, 0, 0, 0, -.75, h));
       act = p => w.forEach((o, i) => { const k = pop(seg(p, .15 + i * .2, .65 + i * .2)); o.scale.setScalar(.4 + .6 * k); o.visible = k > .02; });
     },
     image(){
@@ -37,8 +37,8 @@ export function make(name, L){
       act(1);
     },
     crm(){
-      add(G.ball(.44), 'gloss', -.22, .48, 0); add(G.turn([[0, -.44], [.66, -.44], [.76, -.38], [.8, -.26], [.76, -.02], [.6, .22], [.36, .36], [0, .42]]), 'gloss', -.22, -.52, 0).scale.z = .62;
-      const b = grp(.62, .62, .42); add(G.box(1, .7, .34, .28), 'pale', 0, 0, 0, 0, 0, 0, b); add(G.ball(.13), 'pale', -.34, -.34, 0, 0, 0, 0, b);
+      add(G.ball(.46), 'gloss', -.3, .42, 0); add(G.turn([[0, -.44], [.66, -.44], [.76, -.38], [.8, -.26], [.76, -.02], [.6, .22], [.36, .36], [0, .42]]), 'gloss', -.3, -.5, 0).scale.z = .62;
+      const b = grp(.7, .74, .34); add(G.box(.92, .64, .32, .26), 'pale', 0, 0, 0, 0, 0, 0, b); add(G.ball(.13), 'pale', -.34, -.34, 0, 0, 0, 0, b);
       const d = [-.24, 0, .24].map(x => add(G.ball(.075), 'ink', x, 0, .18, 0, 0, 0, b));
       act = p => { b.scale.setScalar(Math.max(.01, pop(seg(p, 0, .5)))); d.forEach((o, i) => o.position.y = Math.sin(seg(p, .4 + i * .1, .8 + i * .1) * PI) * .13); };
     },
