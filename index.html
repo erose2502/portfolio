@@ -751,15 +751,8 @@ cards.forEach(function(c,i){
 function go(i, instant){
   i = Math.max(0, Math.min(cards.length-1, i));
   var c = cards[i];
-  if(slide) slide.kill();
-  free(true);
-  if(instant || reduce || !window.gsap){ track.scrollLeft = c.offsetLeft; requestAnimationFrame(function(){ track.scrollLeft = c.offsetLeft; free(false); }); return; }
-  slide = gsap.to(track, { scrollLeft: c.offsetLeft, duration: .75, ease: 'power3.inOut', onComplete: function(){ slide = null; free(false); } });
+  track.scrollTo({ left: c.offsetLeft, behavior: (instant||reduce) ? 'auto' : 'smooth' });
 }
-/* snapping is off while the strip moves by itself; a finger takes over at once */
-var slide = null;
-function free(on){ track.style.scrollSnapType = on ? 'none' : ''; track.style.scrollBehavior = on ? 'auto' : ''; }
-track.addEventListener('touchstart', function(){ if(slide){ slide.kill(); slide = null; free(false); } }, { passive: true });
 /* a card counts as "on" once the visitor has reached the services, so its
    entrance plays in front of them; its video only ever starts from its play button */
 function paint(){
