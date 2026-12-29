@@ -30,7 +30,7 @@ export function hero(box, reduce){
     const n = b.dataset.job, piece = K.P[n](), m = make(SOURCE[n], L), src = grp(0, 0, 0, all); piece.g.visible = src.visible = false; flip.add(piece.g); m.g.rotation.set(.08, .34, 0); src.add(m.g); m.g.traverse(q => { q.castShadow = true; });
     /* two sheets of dark glass behind it, the rest of the pile */
     if(n !== 'Content') [[.3, .14, -.42, -.035], [.56, .26, -.8, -.07]].forEach(([x, y, z, a]) => add(G.box(piece.w + .1, piece.h + .1, .14, .068), 'slab', x, y, z, piece.g, 0, 0, a));
-    return { piece, src, act: m.act, say: b.dataset.steps.split('|') };
+    return { n, piece, src, act: m.act, say: b.dataset.steps.split('|') };
   });
 
   /* the slip a person signs, their pen, and the seal */
@@ -107,7 +107,7 @@ export function hero(box, reduce){
   }
 
   function draw(ms){
-    const t = ms / 1000, k = reduce ? 1 : st.in, f = flows[now_], w = f.piece.w, h = f.piece.h, idle = reduce ? 0 : 1, a = smooth(k * 1.4), b = smooth(k * 2 - 1);
+    const t = ms / 1000, k = reduce ? 1 : st.in, f = flows[now_], n = f.n, w = f.piece.w, h = f.piece.h, idle = reduce ? 0 : 1, a = smooth(k * 1.4), b = smooth(k * 2 - 1);
     st.yaw += (tx - st.yaw) * .06; st.tilt += (ty - st.tilt) * .06;
     all.position.y = Math.sin(t * .9) * .045 * idle;
     desk.rotation.set(-.08 + st.tilt * .07, -.42 + st.yaw * .16 - (1 - a) * 1.5, .03 + Math.sin(t * .6) * .008 * idle); desk.scale.setScalar(.6 + .4 * a + st.bump * (st.bump < 0 ? .025 : 0)); desk.position.y = -.1 - (1 - a) * 2.4;
@@ -119,8 +119,8 @@ export function hero(box, reduce){
     star.position.set(sx, sy + Math.sin(t * 1.5) * .04 * idle, .85); star.scale.setScalar((.8 + st.hot * .1) * Math.max(.001, b)); star.rotation.set(0, .42 + Math.sin(t * .6) * .3 * idle + st.star * PI * 4, 0);
     halo.position.set(sx, star.position.y, .3); halo.material.opacity = (.42 + st.hot * .4) * b; scan.position.set(0, mix(h / 2, -h / 2, st.write), .5); scan.scale.set(w * 1.35, .8, 1); scan.material.opacity = clamp(wr * 3) * .75;
     /* the slip, the pen and the seal sit on the lower edge of whatever piece is up */
-    slip.position.set(-w / 2 + 1.35, -h / 2 + .22, .42); sig.visible = st.sig > .005; sig.geometry.setDrawRange(0, Math.floor(sigN * st.sig / 3) * 3);
-    pen.visible = st.pen > .002; sigC.getPoint(st.sig, v); const up = 1 - st.pen; pen.position.set(v.x + up * 1.5 + (st.sig > 0 && st.sig < 1 ? 0 : .02), v.y + up * 1.1 + (1 - Math.min(1, st.sig * 30)) * .05 + Math.sin(t * 2) * .02 * idle, v.z + .02 + up * 1.6); pen.rotation.set(.62, .1, -.72 - up * .5); pen.scale.setScalar(clamp(st.pen * 2, .001));
+    slip.position.set(-w / 2 + (n === 'Content' ? 1.2 : 1.35), -h / 2 + (n === 'Content' ? 0 : .22), .42); sig.visible = st.sig > .005; sig.geometry.setDrawRange(0, Math.floor(sigN * st.sig / 3) * 3);
+    pen.visible = st.pen > .002; sigC.getPoint(st.sig, v); const up = 1 - st.pen; pen.position.set(v.x + up * 1.5 + (st.sig > 0 && st.sig < 1 ? 0 : .02), v.y + up * 1.1 + (1 - Math.min(1, st.sig * 30)) * .05 + Math.sin(t * 2) * .02 * idle, v.z + .02 + up * 1.6); pen.rotation.set(.6, .1, -.98 - up * .3); pen.scale.setScalar(clamp(st.pen * 2, .001));
     const s = st.seal; seal.visible = s > .01; seal.position.set(w / 2 - .55, -h / 2 + .55, .46 + (1 - s) * 2.2); seal.scale.setScalar(.72 * (1 + (1 - s) * .9) * clamp(s * 4, .001)); seal.rotation.set(0, 0, (1 - s) * -1.1);
     ring.position.set(seal.position.x, seal.position.y, .62); ring.scale.setScalar(1 + st.burst * 2.6); ring.material.opacity = (1 - st.burst) * .8;
     U.p.value = st.path; U.t.value = t; U.o.value = b * st.lit;
