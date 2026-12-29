@@ -54,7 +54,7 @@
     tl.fromTo(a, { opacity: 0, scale: 1.45 }, { opacity: phone() ? .5 : .38, scale: 1.2, duration: 1.8, ease: 'power2.out', clearProps: 'opacity,transform' }, 0);
   }
 
-  /* 2. Agents: 3D swing-in, then a slight follow of the pointer */
+  /* 2. Agents: slides in from the right */
   function agents(s){
     var p = parts(s), tl = gsap.timeline();
     ambIn(tl, s);
