@@ -120,7 +120,7 @@ def prop(service, tools, title='Build your <em>proposal</em>', note='Pick what f
 # them here, then re-run this script.
 PART = ", and I'm a Plaith partner for paid social."
 MAIL = '<a class="ul" href="mailto:info@elijahrose.us">info@elijahrose.us</a>'
-WHO = ('Who am I working with?', "I'm Elijah Rose, a Gen AI developer in the United States. I built Kazi Orchestrate, Kazi Coder and Meguaz" + (PART if PLAITH_ON else '.') + " You work with me directly from the first call, and I reply within a day at " + MAIL + '.')
+WHO = ('Who am I working with?', "I'm Elijah Rose, a Gen AI developer in the United States. I built Kazi Orchestrate, Kazi Coder and Bell Live" + (PART if PLAITH_ON else '.') + " You work with me directly from the first call, and I reply within a day at " + MAIL + '.')
 ACCEPT = ('What happens when I accept?', 'Accepting sends me your proposal, and you get a copy by email. You then pay the upfront amount by invoice or secure card checkout, and work starts when it is paid. If the final scope differs from the live estimate, I confirm it with you first.')
 ACCEPT_PLAITH = ('What happens when I accept?', 'Accepting sends me your proposal and charges nothing on this page. Plaith bills the setup and the monthly plan, your ad budget goes straight to Meta, and I email your kickoff steps within one business day.')
 FAQ = {
@@ -159,7 +159,7 @@ FAQ = {
     ('Is it just you, and how much is AI?', 'Just me. I use AI coding agents to write and review code faster, and I read and test everything before it ships.'),
     ('Can a mobile app really be live in five weeks?', 'The build can. Apple and Google then review it on their own clock, usually a few days. The store accounts are opened in your name: Apple charges $99 a year and Google $25 once.'),
     ('What happens after launch?', 'Two weeks of fixes are included. After that I quote fixes and new features per piece, with no retainer.'),
-    ('What else have you built?', '<a class="ul" href="https://www.meguaz.com" target="_blank" rel="noopener">Meguaz</a>, a community for life abroad launching in 2027, <a class="ul" href="https://www.kazi-orchestrate.com" target="_blank" rel="noopener">Kazi Orchestrate</a>, the outreach agents on this site, and Kazi Coder, a coding agent for VS Code.'),
+    ('What else have you built?', '<a class="ul" href="https://bell-live.app" target="_blank" rel="noopener">Bell Live</a>, an app for live sales demos, <a class="ul" href="https://www.kazi-orchestrate.com" target="_blank" rel="noopener">Kazi Orchestrate</a>, the outreach agents on this site, and Kazi Coder, a coding agent for VS Code.'),
     ACCEPT,
   ],
 }
@@ -195,7 +195,7 @@ CONTACT = '''<div class="pend">
       </div>
       <div>
         <div class="abt"><img src="images/opt/avatar-face.webp" alt="Elijah Rose" width="64" height="64" loading="lazy" decoding="async">
-          <p><b>You work with me, not an account team.</b> I'm Elijah Rose, an AI marketing developer. I built Kazi Orchestrate, Kazi Coder and Meguaz''' + (PART if PLAITH_ON else '.') + '''</p></div>
+          <p><b>You work with me, not an account team.</b> I'm Elijah Rose, an AI marketing developer. I built Kazi Orchestrate, Kazi Coder and Bell Live''' + (PART if PLAITH_ON else '.') + '''</p></div>
         <dl class="dl">
           <a href="mailto:info@elijahrose.us"><dt>Email</dt><dd>info@elijahrose.us</dd></a>
           <a href="https://www.linkedin.com/in/elijah-rogito" target="_blank" rel="noopener"><dt>LinkedIn</dt><dd>elijah-rogito</dd></a>
@@ -363,10 +363,10 @@ build_head = f'''<section class="psec wrap shead">
     {BACK}
     <span class="tag">AI product build</span>
     <h2 class="h2" style="margin-top:14px"><img class="ttl__ic ttl__ic--av" src="images/opt/avatar-face.webp" alt="" width="88" height="88">Idea to<br><em>live product</em></h2>
-    <p class="lede">I design and build production-grade AI apps: tested on every screen size, secure by default and ready to launch. Meguaz, my community for life abroad, was built this way.</p>
-    <div class="shead__cta"><a class="btn btn--sig" href="#proposal">Build my proposal {ARR}</a><a class="btn btn--line" href="https://www.meguaz.com" target="_blank" rel="noopener">See Meguaz</a><a class="btn btn--line" href="https://www.facebook.com/profile.php?id=61593183039260" target="_blank" rel="noopener"><img src="/images/brands/facebook.svg" alt="" width="16" height="16">Meguaz on Facebook</a></div>
+    <p class="lede">I design and build production-grade AI apps: tested on every screen size, secure by default and ready to launch.</p>
+    <div class="shead__cta"><a class="btn btn--sig" href="#proposal">Build my proposal {ARR}</a><a class="btn btn--line" href="https://bell-live.app" target="_blank" rel="noopener">See Bell Live</a><a class="btn btn--line" href="https://www.kazi-orchestrate.com" target="_blank" rel="noopener">See Kazi</a></div>
   </div>
-  <div class="shead__vid"><video src="media/promo/build2-d.mp4" data-m="media/promo/build2-m.mp4" poster="media/promo/build2-d.jpg" data-pm="media/promo/build2-m.jpg" muted loop playsinline autoplay preload="metadata" aria-label="How Elijah builds AI products: six shipped apps, the stack, the process, priorities and working style"></video></div>
+  <div class="shead__vid"><video src="media/promo/build3-d.mp4" data-m="media/promo/build3-m.mp4" poster="media/promo/build3-d.jpg" data-pm="media/promo/build3-m.jpg" muted loop playsinline autoplay preload="metadata" aria-label="How Elijah builds AI products: the stack, the process, priorities and working style"></video></div>
 </section>'''
 (R / 'build.html').write_text(page('build', 'AI Product Builds | Elijah Rose',
     'Elijah Rose designs and builds production-grade AI apps. Scope it, see the estimate, build your proposal, start today.',

@@ -211,15 +211,31 @@
     card.addEventListener('pointermove', function(e){ var r = card.getBoundingClientRect(); card.style.setProperty('--mx', (e.clientX - r.left) / r.width * 100 + '%'); card.style.setProperty('--my', (e.clientY - r.top) / r.height * 100 + '%'); });
   });
 
+  /* ── custom AI apps: the note, then its wireframe, then the working tool, in step with the flow under it ── */
+  function grow(tl, a, gap){
+    var k = $$('.app__k', a), o = $$('.o', a), c = $$('.c', a), D = .5 + gap, B = D + gap, L = B + gap, live = $('.app__hd em', a), ok = $('.app__ok', a);
+    var tall = getComputedStyle($('.app__ln', a)).height !== '2.5px', from = tall ? { scaleY: 0 } : { scaleX: 0 }, to = tall ? { scaleY: 1, duration: .5, ease: 'power2.inOut' } : { scaleX: 1, duration: .5, ease: 'power2.inOut' };
+    tl.set(c, { autoAlpha: 0 }, 0).set(k, { backgroundColor: 'rgba(150,164,255,0)' }, 0).set(live, { autoAlpha: 0, scale: .7 }, 0)
+      .fromTo($('.app__note', a), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .7, ease: E }, .4)
+      .fromTo($('.app__w', a), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .8, ease: E }, D)
+      .fromTo($('.app__ln', a), from, to, D - .4)
+      .fromTo(o, { opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)', duration: .6, ease: 'power2.inOut', stagger: .12 }, D + .25)
+      .to(o, { opacity: 0, duration: .35, stagger: .14 }, B + .1).to(k.slice(1), { backgroundColor: 'rgba(150,164,255,.1)', duration: .4, stagger: .14 }, B + .24)
+      .to(c, { autoAlpha: 1, duration: .45, stagger: .14 }, B + .1)
+      .fromTo($$('.app__bars i', a), { scaleY: 0 }, { scaleY: 1, duration: .7, ease: E, stagger: .07 }, B + .7)
+      .to(live, { autoAlpha: 1, scale: 1, duration: .5, ease: 'back.out(2)' }, L + .1).to(ok, { scale: .93, duration: .13, yoyo: true, repeat: 1 }, L + .6);
+  }
+
   /* ── the flow under each service video: work passes from step to step ── */
   $$('.fl').forEach(function(f){
-    var li = $$('li', f), svc = f.closest('.svc'), tl = null;
+    var li = $$('li', f), svc = f.closest('.svc'), app = $('.app', f.parentNode), gap = app ? 1.9 : .95, tl = null;
     function run(){
       if(!tl){
-        tl = g.timeline({ repeat: -1, repeatDelay: 1.4 });
+        tl = g.timeline({ repeat: -1, repeatDelay: app ? 3.4 : 1.4 });
+        if(app) grow(tl, app, gap);
         tl.set(li, { '--on': 0, '--go': 0 }, 0);
         li.forEach(function(x, i){
-          var t = .5 + i * .95;
+          var t = .5 + i * gap;
           tl.to(x, { '--on': 1, duration: .4, ease: 'power2.out' }, t).fromTo($('.gt', x), { y: 0, scale: 1 }, { y: -6, scale: 1.08, duration: .35, yoyo: true, repeat: 1, ease: 'power2.out' }, t);
           draw(tl, x, t, .7); if(i < li.length - 1) tl.to(x, { '--go': 1, duration: .6, ease: 'power2.inOut' }, t + .4);
         });
@@ -227,6 +243,7 @@
       tl.play();
     }
     function sync(){ svc.classList.contains('on') ? run() : tl && tl.pause(); }
+    if(app){ run(); tl.pause(.01); }   /* no finished picture flashing by before it starts */
     new MutationObserver(sync).observe(svc, { attributes: true, attributeFilter: ['class'] }); sync();
     seen(f, sync, function(){ if(tl) tl.pause(); }, .1);
   });
