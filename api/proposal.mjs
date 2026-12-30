@@ -22,7 +22,7 @@ const SENDER = 'https://api.sender.net/v2';
 /* the ER logo and name at the top of every email (the image is served by this site) */
 const BRAND = '<table role="presentation" style="border-collapse:collapse;margin:0 0 22px"><tr>' +
   '<td style="padding:0 12px 0 0"><img src="https://www.elijahrose.us/images/email-logo.png" width="44" height="44" alt="Elijah Rose" style="display:block;border-radius:50%;border:1px solid #e6e6e2"></td>' +
-  '<td style="font-size:15px;line-height:1.3;color:#111;font-weight:600">Elijah Rose<br><span style="font-weight:400;font-size:13px;color:#888">AI Marketing Developer</span></td></tr></table>';
+  '<td style="font-size:15px;line-height:1.3;color:#111;font-weight:600">Elijah Rose<br><span style="font-weight:400;font-size:13px;color:#888">Gen AI Developer</span></td></tr></table>';
 const RATE = { windowMs: 60 * 60 * 1000, max: 6 };
 const PER_EMAIL = { windowMs: 24 * 60 * 60 * 1000, max: 4 };
 const hits = new Map(), sentTo = new Map();
@@ -113,13 +113,13 @@ async function send(email, name, company, service, q, accepted, origin){
       (steps.length ? '<p style="margin:20px 0 4px;font-weight:600;color:#111">What happens next</p><ol style="margin:0;padding-left:20px;color:#555">' + steps.map(s => '<li style="margin:4px 0">' + esc(s) + '</li>').join('') + '</ol>' : '') +
       '<p style="margin:24px 0"><a href="' + esc(link) + '" style="display:inline-block;background:#1B3BFF;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px">Open this proposal</a>' +
         ' &nbsp; <a href="' + CAL + '" style="color:#1B3BFF">or book a call</a></p>' +
-      '<p style="margin:0;color:#555">Questions? Just reply to this email.<br>Elijah Rose<br><span style="color:#888">AI Marketing Developer</span></p>' +
+      '<p style="margin:0;color:#555">Questions? Just reply to this email.<br>Elijah Rose<br><span style="color:#888">Gen AI Developer</span></p>' +
       '<p style="margin:28px 0 0;font-size:11px;color:#999">You are getting this because you built a proposal on elijahrose.us. The amounts are an estimate until I confirm the final proposal.</p>' +
     '</div>';
   const text = intro + '\n\n' + q.name + '\n' + q.lines.map(l => '- ' + l[0] + ': ' + usd(l[1]) + per).join('\n') +
     '\nUpfront (' + q.upfrontLabel + '): ' + usd(q.upfront) + '\n' + second[0] + ': ' + second[1] + '\n\n' + pay + '\n\n' +
     (steps.length ? 'What happens next:\n' + steps.map((s, i) => (i + 1) + '. ' + s).join('\n') + '\n\n' : '') +
-    'Open this proposal: ' + link + '\nBook a call: ' + CAL + '\nOr just reply to this email.\n\nElijah Rose\nAI Marketing Developer';
+    'Open this proposal: ' + link + '\nBook a call: ' + CAL + '\nOr just reply to this email.\n\nElijah Rose\nGen AI Developer';
 
   const r = await fetch(SENDER + '/message/send', {
     method: 'POST',

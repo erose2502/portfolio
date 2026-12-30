@@ -195,7 +195,7 @@ CONTACT = '''<div class="pend">
       </div>
       <div>
         <div class="abt"><img src="images/opt/avatar-face.webp" alt="Elijah Rose" width="64" height="64" loading="lazy" decoding="async">
-          <p><b>You work with me, not an account team.</b> I'm Elijah Rose, an AI marketing developer. I built Kazi Orchestrate, Kazi Coder and Bell Live''' + (PART if PLAITH_ON else '.') + '''</p></div>
+          <p><b>You work with me, not an account team.</b> I'm Elijah Rose, a Gen AI developer. I built Kazi Orchestrate, Kazi Coder and Bell Live''' + (PART if PLAITH_ON else '.') + '''</p></div>
         <dl class="dl">
           <a href="mailto:info@elijahrose.us"><dt>Email</dt><dd>info@elijahrose.us</dd></a>
           <a href="https://www.linkedin.com/in/elijah-rogito" target="_blank" rel="noopener"><dt>LinkedIn</dt><dd>elijah-rogito</dd></a>

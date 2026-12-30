@@ -121,7 +121,7 @@ export async function buildReportPdf(d, opts = {}){
   const when = new Date(d.auditedAt || Date.now()).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
   text('Audited ' + when + ' from the public Meta Ad Library', M, H - 134, F, 9, rgb(0.72, 0.72, 0.70));
   text('Elijah Rose', W - M - FB.widthOfTextAtSize('Elijah Rose', 11), H - 52, FB, 11, rgb(0.96, 0.95, 0.94));
-  const role = 'AI Marketing Developer - Plaith partner';
+  const role = 'Gen AI Developer - Plaith partner';
   text(role, W - M - F.widthOfTextAtSize(role, 8.5), H - 66, F, 8.5, rgb(0.72, 0.72, 0.70));
   y = H - 150 - 36;
 

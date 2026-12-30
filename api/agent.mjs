@@ -91,11 +91,11 @@ async function send(email, a, text){
       '<h1 style="margin:0 0 14px;font-family:Georgia,serif;font-weight:400;font-size:28px;color:#111">' + esc(a.name) + ': ' + esc(a.title) + '</h1>' +
       '<p style="margin:0 0 16px">Paste everything in the box below as your first message in ChatGPT, Claude or Gemini. The agent takes it from there.</p>' +
       '<pre style="white-space:pre-wrap;word-wrap:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#222;background:#f5f4f0;border:1px solid #e6e6e2;border-radius:12px;padding:16px">' + esc(text) + '</pre>' +
-      '<p style="margin:20px 0 0;color:#555">Want it set up for your business? Just reply to this email.<br>Elijah Rose<br><span style="color:#888">AI Marketing Developer</span></p>' +
+      '<p style="margin:20px 0 0;color:#555">Want it set up for your business? Just reply to this email.<br>Elijah Rose<br><span style="color:#888">Gen AI Developer</span></p>' +
       '<p style="margin:28px 0 0;font-size:11px;color:#999">You\'re getting this because you unlocked this agent on elijahrose.us.</p>' +
     '</div>';
   const plain = a.name + ': ' + a.title + '\n\nPaste everything below as your first message in ChatGPT, Claude or Gemini.\n\n' + text +
-    '\n\nWant it set up for your business? Just reply to this email.\nElijah Rose\nAI Marketing Developer';
+    '\n\nWant it set up for your business? Just reply to this email.\nElijah Rose\nGen AI Developer';
   const body = {
     from: { email: process.env.REPORT_FROM_EMAIL, name: process.env.REPORT_FROM_NAME || 'Elijah Rose' },
     to: { email },

@@ -23,7 +23,7 @@ const CAL = 'https://plaith.ai/elijahrose/booking';
 /* the ER logo and name at the top of every email (the image is served by this site) */
 const BRAND = '<table role="presentation" style="border-collapse:collapse;margin:0 0 22px"><tr>' +
   '<td style="padding:0 12px 0 0"><img src="https://www.elijahrose.us/images/email-logo.png" width="44" height="44" alt="Elijah Rose" style="display:block;border-radius:50%;border:1px solid #e6e6e2"></td>' +
-  '<td style="font-size:15px;line-height:1.3;color:#111;font-weight:600">Elijah Rose<br><span style="font-weight:400;font-size:13px;color:#888">AI Marketing Developer</span></td></tr></table>';
+  '<td style="font-size:15px;line-height:1.3;color:#111;font-weight:600">Elijah Rose<br><span style="font-weight:400;font-size:13px;color:#888">Gen AI Developer</span></td></tr></table>';
 const RATE = { windowMs: 60 * 60 * 1000, max: 5 };
 const PER_EMAIL = { windowMs: 24 * 60 * 60 * 1000, max: 3 };
 const hits = new Map(), sent = new Map();
@@ -114,12 +114,12 @@ async function sendReport(email, name, d, pdfUrl, canAttach){
       '<p style="margin:20px 0">The full report is attached as a PDF, with every check, what it found and how to fix it. ' +
         '<a href="' + esc(pdfUrl) + '" style="color:#1B3BFF">Download it here</a> if the attachment doesn\'t show.</p>' +
       '<p style="margin:0 0 24px"><a href="' + CAL + '" style="display:inline-block;background:#1B3BFF;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px">Book a free call to go through it</a></p>' +
-      '<p style="margin:0;color:#555">Or just reply to this email.<br>Elijah Rose<br><span style="color:#888">AI Marketing Developer, Plaith partner</span></p>' +
+      '<p style="margin:0;color:#555">Or just reply to this email.<br>Elijah Rose<br><span style="color:#888">Gen AI Developer, Plaith partner</span></p>' +
       '<p style="margin:28px 0 0;font-size:11px;color:#999">You\'re getting this because you asked for your Meta ads audit report on my site. Scored from public Meta Ad Library data.</p>' +
     '</div>';
   const text = name + ' scored ' + d.score + '/100 (' + d.grade + ').\n\n' + summary + '\n\n' +
     (weak.length ? 'Where I\'d start:\n' + weak.map(c => '- ' + c.label + ' (' + c.metric + '): ' + c.fix).join('\n') + '\n\n' : '') +
-    'The full report is attached as a PDF. Download it here: ' + pdfUrl + '\n\nBook a free call: ' + CAL + '\nOr just reply to this email.\n\nElijah Rose\nAI Marketing Developer, Plaith partner';
+    'The full report is attached as a PDF. Download it here: ' + pdfUrl + '\n\nBook a free call: ' + CAL + '\nOr just reply to this email.\n\nElijah Rose\nGen AI Developer, Plaith partner';
 
   const body = {
     from:{ email:process.env.REPORT_FROM_EMAIL, name:process.env.REPORT_FROM_NAME || 'Elijah Rose' },
