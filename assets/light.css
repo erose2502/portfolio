@@ -106,6 +106,9 @@ html[data-theme="light"] .err{color:#d33}
 html[data-theme="light"] .done svg{color:var(--accent)}
 @media (prefers-reduced-transparency:reduce){html[data-theme="light"] .btn--glass,html[data-theme="light"] .chip,html[data-theme="light"] .dock{background:rgba(16,16,20,.92)}}
 html[data-theme="light"] .work{background:#07080B;color:var(--on-v)}
+html[data-theme="light"] .wk__top{color:rgba(18,19,32,0.7)}
+html[data-theme="light"] .wk__top b{color:var(--on-v)}
+html[data-theme="light"] .wk__type{color:rgba(18,19,32,0.7)}
 html[data-theme="light"] .wk__back{background:rgba(30,32,80,0.044);border:1px solid rgba(30,32,80,0.18)}
 html[data-theme="light"] .wk__back:hover{background:rgba(30,32,80,0.088)}
 html[data-theme="light"] .wk__b{border:1.5px solid rgba(30,32,80,0.765)}
