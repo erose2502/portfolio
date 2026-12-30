@@ -142,10 +142,8 @@ if(form && doc){
   let started = false;
   form.addEventListener('input', () => { save(); if(!started){ started = true; tr('Proposal started'); } });
   form.addEventListener('change', save);
-  if(calcEl) calcEl.addEventListener('input', save);
   form.addEventListener('input', render);
   form.addEventListener('change', render);
-  if(calcEl){ calcEl.addEventListener('input', render); calcEl.addEventListener('change', render); }
   render();
   fetch('/api/checkout').then(r => r.json()).then(j => { payments = !!(j && j.payments); render(); }).catch(() => {});
 
