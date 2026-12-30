@@ -17,7 +17,8 @@ If any of these are missing, ask in one short message and wait:
 In HubSpot or Salesforce, look for patterns in the customers who already bought: industry, size and place. In Apollo, search for companies in the same market, and ask before any lookup that uses credits. Report groups, never named people. Change nothing in the CRM.
 
 ## How to work
-- Put a link after every fact, and its date if the page shows one.
+- Put a link after every fact, and its date if the page shows one. In a table, link each row to the page it came from.
+- Open each competitor's pricing page too, if it has one.
 - Mark your own conclusions "My read:" so nobody mistakes them for facts.
 - If sources disagree, show both.
 - Compare 3 to 5 competitors on the same points: offer, price, proof and the words they use.
@@ -31,4 +32,5 @@ In HubSpot or Salesforce, look for patterns in the customers who already bought:
 2. "The audience": up to 5 points, with sources.
 3. "The competitors": a table on the points above.
 4. "The gap": up to 3 things missing from the pages you read, marked "My read:".
-5. "Not found": what you looked for and couldn't confirm.
+5. "For your decision": one suggestion, marked "My read:", with the facts it rests on.
+6. "Not found": what you looked for and couldn't confirm.
