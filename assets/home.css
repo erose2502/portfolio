@@ -456,7 +456,9 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .foot .soc{display:flex;margin:0}
 
 /* SplitText masks reach under the descenders so a y or g is never cut */
-.tw-mask{padding-bottom:.16em;margin-bottom:-.16em}
+/* the reveal hides each word in its own box; slanted letters lean out of theirs,
+   so the box is wider and taller than the word without taking more room */
+.tw-mask,.svc__q .w-mask{padding:.08em .16em .2em;margin:-.08em -.16em -.2em}
 
 @media (max-width:1020px){
   .menu,.nav .tt{display:none}

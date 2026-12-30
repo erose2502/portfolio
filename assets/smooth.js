@@ -16,7 +16,7 @@
   /* a heading this script reveals no longer takes the page's own fade; each
      line's mask reaches under the descenders so a y or g is never cut */
   var css = document.createElement('style');
-  css.textContent = '.sm-h.rv{opacity:1!important;animation:none!important}.sm-l-mask{padding-bottom:.2em;margin-bottom:-.2em}.ht-c{display:inline-block}';
+  css.textContent = '.sm-h.rv{opacity:1!important;animation:none!important}.sm-l-mask{padding:.06em .16em .22em;margin:-.06em -.16em -.22em}.ht-c{display:inline-block}';
   document.head.appendChild(css);
 
   function rgb(v, fallback){
