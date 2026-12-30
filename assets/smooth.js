@@ -13,10 +13,9 @@
   if(ST) g.registerPlugin(ST);
   if(SP) g.registerPlugin(SP);
 
-  /* a heading this script reveals no longer takes the page's own fade; each
-     line's mask reaches under the descenders so a y or g is never cut */
+  /* a heading this script reveals no longer takes the page's own fade */
   var css = document.createElement('style');
-  css.textContent = '.sm-h.rv{opacity:1!important;animation:none!important}.sm-l-mask{padding:.06em .16em .22em;margin:-.06em -.16em -.22em}.ht-c{display:inline-block}';
+  css.textContent = '.sm-h.rv{opacity:1!important;animation:none!important}.ht-c{display:inline-block}';
   document.head.appendChild(css);
 
   function rgb(v, fallback){
@@ -73,7 +72,11 @@
     SP.create(el, {
       type: fine ? 'lines,chars' : 'lines', linesClass: 'sm-l', charsClass: 'ht-c', mask: 'lines', autoSplit: true, aria: 'auto',
       onSplit: function(self){
-        return g.from(self.lines, { yPercent: 110, duration: .9, ease: 'expo.out', stagger: .08,
+        /* The mask is the exact line box, and serif tails (g, j, p, q, y) and
+           italic edges hang outside it. A wider clip-path shows them without
+           moving anything. Set on the mask itself: SplitText picks its class. */
+        (self.masks || []).forEach(function(m){ m.style.overflow = 'visible'; m.style.clipPath = 'inset(-.14em -.2em -.3em)'; });
+        return g.from(self.lines, { yPercent: 135, duration: .9, ease: 'expo.out', stagger: .08,
           scrollTrigger: ST ? { trigger: el, start: 'top 88%', once: true } : undefined });
       }
     });
