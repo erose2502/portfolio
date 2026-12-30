@@ -343,6 +343,7 @@ html[data-theme="light"] .cf__who i,html[data-theme="light"] .ex__tag{background
 html[data-theme="light"] .cf__msg.ok{color:#0F6B37}
 html[data-theme="light"] .ex__out{background:color-mix(in srgb,var(--tint) 22%,#fff);border-color:color-mix(in srgb,var(--tint) 70%,#4A4CC8)}
 html[data-theme="light"] .ex__s i{border-top-color:#4A5CF2}
+html[data-theme="light"] .cf__c:not(.is-front){filter:none!important}
 html[data-theme="light"] .cf__menu{background:rgba(255,255,255,.98);box-shadow:0 24px 60px -18px rgba(40,38,110,.5)}
 html[data-theme="light"] .cf__menu .cf__try{background:none;color:#12131C}
 html[data-theme="light"] .cf__menu .cf__try img{background:#EEEDF5}
