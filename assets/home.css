@@ -579,3 +579,4 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .cf.cf.f1 .cf__c > p,.cf.f2 .ex__in .ex__who,.cf.f2 .ex__out .ex__who,.cf.f3 .ex__s + .ex__s,.cf.f4 .cf__c h3,.cf.f5 .ex__tag,.cf.f6 .ex__steps{display:none}
 .cf.f6 .cf__c{padding:17px 20px;gap:9px}.cf.f6 .cf__go{min-height:44px}
 @media (min-width:861px) and (max-width:1180px){.cf__c:not(.is-front){visibility:hidden}}
+@media (max-width:640px){.cf .bd__c:not(:has(img)){padding:0 9px}}
