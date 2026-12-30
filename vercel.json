@@ -3,11 +3,6 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/plaith",
-      "destination": "/",
-      "permanent": true
-    },
-    {
       "source": "/audit",
       "destination": "/",
       "permanent": true
@@ -24,6 +19,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/plaith",
+      "destination": "/api/gone"
+    },
     {
       "source": "/projects/kazi",
       "destination": "/projects/kazi.html"
