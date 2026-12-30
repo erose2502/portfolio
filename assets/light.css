@@ -226,6 +226,13 @@ html[data-theme="light"] .foot nav a:hover{color:var(--on-v)}
 @media (prefers-reduced-transparency:reduce){html[data-theme="light"] .nst,html[data-theme="light"] .way,html[data-theme="light"] .fl,html[data-theme="light"] .say,html[data-theme="light"] .rdy,html[data-theme="light"] .ask,html[data-theme="light"] .rec,html[data-theme="light"] .tabs a,html[data-theme="light"] .wf__t{background:#12142A}}
 html[data-theme="light"] .bk__go{background:#1B3BFF;color:#fff}
 html[data-theme="light"] .bk__go:hover{background:#3350FF}
+html[data-theme="light"] .bd__k{color:rgba(18,19,32,0.7)}
+html[data-theme="light"] .bd__c{color:#12131C;background:rgba(50,54,130,0.085)}
+html[data-theme="light"] .bd__c img{background:#14151F}
+html[data-theme="light"] .bd__d summary{color:#B9C2FF}
+html[data-theme="light"] .bd__n{color:rgba(18,19,32,0.86);background:#1C1E2C}
+html[data-theme="light"] .bd .bd__n b{color:#12131C}
+html[data-theme="light"] .bd .bd__n p{color:inherit}
 
 html[data-theme="light"] body{background:#F2F1F7}
 html[data-theme="light"] .nav{background:linear-gradient(to bottom,rgba(242,241,247,.9),rgba(242,241,247,0))}
@@ -366,3 +373,9 @@ html[data-theme="light"] .wk__logo{box-shadow:0 0 0 1px rgba(50,54,130,.18)}
 html[data-theme="light"] .tl__b{stroke:rgba(50,54,130,.2)}
 html[data-theme="light"] .tl__f{stroke:#5A5CF2;filter:none}
 @media (prefers-reduced-transparency:reduce){html[data-theme="light"] .nst,html[data-theme="light"] .way,html[data-theme="light"] .fl,html[data-theme="light"] .say,html[data-theme="light"] .rdy,html[data-theme="light"] .ask,html[data-theme="light"] .rec,html[data-theme="light"] .tabs a,html[data-theme="light"] .wf__doc,html[data-theme="light"] .wf__t,html[data-theme="light"] .dock,html[data-theme="light"] .btn--glass{background:#fff}}
+html[data-theme="light"] .bd__k{color:rgba(18,19,32,.7)}
+html[data-theme="light"] .bd__c{color:#12131C;background:#F3F2FA;box-shadow:inset 0 0 0 1px rgba(50,54,130,.16)}
+html[data-theme="light"] .bd__c img{background:#fff}
+html[data-theme="light"] .bd__d summary{color:#3340C8}
+html[data-theme="light"] .bd__n{color:rgba(18,19,32,.82);background:#fff;box-shadow:inset 0 0 0 1px rgba(50,54,130,.18),0 24px 50px -18px rgba(40,38,110,.55)}
+html[data-theme="light"] .bd .bd__n b{color:#12131C}

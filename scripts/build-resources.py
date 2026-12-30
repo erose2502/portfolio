@@ -1,6 +1,8 @@
 """Builds resources.html: the Kazi crew (hire) and the free Claude.md agents
 (email first, then try in ChatGPT / Claude / Gemini, or download).  python3 scripts/build-resources.py"""
-import pathlib, html
+import pathlib, html, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import free_agents
 R = pathlib.Path(__file__).resolve().parent.parent
 
 def logo(slug, label):
@@ -21,14 +23,7 @@ CREW = [
    [logo('claude','Claude Opus, Sonnet, Haiku'), logo('openai','GPT')], [logo('github','GitHub'), txt('VS Code'), logo('supabase','Supabase')], None),
 ]
 
-FREE = [
-  ('nia', 'Nia', 'Support agent', 'Customer Support Agent', 'Tone, escalation logic and response patterns for a support agent that sounds like a person.', 'customer-support-agent.md'),
-  ('malik', 'Malik', 'Career coach', 'AI Career Coach (Everon)', 'The exact instructions behind Everon: resume feedback, interview prep and job search strategy.', 'ai-career-coach.md'),
-  ('mei', 'Mei', 'Systems reviewer', 'AI Architecture Checklist', 'The review I run before shipping any agent: reliability, safety, latency, cost and failure modes.', 'ai-architecture-checklist.md'),
-  ('theo', 'Theo', 'Content writer', 'Content Marketing Agent', 'Social copy, blog outlines, email sequences and SEO content that does not read like AI.', 'content-marketing-agent.md'),
-  ('lena', 'Lena', 'Voice persona', 'Voice Agent Personality', 'Natural speech, interruption handling and persona settings for a voice agent.', 'voice-agent-personality.md'),
-  ('ravi', 'Ravi', 'Product builder', 'Product Builder Agent', 'PRDs, feature specs, tech decisions and build priorities, from a PM and engineer in one.', 'product-builder-agent.md'),
-]
+FREE = [(a['k'], a['n'], a['role'], a['t'], a['d'], a['slug'] + '.md', a) for a in free_agents.AGENTS]
 
 ARR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>'
@@ -59,6 +54,7 @@ free = ''.join(f'''
         <h3>{t}</h3>
         <p>{d}</p>
         <pre aria-hidden="true">{preview(f)}</pre>
+        {free_agents.badges(g)}
         <form class="fc__gate" data-agent="{f[:-3]}" novalidate>
           <span class="kc__k">Enter your email to try {n}</span>
           <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Your email">
@@ -76,8 +72,9 @@ free = ''.join(f'''
           </div>
           <button class="fc__dl" type="button" data-dl="{f}">{DL}Download {f}</button>
         </div>
-      </article>''' for k, n, role, t, d, f in FREE)
+      </article>''' for k, n, role, t, d, f, g in FREE)
 
+BADGE = (R / 'assets/badges.css').read_text()
 home = (R / 'index.html').read_text()
 nav = home[home.index('<header class="nav">'):home.index('</header>') + 9]
 navcss = home[home.index('/* ═══ NAV'):home.index('/* ═══ FULL-SCREEN SLIDES')]
@@ -88,7 +85,7 @@ page = f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>AI Agents and Resources | Elijah Rose</title>
-<meta name="description" content="Hire the Kazi agent crew, or try six free production agents in ChatGPT, Claude or Gemini. By Elijah Rose.">
+<meta name="description" content="Hire the Kazi agent crew, or try six free marketing agents in ChatGPT, Claude or Gemini. By Elijah Rose.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08090C">
 <link rel="canonical" href="https://www.elijahrose.us/resources">
@@ -156,6 +153,7 @@ svg{{flex:none}}
 }}
 
 /* free agents */
+{BADGE}
 .free{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:clamp(60px,8vw,110px)}}
 .fc{{border-radius:var(--r-2xl);background:rgba(20,20,26,.7);border:1px solid var(--hair);padding:22px;display:flex;flex-direction:column;gap:12px}}
 .fc__who{{display:flex;align-items:center;gap:12px}}
@@ -212,7 +210,7 @@ svg{{flex:none}}
       <h1 class="h1">Hire the crew, or <em>try one free</em></h1>
     </div>
     <div>
-      <p class="lede">The Kazi crew is what I set up for clients. The free agents are the real instruction files I use, ready to try in the AI you already pay for.</p>
+      <p class="lede">The Kazi crew is what I set up for clients. The free agents are marketing specialists you can open in the AI your team already uses.</p>
       <div class="jump"><a class="btn btn--sig" href="#crew">Kazi crew {ARR}</a><a class="btn btn--glass" href="#free">Free agents</a></div>
     </div>
   </section>
@@ -221,7 +219,7 @@ svg{{flex:none}}
   <div class="crew">{crew}
   </div>
 
-  <div class="sh" id="free"><h2>Free <em>agents</em></h2><p>Enter your email once to unlock all six, then tap a brand to open that AI with the agent loaded.</p></div>
+  <div class="sh" id="free"><h2>Free <em>agents</em></h2><p>Six marketing specialists. Enter your email once to unlock them all, then open one in ChatGPT, Claude or Gemini.</p></div>
   <div class="free">{free}
   </div>
 
@@ -236,7 +234,7 @@ svg{{flex:none}}
    keeps (shared with the homepage cards) so every card unlocks at once.
    Gemini has no prefill link, so its prompt goes to the clipboard. */
 (function(){{
-  var KEY = 'er_agents', got = {{}}, toast = document.getElementById('toast');
+  var KEY = 'er_agents_v2', got = {{}}, toast = document.getElementById('toast');
   var lead = 'Use the instructions below as your role for this whole chat. Reply first with a one-line hello in character, then ask what I need.\\n\\n';
   try{{ got = JSON.parse(localStorage.getItem(KEY) || '{{}}') || {{}}; }}catch(err){{ got = {{}}; }}
   function say(t){{ if(window.erClip){{ erClip.toast(t); return; }} toast.textContent = t; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(function(){{ toast.classList.remove('on'); }}, 3200); }}

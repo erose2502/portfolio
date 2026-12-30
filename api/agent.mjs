@@ -15,12 +15,12 @@
 import { TEXT } from './_lib/agents.mjs';
 
 const AGENTS = {
-  'customer-support-agent': { name: 'Nia', title: 'Customer Support Agent' },
-  'ai-career-coach': { name: 'Malik', title: 'AI Career Coach (Everon)' },
-  'ai-architecture-checklist': { name: 'Mei', title: 'AI Architecture Checklist' },
-  'content-marketing-agent': { name: 'Theo', title: 'Content Marketing Agent' },
-  'voice-agent-personality': { name: 'Lena', title: 'Voice Agent Personality' },
-  'product-builder-agent': { name: 'Ravi', title: 'Product Builder Agent' }
+  'content-writer': { name: 'Theo', title: 'Content Marketing Agent' },
+  'lead-follow-up': { name: 'Nia', title: 'Lead Follow-up Agent' },
+  'campaign-planner': { name: 'Malik', title: 'Campaign Planning Agent' },
+  'client-report-writer': { name: 'Mei', title: 'Client Reporting Agent' },
+  'brand-voice-editor': { name: 'Lena', title: 'Brand Voice Agent' },
+  'market-researcher': { name: 'Ravi', title: 'Market Research Agent' }
 };
 const SENDER = 'https://api.sender.net/v2';
 const HS = 'https://api.hubapi.com/crm/v3/objects/contacts';
@@ -89,12 +89,12 @@ async function send(email, a, text){
     '<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;font-size:15px;line-height:1.55">' +
       '<p style="margin:0 0 4px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#1B3BFF;font-weight:700">Free agent</p>' +
       '<h1 style="margin:0 0 14px;font-family:Georgia,serif;font-weight:400;font-size:28px;color:#111">' + esc(a.name) + ': ' + esc(a.title) + '</h1>' +
-      '<p style="margin:0 0 16px">Paste everything in the box below as your first message in ChatGPT, Claude or Gemini. The agent takes it from there.</p>' +
+      '<p style="margin:0 0 16px">Paste everything in the box below as your first message in ChatGPT, Claude or Gemini. The agent takes it from there. Want it to use your CRM? Connect the CRM inside ChatGPT or Claude first, or paste an export.</p>' +
       '<pre style="white-space:pre-wrap;word-wrap:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#222;background:#f5f4f0;border:1px solid #e6e6e2;border-radius:12px;padding:16px">' + esc(text) + '</pre>' +
       '<p style="margin:20px 0 0;color:#555">Want it set up for your business? Just reply to this email.<br>Elijah Rose<br><span style="color:#888">Gen AI Developer</span></p>' +
       '<p style="margin:28px 0 0;font-size:11px;color:#999">You\'re getting this because you unlocked this agent on elijahrose.us.</p>' +
     '</div>';
-  const plain = a.name + ': ' + a.title + '\n\nPaste everything below as your first message in ChatGPT, Claude or Gemini.\n\n' + text +
+  const plain = a.name + ': ' + a.title + '\n\nPaste everything below as your first message in ChatGPT, Claude or Gemini. Want it to use your CRM? Connect the CRM inside ChatGPT or Claude first, or paste an export.\n\n' + text +
     '\n\nWant it set up for your business? Just reply to this email.\nElijah Rose\nGen AI Developer';
   const body = {
     from: { email: process.env.REPORT_FROM_EMAIL, name: process.env.REPORT_FROM_NAME || 'Elijah Rose' },
