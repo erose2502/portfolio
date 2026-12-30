@@ -12,3 +12,4 @@
 .bd .bd__n b{font-weight:600;color:#F4F3EF}
 .bd .bd__n p{margin:4px 0 8px;font-size:13px;line-height:1.42;color:inherit}
 .bd__n ul{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.fc .bd__k{width:100%;margin-bottom:-2px}
