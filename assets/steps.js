@@ -71,16 +71,21 @@
   }
   /* the headline follows the tab a visitor picks, and only then. The page ships
      with its own headline; the room for the tallest one is kept, so nothing moves */
-  var h1 = document.querySelector('.hero h1'), home = [h1.firstChild.textContent.trim(), $('em', h1).textContent], lines2 = tabs.map(function(b){ return b.dataset.h.split('|'); }), said = home, wait = 0;
+  var h1 = document.querySelector('.hero h1'), home = [h1.firstChild.textContent.trim(), $('em', h1).textContent], lines2 = tabs.map(function(b){ return b.dataset.h.split('|'); }), said = home, wait = 0, full = 0;
   function write(el, t){ el.textContent = t[0] + ' '; el.appendChild(document.createElement('em')).textContent = t[1]; }
   function room(){
-    var c = document.createElement('div'), m = 0, st = getComputedStyle(h1); c.className = 'h1-try'; c.setAttribute('aria-hidden', 'true');
-    ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textWrap'].forEach(function(k){ c.style[k] = st[k]; }); c.style.width = h1.clientWidth + 'px';
-    h1.parentNode.appendChild(c); [home].concat(lines2).forEach(function(t){ write(c, t); c.lastChild.style.display = 'block'; m = Math.max(m, c.offsetHeight); }); c.remove(); h1.style.minHeight = m + 'px';
+    h1.style.fontSize = ''; var c = document.createElement('div'), m = 0, st = getComputedStyle(h1), size = full = parseFloat(st.fontSize), W = h1.clientWidth; c.className = 'h1-try'; c.setAttribute('aria-hidden', 'true');
+    ['fontFamily', 'fontWeight', 'textWrap'].forEach(function(k){ c.style[k] = st[k]; }); c.style.lineHeight = parseFloat(st.lineHeight) / size; c.style.letterSpacing = parseFloat(st.letterSpacing) / size + 'em';
+    h1.parentNode.appendChild(c); [home].concat(lines2).forEach(function(t){ write(c, t); c.lastChild.style.display = 'block'; 
+      /* two lines when a small step down in size makes that possible */
+      c.style.fontSize = ''; c.style.fontSize = size + 'px'; c.style.whiteSpace = 'nowrap'; c.style.width = 'max-content'; var k = W / c.offsetWidth; t.k = k < 1 && k > .8 ? Math.floor(k * 1000) / 1000 : 1;
+      c.style.whiteSpace = ''; c.style.width = W + 'px'; c.style.fontSize = size * t.k + 'px'; m = Math.max(m, c.offsetHeight); });
+    c.remove(); h1.style.minHeight = m + 'px'; size1();
   }
+  function size1(){ h1.style.fontSize = said.k < 1 ? full * said.k + 'px' : ''; }
   function headline(t){
     if(t === said) return; said = t; clearTimeout(wait);
-    var put = function(){ h1.removeAttribute('aria-label'); write(h1, t); };
+    var put = function(){ h1.removeAttribute('aria-label'); write(h1, t); size1(); };
     if(still){ put(); return; }
     h1.classList.remove('is-in'); h1.classList.add('is-swap', 'is-out');
     wait = setTimeout(function(){ put(); h1.classList.add('is-in'); void h1.offsetWidth; h1.classList.remove('is-out'); wait = setTimeout(function(){ h1.classList.remove('is-swap', 'is-in'); }, 520); }, 170);
