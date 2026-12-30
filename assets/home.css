@@ -349,7 +349,7 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 /* ── services: the menu sits on top of the cards ── */
 /* ── custom AI apps: the idea, its design, the working tool ── */
 .app{position:relative;container-type:inline-size;aspect-ratio:16/9;border-radius:28px;overflow:hidden;color:#F4F3EF;background:radial-gradient(56% 80% at 16% 12%,rgba(118,78,250,.42),transparent 70%),radial-gradient(56% 80% at 90% 100%,rgba(24,168,220,.3),transparent 70%),#0B0D1C;box-shadow:0 0 0 1px rgba(190,200,255,.2),0 0 90px -40px rgba(110,92,246,.9),0 50px 90px -46px #000}
-.svc__d{text-wrap:pretty}
+.svc__d{text-wrap:pretty}.hero .lead{text-wrap:balance}[data-svc="build"] .svc__q em{display:block}
 .pv__m .app{height:100%;width:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}
 .app__note{position:absolute;left:4.5cqw;top:14.5cqw;width:25cqw;padding:2.4cqw;border-radius:2.2cqw;background:linear-gradient(150deg,rgba(150,140,255,.34),rgba(40,44,96,.44) 42%,rgba(14,16,34,.78));box-shadow:inset 0 1px 0 rgba(222,226,255,.4),inset 0 0 0 1px rgba(170,184,255,.22),0 18px 36px -18px #000}
 .app small{display:block;font-size:max(11px,1.55cqw);font-weight:500;color:rgba(244,243,239,.72)}
