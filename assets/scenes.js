@@ -120,7 +120,7 @@
       tl.fromTo(B, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .7, ease: 'power2.inOut', stagger: .06 }, 3.2);
       B.forEach(function(p, i){ pulse(sv, p, tl, 3.6 + i * .06, .6); });
       tl.fromTo($('.rdy', s), { autoAlpha: 0, y: 30, scale: .92 }, { autoAlpha: 1, y: 0, scale: 1, duration: .8, ease: E }, 4)
-        .fromTo(ok, { backgroundColor: 'rgba(244,243,239,.14)', color: '#F4F3EF' }, { backgroundColor: '#F4F3EF', color: '#0B0C18', duration: .35 }, 5.1)
+        .fromTo(ok, { '--ok': 0 }, { '--ok': 1, duration: .35 }, 5.1)
         .fromTo(ok, { scale: 1 }, { scale: .93, duration: .12, yoyo: true, repeat: 1 }, 5.02);
       return draw(tl, ok, 5.1, .5);
     },

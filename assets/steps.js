@@ -69,7 +69,24 @@
     var old = [sets[0][at], sets[1][at], sets[2][at]]; mode('run'); tabs.forEach(function(b, k){ b.setAttribute('aria-pressed', k === i); });
     tl = g.timeline({ paused: !seen }).to(old, { opacity: 0, duration: .22, ease: 'power2.in' }).add(function(){ g.set(old, { clearProps: 'opacity' }); show(i); play(); });
   }
-  tabs.forEach(function(b, i){ b.addEventListener('click', function(){ go(i); }); });
+  /* the headline follows the tab a visitor picks, and only then. The page ships
+     with its own headline; the room for the tallest one is kept, so nothing moves */
+  var h1 = document.querySelector('.hero h1'), home = [h1.firstChild.textContent.trim(), $('em', h1).textContent], lines2 = tabs.map(function(b){ return b.dataset.h.split('|'); }), said = home, wait = 0;
+  function write(el, t){ el.textContent = t[0] + ' '; el.appendChild(document.createElement('em')).textContent = t[1]; }
+  function room(){
+    var c = document.createElement('div'), m = 0, st = getComputedStyle(h1); c.className = 'h1-try'; c.setAttribute('aria-hidden', 'true');
+    ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textWrap'].forEach(function(k){ c.style[k] = st[k]; }); c.style.width = h1.clientWidth + 'px';
+    h1.parentNode.appendChild(c); [home].concat(lines2).forEach(function(t){ write(c, t); c.lastChild.style.display = 'block'; m = Math.max(m, c.offsetHeight); }); c.remove(); h1.style.minHeight = m + 'px';
+  }
+  function headline(t){
+    if(t === said) return; said = t; clearTimeout(wait);
+    var put = function(){ h1.removeAttribute('aria-label'); write(h1, t); };
+    if(still){ put(); return; }
+    h1.classList.remove('is-in'); h1.classList.add('is-swap', 'is-out');
+    wait = setTimeout(function(){ put(); h1.classList.add('is-in'); void h1.offsetWidth; h1.classList.remove('is-out'); wait = setTimeout(function(){ h1.classList.remove('is-swap', 'is-in'); }, 520); }, 170);
+  }
+  new ResizeObserver(room).observe(h1.parentNode); if(document.fonts) document.fonts.ready.then(room);
+  tabs.forEach(function(b, i){ b.addEventListener('click', function(){ headline(lines2[i]); go(i); }); });
   ok.addEventListener('click', function(){ heard = true; if(phase === 'review') approve(); else if(phase === 'done') play(); });
 
   new ResizeObserver(route).observe(grid); if(document.fonts) document.fonts.ready.then(route);
