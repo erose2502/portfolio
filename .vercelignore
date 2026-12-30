@@ -8,3 +8,20 @@ social/
 originals/
 favicon_io/
 video/
+
+# Old ads service, off the site since December 2026
+*[Pp]laith*
+audit.html
+api/audit.mjs
+api/lead.mjs
+api/report.mjs
+api/_lib/meta-audit.mjs
+api/_lib/report-pdf.mjs
+api/_lib/sign.mjs
+scripts/build-service-pages.py
+media/promo/creative.jpg
+media/promo/creative.mp4
+website-posts-2026-12-01/get-3.png
+website-posts-2026-12-01/get-carousel.pdf
+website-posts-2026-12-01/captions.txt
+website-posts-2026-12-01/README.md

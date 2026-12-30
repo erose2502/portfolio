@@ -73,10 +73,8 @@ export async function POST(request){
   }
 }
 
-/* What the visitor is told about paying, per service. Plaith bills its own
-   setup and plan; agents and builds are invoiced by Elijah. */
+/* What the visitor is told about paying, per service: invoiced by Elijah. */
 function payLine(service, q, accepted){
-  if(service === 'plaith') return 'Plaith bills the ' + usd(q.upfront) + ' setup and the monthly plan. Your ad budget goes straight to Meta from your own ad account.';
   return accepted
     ? 'Your ' + usd(q.upfront) + ' invoice follows within one business day, and work starts when it is paid.'
     : 'Nothing is charged until you accept. Then ' + usd(q.upfront) + ' is due upfront' + (q.total ? ' and the balance on delivery.' : '.');
@@ -86,7 +84,6 @@ async function send(email, name, company, service, q, accepted, origin){
   const first = name.split(' ')[0];
   const CAL = BOOKING[service] || BOOKING.default;
   const link = origin + '/' + service + '?p=' + encodeURIComponent(Buffer.from(JSON.stringify(q.sel)).toString('base64'));
-  const per = service === 'plaith' ? '/mo' : '';
   const second = q.total ? ['Estimated total', usd(q.total)] : ['Then monthly', usd(q.monthly)];
   const intro = accepted
     ? 'Thanks, ' + first + '. I have your accepted proposal' + (company ? ' for ' + company : '') + ', and you will hear from me within one business day with the kickoff steps.'
@@ -106,7 +103,7 @@ async function send(email, name, company, service, q, accepted, origin){
       '<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:400;font-size:26px;color:#111">' + esc(q.name) + '</h1>' +
       '<p style="margin:0 0 18px">' + esc(intro) + '</p>' +
       '<table style="width:100%;border-collapse:collapse;font-size:14.5px">' +
-        q.lines.map(l => row(l[0], usd(l[1]) + per, false, l[2])).join('') +
+        q.lines.map(l => row(l[0], usd(l[1]), false, l[2])).join('') +
         row('Upfront: ' + q.upfrontLabel, usd(q.upfront), true) + row(second[0], second[1], true) +
       '</table>' +
       '<p style="margin:18px 0">' + esc(pay) + '</p>' +
@@ -116,7 +113,7 @@ async function send(email, name, company, service, q, accepted, origin){
       '<p style="margin:0;color:#555">Questions? Just reply to this email.<br>Elijah Rose<br><span style="color:#888">Gen AI Developer</span></p>' +
       '<p style="margin:28px 0 0;font-size:11px;color:#999">You are getting this because you built a proposal on elijahrose.us. The amounts are an estimate until I confirm the final proposal.</p>' +
     '</div>';
-  const text = intro + '\n\n' + q.name + '\n' + q.lines.map(l => '- ' + l[0] + ': ' + usd(l[1]) + per).join('\n') +
+  const text = intro + '\n\n' + q.name + '\n' + q.lines.map(l => '- ' + l[0] + ': ' + usd(l[1])).join('\n') +
     '\nUpfront (' + q.upfrontLabel + '): ' + usd(q.upfront) + '\n' + second[0] + ': ' + second[1] + '\n\n' + pay + '\n\n' +
     (steps.length ? 'What happens next:\n' + steps.map((s, i) => (i + 1) + '. ' + s).join('\n') + '\n\n' : '') +
     'Open this proposal: ' + link + '\nBook a call: ' + CAL + '\nOr just reply to this email.\n\nElijah Rose\nGen AI Developer';

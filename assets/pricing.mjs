@@ -3,20 +3,8 @@
    amount from the visitor's selections; it never trusts a number from the
    browser. All amounts in cents.
 
-   PLACEHOLDER PRICES: Plaith numbers are Plaith's published prices; the
-   agent and build numbers are first guesses for Elijah to set. */
-
-export const PLAITH = {
-  setup: 169900,
-  plans: {
-    start:  { label: 'Start',  monthly: 89900 },
-    growth: { label: 'Growth', monthly: 169900 },
-    scale:  { label: 'Scale',  monthly: 559900 }
-  },
-  terms: { monthly: { label: 'Monthly', off: 0 }, six: { label: '6 months', off: 0.05 }, twelve: { label: '12 months', off: 0.10 } },
-  /* Plaith's tiers are marginal: each rate applies only to its own slice of the budget (dollars in, dollars out). */
-  mgmtFee: b => Math.min(b, 2250) * 0.10 + Math.max(0, Math.min(b, 5500) - 2250) * 0.08 + Math.max(0, b - 5500) * 0.06
-};
+   PLACEHOLDER PRICES: the agent and build numbers are first guesses for
+   Elijah to set. */
 
 /* Per-agent prices. Benchmark (2026 agency guides): a single assistant or
    agent runs about $1,500-$5,000 setup + $500-$1,500/mo at an agency. These
@@ -64,19 +52,6 @@ const pick = (obj, k, d) => Object.prototype.hasOwnProperty.call(obj, k) ? k : d
 /* Each quote: { name, lines:[[label, cents, agent?]], upfront, upfrontLabel, monthly, total? }
    An agent's setup line carries its key (riley, jordan...) so the proposal can show its avatar. */
 export function quote(service, sel = {}){
-  if(service === 'plaith'){
-    const plan = pick(PLAITH.plans, sel.plan, 'start'), term = pick(PLAITH.terms, sel.term, 'monthly');
-    const budget = Math.max(250, Math.min(10000, Math.round((+sel.budget || 1000) / 250) * 250));
-    const p = PLAITH.plans[plan], off = PLAITH.terms[term].off;
-    const planM = Math.round(p.monthly * (1 - off)), mgmt = Math.round(PLAITH.mgmtFee(budget) * 100);
-    return {
-      name: 'Paid social ads with Plaith, ' + p.label + ' plan',
-      sel: { plan, term, budget },
-      lines: [[p.label + ' plan' + (off ? ' (' + PLAITH.terms[term].label + ', -' + off * 100 + '%)' : ''), planM], ['Management', mgmt], ['Ad budget, paid to Meta', budget * 100]],
-      monthly: planM + mgmt + budget * 100,
-      upfront: PLAITH.setup, upfrontLabel: 'One-time setup with kickoff call, billed by Plaith'
-    };
-  }
   if(service === 'agents'){
     const mods = (Array.isArray(sel.modules) ? sel.modules : []).filter(m => AGENTS.modules[m]);
     const list = mods.length ? [...new Set(mods)] : ['riley'];
@@ -117,14 +92,12 @@ export function quote(service, sel = {}){
    change, re-run scripts/build-service-pages.py. */
 export const BOOKING = {
   default: 'https://cal.com/elijahrose',
-  plaith:  'https://cal.com/elijahrose/meta-ads-strategy-call',
   agents:  'https://cal.com/elijahrose/ai-agents-strategy-call',
   build:   'https://cal.com/elijahrose/ai-product-build-scoping-call'
 };
 
 /* "What happens next", shown on the proposal, in the visitor's email copy and on /thanks. */
 export const STEPS = {
-  plaith: ['Kickoff call: your offer, customers and numbers', 'Week 1: account access, tracking checked, first AI ads made', 'Week 2: ads live, you approve every one first', 'Every week after: new ads tested, winners get the budget'],
   agents: ['Kickoff call: your leads, tools and tone of voice', 'Week 1: agents trained on your business and connected', 'Week 2: test run on real leads, you approve the replies', 'Live, with a weekly report on what they handled'],
   build:  ['Kickoff call: users, must-haves and what can wait', 'Week 1: clickable design you approve', 'Weeks 2 to 5: built in short rounds with a preview each time', 'Launch, plus two weeks of fixes included']
 };

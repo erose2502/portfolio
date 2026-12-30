@@ -1,10 +1,9 @@
-/* Proposal builder for /plaith, /agents and /build.
+/* Proposal builder for /agents and /build.
    The visitor's choices feed a live proposal (same pricing file the server
    charges from). "Send me this proposal" emails the full proposal and their
    details to Elijah through Formspree; "Accept proposal" sends it too, then
    opens Stripe Checkout for the upfront amount when payments are on
-   (GET /api/checkout says so), or tells them an invoice is coming. Plaith
-   bills its own setup and plan, so /plaith never opens a checkout. After a
+   (GET /api/checkout says so), or tells them an invoice is coming. After a
    send, /api/proposal emails the visitor their own copy.
 
    Choices are kept in sessionStorage so a reload or a trip to the FAQ does
@@ -29,25 +28,11 @@ if(form && doc){
   const tr = (n, p) => { try{ window.track && window.track(n, Object.assign({ service }, p || {})); }catch(e){} };
 
   function sel(){
-    if(service === 'plaith'){
-      const c = $('#calc');
-      const pl = c && c.querySelector('input[name="cplan"]:checked'), tm = c && c.querySelector('input[name="cterm"]:checked');
-      return {
-        plan: pl ? pl.dataset.n.toLowerCase() : 'start',
-        term: tm ? ({ '0':'monthly', '0.05':'six', '0.10':'twelve' }[tm.value] || 'monthly') : 'monthly',
-        budget: +(($('#calcB') || {}).value || 1000)
-      };
-    }
     if(service === 'agents') return { modules: $$('input[name="mod"]:checked', form).map(i => i.value), crm: (form.crm || {}).value };
     if(service === 'build') return { type: (form.querySelector('input[name="ptype"]:checked') || {}).value, features: $$('input[name="feat"]:checked', form).map(i => i.value), rush: !!(form.rush && form.rush.checked) };
   }
 
   function note(q){
-    if(service === 'plaith'){
-      const b = q.sel.budget, rec = b <= 2000 ? 'start' : b <= 6000 ? 'growth' : 'scale';
-      if(rec !== q.sel.plan) return 'At ' + usd(b * 100) + ' a month in ads, most businesses fit the ' + rec[0].toUpperCase() + rec.slice(1) + ' plan. I will confirm which one on kickoff.';
-      return '';
-    }
     if(service === 'agents' && q.sel.modules.indexOf('jordan') > -1 && q.sel.modules.indexOf('sam') < 0) return 'Add Sam so every draft Jordan writes gets a quality check before it reaches you.';
     if(service === 'agents' && form.leads && form.leads.value === '1,000+') return 'Over 1,000 leads a month is priced with you first. I confirm the monthly fee in your final proposal before you pay anything.';
     if(service === 'agents' && q.sel.modules.length === 3) return 'One more agent makes it the full crew and takes the bundle from 15% to 20% off.';
@@ -61,10 +46,9 @@ if(form && doc){
   $$('[data-feat]', form).forEach(el => { el.textContent = '+' + usd(BUILD.features[el.dataset.feat].add); });
 
   /* keep the visitor's choices for this tab */
-  const KEY = 'er-prop-' + service, calcEl = $('#calc');
-  const fields = () => $$('[name]', form).filter(f => f.name !== 'company_url').concat(calcEl ? $$('input', calcEl) : []);
+  const KEY = 'er-prop-' + service;
+  const fields = () => $$('[name]', form).filter(f => f.name !== 'company_url');
   const fid = f => (f.name || f.id) + (f.type === 'radio' || f.type === 'checkbox' ? '=' + f.value : '');
-  const pokeCalc = () => { if(calcEl) calcEl.dispatchEvent(new Event('input', { bubbles:true })); };
   function save(){
     const o = {};
     fields().forEach(f => { o[fid(f)] = f.type === 'radio' || f.type === 'checkbox' ? f.checked : f.value; });
@@ -74,7 +58,6 @@ if(form && doc){
     const o = JSON.parse(sessionStorage.getItem(KEY) || 'null');
     if(o){
       fields().forEach(f => { const v = o[fid(f)]; if(v === undefined) return; if(f.type === 'radio' || f.type === 'checkbox') f.checked = !!v; else f.value = v; });
-      pokeCalc();
     }
   }catch(e){}
 
@@ -83,14 +66,6 @@ if(form && doc){
   const check = (name, vals) => $$('input[name="' + name + '"]', form).forEach(i => { i.checked = vals.indexOf(i.value) > -1; });
   function applySel(s){
     if(!s || typeof s !== 'object') return;
-    if(service === 'plaith' && calcEl){
-      const pl = $$('input[name="cplan"]', calcEl).find(i => i.dataset.n.toLowerCase() === s.plan);
-      const tm = $$('input[name="cterm"]', calcEl).find(i => i.value === ({ monthly:'0', six:'0.05', twelve:'0.10' })[s.term]);
-      if(pl) pl.checked = true;
-      if(tm) tm.checked = true;
-      const bIn = $('#calcB'); if(bIn && isFinite(+s.budget)) bIn.value = +s.budget;
-      pokeCalc();
-    }
     if(service === 'agents'){
       const mods = (Array.isArray(s.modules) ? s.modules : []).filter(m => AGENTS.modules[m]);
       if(mods.length) check('mod', mods);
@@ -109,13 +84,10 @@ if(form && doc){
   const want = qs.get('mod');
   if(want){ const box = form.querySelector('input[name="mod"][value="' + want + '"]'); if(box){ $$('input[name="mod"]', form).forEach(i => { i.checked = false; }); box.checked = true; } }
 
-  /* Plaith bills its own setup; agents and builds are invoiced by Elijah, or
-     paid by card once Stripe is switched on. */
+  /* invoiced by Elijah, or paid by card once Stripe is switched on */
   let payments = false;
-  const payNow = () => payments && service !== 'plaith';
-  const fine = () => service === 'plaith'
-    ? 'Accepting charges nothing on this page. Plaith bills the setup and plan, and I email your kickoff steps within one business day.'
-    : payNow() ? 'Secure card checkout by Stripe. Work starts as soon as the payment clears.'
+  const payNow = () => payments;
+  const fine = () => payNow() ? 'Secure card checkout by Stripe. Work starts as soon as the payment clears.'
     : 'Accepting charges nothing on this page. Your invoice arrives by email within one business day and work starts when it is paid.';
 
   /* the agent's avatar, for a quote line that belongs to one */
@@ -128,11 +100,11 @@ if(form && doc){
     const name = form.name && form.name.value.trim();
     $('#docTitle').innerHTML = 'Proposal for <em>' + esc(company) + '</em>';
     $('#docFor').textContent = (name ? 'Prepared for ' + name + ', ' : '') + new Date().toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
-    $('#docLines').innerHTML = q.lines.map(l => '<div><span>' + av(l) + esc(l[0]) + '</span><b>' + usd(l[1]) + (service === 'plaith' ? '/mo' : '') + '</b></div>').join('');
+    $('#docLines').innerHTML = q.lines.map(l => '<div><span>' + av(l) + esc(l[0]) + '</span><b>' + usd(l[1]) + '</b></div>').join('');
     $('#docUp').textContent = usd(q.upfront);
     $('#docUpL').textContent = q.upfrontLabel;
     if(q.total){ $('#docMoK').textContent = 'Est. total'; $('#docMo').textContent = usd(q.total); $('#docMoL').textContent = 'Balance due on delivery'; }
-    else { $('#docMoK').textContent = 'Then monthly'; $('#docMo').textContent = usd(q.monthly); $('#docMoL').textContent = service === 'plaith' ? 'Includes your ad budget, paid to Meta' : 'Hosting, monitoring and tuning'; }
+    else { $('#docMoK').textContent = 'Then monthly'; $('#docMo').textContent = usd(q.monthly); $('#docMoL').textContent = 'Hosting, monitoring and tuning'; }
     $('#docSteps').innerHTML = STEPS[service].map(s => '<li>' + esc(s) + '</li>').join('');
     const n = note(q); $('#docNote').hidden = !n; $('#docNote').textContent = n;
     $('#docPay').firstChild.textContent = payNow() ? 'Accept and pay ' + usd(q.upfront) + ' ' : 'Accept proposal ';
@@ -196,11 +168,11 @@ if(form && doc){
       '<p class="pd__k"><img src="/images/email-logo.png" alt="" width="36" height="36">Proposal · Elijah Rose</p>' +
       '<h1>' + esc(q.name) + '</h1>' +
       '<p class="pd__for">' + esc([company && 'For ' + company, name && (company ? 'prepared for ' : 'Prepared for ') + name, new Date().toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' })].filter(Boolean).join(', ')) + '</p>' +
-      '<table>' + q.lines.map(l => '<tr><td>' + av(l) + esc(l[0]) + '</td><td>' + usd(l[1]) + (service === 'plaith' ? '/mo' : '') + '</td></tr>').join('') +
+      '<table>' + q.lines.map(l => '<tr><td>' + av(l) + esc(l[0]) + '</td><td>' + usd(l[1]) + '</td></tr>').join('') +
         '<tr class="pd__t"><td>Upfront<small>' + esc(q.upfrontLabel) + '</small></td><td>' + usd(q.upfront) + '</td></tr>' +
         '<tr class="pd__t"><td>' + second[0] + '<small>' + esc(second[2]) + '</small></td><td>' + second[1] + '</td></tr></table>' +
       '<h2>What happens next</h2><ol>' + STEPS[service].map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' +
-      '<p class="pd__n">' + esc(service === 'plaith' ? 'Plaith bills the setup and the monthly plan. Your ad budget goes to Meta from your own ad account.' : 'This is an estimate. I confirm the final proposal with you before anything is invoiced.') + '</p>' +
+      '<p class="pd__n">' + esc('This is an estimate. I confirm the final proposal with you before anything is invoiced.') + '</p>' +
       '<p class="pd__f">Elijah Rose · info@elijahrose.us · elijahrose.us<br>' + esc(link()) + '</p>';
   }
   if(pdfB) pdfB.addEventListener('click', () => { sheet(); tr('Proposal PDF'); window.print(); });
@@ -257,10 +229,9 @@ if(form && doc){
     send('accept').catch(() => { sent = false; }).then(checkout).then(j => {
       if(j.url){ tr('Proposal accepted', { upfront: usd(q.upfront), pay: 'stripe' }); location.href = j.url; return; }
       if(!sent) throw 0;
-      tr('Proposal accepted', { upfront: usd(q.upfront), pay: service === 'plaith' ? 'plaith' : 'invoice' });
-      return copyTo('accept').then(got => done('You are in, ' + first, service === 'plaith'
-        ? 'Your proposal is accepted. Plaith bills the ' + usd(q.upfront) + ' setup, and I email your kickoff steps to ' + mail + ' within one business day.' + inbox(got)
-        : 'Your proposal is accepted. The ' + usd(q.upfront) + ' invoice and kickoff steps land in ' + mail + ' within one business day.' + inbox(got)));
+      tr('Proposal accepted', { upfront: usd(q.upfront), pay: 'invoice' });
+      return copyTo('accept').then(got => done('You are in, ' + first, 
+        'Your proposal is accepted. The ' + usd(q.upfront) + ' invoice and kickoff steps land in ' + mail + ' within one business day.' + inbox(got)));
     }).catch(() => { b.disabled = false; b.innerHTML = label; $('#docMsg').textContent = 'That did not go through. Email info@elijahrose.us and I will reply today.'; });
   });
 
