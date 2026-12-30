@@ -361,15 +361,15 @@ build_tools = f'''      <div class="pcard">
 build_head = f'''<section class="psec wrap shead">
   <div>
     {BACK}
-    <span class="tag">AI product build</span>
+    <span class="tag">Apps built with AI</span>
     <h2 class="h2" style="margin-top:14px"><img class="ttl__ic ttl__ic--av" src="images/opt/avatar-face.webp" alt="" width="88" height="88">Idea to<br><em>live product</em></h2>
-    <p class="lede">I design and build production-grade AI apps: tested on every screen size, secure by default and ready to launch.</p>
+    <p class="lede">I design production-grade apps built with AI: tested on every screen size, secure by default and ready to launch.</p>
     <div class="shead__cta"><a class="btn btn--sig" href="#proposal">Build my proposal {ARR}</a><a class="btn btn--line" href="https://bell-live.app" target="_blank" rel="noopener">See Bell Live</a><a class="btn btn--line" href="https://www.kazi-orchestrate.com" target="_blank" rel="noopener">See Kazi</a></div>
   </div>
-  <div class="shead__vid"><video src="media/promo/build3-d.mp4" data-m="media/promo/build3-m.mp4" poster="media/promo/build3-d.jpg" data-pm="media/promo/build3-m.jpg" muted loop playsinline autoplay preload="metadata" aria-label="How Elijah builds AI products: the stack, the process, priorities and working style"></video></div>
+  <div class="shead__vid"><video src="media/promo/build3-d.mp4" data-m="media/promo/build3-m.mp4" poster="media/promo/build3-d.jpg" data-pm="media/promo/build3-m.jpg" muted loop playsinline autoplay preload="metadata" aria-label="How Elijah builds products with AI: the stack, the process, priorities and working style"></video></div>
 </section>'''
-(R / 'build.html').write_text(page('build', 'AI Product Builds | Elijah Rose',
-    'Elijah Rose designs and builds production-grade AI apps. Scope it, see the estimate, build your proposal, start today.',
+(R / 'build.html').write_text(page('build', 'Apps Built with AI | Elijah Rose',
+    'Elijah Rose designs production-grade apps built with AI. Scope it, see the estimate, build your proposal, start today.',
     build_head + '\n\n' + tools_sec('build') + '\n\n' + prop('build', build_tools, 'Scope your <em>build</em>')))
 # ── THANKS ── where Stripe sends a client after paying (/thanks?session=...)
 thanks_body = f"""<section class="psec wrap thx">
