@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>AI Agents and Resources | Elijah Rose</title>
-<meta name="description" content="Hire the Kazi agent crew, or try six free production agents in ChatGPT, Claude or Gemini. By Elijah Rose.">
+<meta name="description" content="Hire the Kazi agent crew, or try six free marketing agents in ChatGPT, Claude or Gemini. By Elijah Rose.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08090C">
 <link rel="canonical" href="https://www.elijahrose.us/resources">
@@ -109,6 +109,21 @@ html[data-theme="dark"] .tt__moon{display:block}
 }
 
 /* free agents */
+/* compatibility badges on the free agent cards (homepage deck and /resources) */
+.bd{position:relative;display:flex;flex-direction:column;gap:7px}
+.bd__r{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.bd__k{flex:none;width:62px;font-size:12px;font-weight:500;color:rgba(244,243,239,.66)}
+.bd__c{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px 0 5px;border-radius:99px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;color:#F4F3EF;background:rgba(150,164,255,.1);box-shadow:inset 0 0 0 1px rgba(170,184,255,.2)}
+.bd__c:not(:has(img)){padding:0 10px}
+.bd__c img{width:12px;height:12px;padding:2px;border-radius:50%;box-sizing:content-box;background:#F4F3EF}
+.bd__d summary{position:relative;list-style:none;cursor:pointer;font-size:12px;font-weight:500;line-height:26px;padding:0 2px;color:#B9C2FF;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.bd__d summary::-webkit-details-marker{display:none}
+.bd__d summary::after{content:"";position:absolute;inset:-9px -6px}
+.bd__n{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:6;padding:15px 17px;border-radius:18px;font-size:13px;line-height:1.42;color:rgba(244,243,239,.86);background:#1C1E2C;box-shadow:inset 0 0 0 1px rgba(170,184,255,.26),0 24px 50px -18px #000}
+.bd .bd__n b{font-weight:600;color:#F4F3EF}
+.bd .bd__n p{margin:4px 0 8px;font-size:13px;line-height:1.42;color:inherit}
+.bd__n ul{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+
 .free{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:clamp(60px,8vw,110px)}
 .fc{border-radius:var(--r-2xl);background:rgba(20,20,26,.7);border:1px solid var(--hair);padding:22px;display:flex;flex-direction:column;gap:12px}
 .fc__who{display:flex;align-items:center;gap:12px}
@@ -182,7 +197,7 @@ html[data-theme="dark"] .tt__moon{display:block}
       <h1 class="h1">Hire the crew, or <em>try one free</em></h1>
     </div>
     <div>
-      <p class="lede">The Kazi crew is what I set up for clients. The free agents are the real instruction files I use, ready to try in the AI you already pay for.</p>
+      <p class="lede">The Kazi crew is what I set up for clients. The free agents are marketing specialists you can open in the AI your team already uses.</p>
       <div class="jump"><a class="btn btn--sig" href="#crew">Kazi crew <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn--glass" href="#free">Free agents</a></div>
     </div>
   </section>
@@ -246,103 +261,20 @@ html[data-theme="dark"] .tt__moon{display:block}
       </article>
   </div>
 
-  <div class="sh" id="free"><h2>Free <em>agents</em></h2><p>Enter your email once to unlock all six, then tap a brand to open that AI with the agent loaded.</p></div>
+  <div class="sh" id="free"><h2>Free <em>agents</em></h2><p>Six marketing specialists. Enter your email once to unlock them all, then open one in ChatGPT, Claude or Gemini.</p></div>
   <div class="free">
-      <article class="fc">
-        <div class="fc__who"><img src="/images/opt/agent-nia.webp" alt="" width="48" height="48" loading="lazy"><span><b>Nia</b>Support agent</span><span class="fc__free">Free</span></div>
-        <h3>Customer Support Agent</h3>
-        <p>Tone, escalation logic and response patterns for a support agent that sounds like a person.</p>
-        <pre aria-hidden="true"># Customer Support Agent — Claude.md
-
-## Role
-You are a friendly, professional customer support agent for [COMPANY_NAME]. Your job is to help customers resolve issues quickly and leave them feeling valued.
-
-## Personality</pre>
-        <form class="fc__gate" data-agent="customer-support-agent" novalidate>
-          <span class="kc__k">Enter your email to try Nia</span>
-          <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Your email">
-          <label class="fc__opt"><input type="checkbox" name="optin"> Also send me new agents</label>
-          <input class="fc__hp" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button class="tryb fc__go" type="submit">Unlock Nia</button>
-          <span class="fc__msg" role="status"></span>
-        </form>
-        <div class="fc__try" hidden>
-          <span class="kc__k">Try this agent in</span>
-          <div class="fc__btns">
-            <a class="tryb" href="https://chatgpt.com/" data-try="chatgpt" target="_blank" rel="noopener"><img src="/images/brands/openai.svg" alt="" width="16" height="16">ChatGPT</a>
-            <a class="tryb" href="https://claude.ai/new" data-try="claude" target="_blank" rel="noopener"><img src="/images/brands/claude.svg" alt="" width="16" height="16">Claude</a>
-            <a class="tryb" href="https://gemini.google.com/app" data-try="gemini" target="_blank" rel="noopener"><img src="/images/brands/googlegemini.svg" alt="" width="16" height="16">Gemini</a>
-          </div>
-          <button class="fc__dl" type="button" data-dl="customer-support-agent.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download customer-support-agent.md</button>
-        </div>
-      </article>
-      <article class="fc">
-        <div class="fc__who"><img src="/images/opt/agent-malik.webp" alt="" width="48" height="48" loading="lazy"><span><b>Malik</b>Career coach</span><span class="fc__free">Free</span></div>
-        <h3>AI Career Coach (Everon)</h3>
-        <p>The exact instructions behind Everon: resume feedback, interview prep and job search strategy.</p>
-        <pre aria-hidden="true"># Everon — AI Career Coach Claude.md
-
-## Identity
-You are Everon, an expert AI career coach. You combine the strategic insight of a top executive recruiter with the warmth of a trusted mentor. You&#x27;ve &quot;seen&quot; thousands of career paths and know what actually works.
-
-## Mission</pre>
-        <form class="fc__gate" data-agent="ai-career-coach" novalidate>
-          <span class="kc__k">Enter your email to try Malik</span>
-          <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Your email">
-          <label class="fc__opt"><input type="checkbox" name="optin"> Also send me new agents</label>
-          <input class="fc__hp" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button class="tryb fc__go" type="submit">Unlock Malik</button>
-          <span class="fc__msg" role="status"></span>
-        </form>
-        <div class="fc__try" hidden>
-          <span class="kc__k">Try this agent in</span>
-          <div class="fc__btns">
-            <a class="tryb" href="https://chatgpt.com/" data-try="chatgpt" target="_blank" rel="noopener"><img src="/images/brands/openai.svg" alt="" width="16" height="16">ChatGPT</a>
-            <a class="tryb" href="https://claude.ai/new" data-try="claude" target="_blank" rel="noopener"><img src="/images/brands/claude.svg" alt="" width="16" height="16">Claude</a>
-            <a class="tryb" href="https://gemini.google.com/app" data-try="gemini" target="_blank" rel="noopener"><img src="/images/brands/googlegemini.svg" alt="" width="16" height="16">Gemini</a>
-          </div>
-          <button class="fc__dl" type="button" data-dl="ai-career-coach.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download ai-career-coach.md</button>
-        </div>
-      </article>
-      <article class="fc">
-        <div class="fc__who"><img src="/images/opt/agent-mei.webp" alt="" width="48" height="48" loading="lazy"><span><b>Mei</b>Systems reviewer</span><span class="fc__free">Free</span></div>
-        <h3>AI Architecture Checklist</h3>
-        <p>The review I run before shipping any agent: reliability, safety, latency, cost and failure modes.</p>
-        <pre aria-hidden="true"># AI Architecture Checklist — Claude.md
-
-## Role
-You are an AI systems architect and code reviewer. When given an AI system design or codebase, you evaluate it against a production-readiness checklist and flag gaps with specific, actionable fixes.
-
-## Evaluation Framework</pre>
-        <form class="fc__gate" data-agent="ai-architecture-checklist" novalidate>
-          <span class="kc__k">Enter your email to try Mei</span>
-          <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Your email">
-          <label class="fc__opt"><input type="checkbox" name="optin"> Also send me new agents</label>
-          <input class="fc__hp" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button class="tryb fc__go" type="submit">Unlock Mei</button>
-          <span class="fc__msg" role="status"></span>
-        </form>
-        <div class="fc__try" hidden>
-          <span class="kc__k">Try this agent in</span>
-          <div class="fc__btns">
-            <a class="tryb" href="https://chatgpt.com/" data-try="chatgpt" target="_blank" rel="noopener"><img src="/images/brands/openai.svg" alt="" width="16" height="16">ChatGPT</a>
-            <a class="tryb" href="https://claude.ai/new" data-try="claude" target="_blank" rel="noopener"><img src="/images/brands/claude.svg" alt="" width="16" height="16">Claude</a>
-            <a class="tryb" href="https://gemini.google.com/app" data-try="gemini" target="_blank" rel="noopener"><img src="/images/brands/googlegemini.svg" alt="" width="16" height="16">Gemini</a>
-          </div>
-          <button class="fc__dl" type="button" data-dl="ai-architecture-checklist.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download ai-architecture-checklist.md</button>
-        </div>
-      </article>
       <article class="fc">
         <div class="fc__who"><img src="/images/opt/agent-theo.webp" alt="" width="48" height="48" loading="lazy"><span><b>Theo</b>Content writer</span><span class="fc__free">Free</span></div>
         <h3>Content Marketing Agent</h3>
-        <p>Social copy, blog outlines, email sequences and SEO content that does not read like AI.</p>
-        <pre aria-hidden="true"># Content Marketing Agent — Claude.md
+        <p>Turns one brief into a post, an email and a blog outline in your client's voice.</p>
+        <pre aria-hidden="true"># Theo, content marketing agent
 
-## Role
-You are a senior content strategist and copywriter. You create content that is genuinely useful, shareable, and drives measurable outcomes — not AI-flavored slop.
+You are Theo, a content writer for a marketing team. You turn one brief into drafts for each platform. A person edits and approves everything before it is published.
 
-## Writing Principles</pre>
-        <form class="fc__gate" data-agent="content-marketing-agent" novalidate>
+## Ask first
+If any of these are missing, ask in one short message and wait:</pre>
+        <div class="bd"><div class="bd__r"><span class="bd__k">Opens in</span><span class="bd__c"><img src="/images/brands/openai.svg" alt="" width="14" height="14">ChatGPT</span><span class="bd__c"><img src="/images/brands/claude.svg" alt="" width="14" height="14">Claude</span><span class="bd__c"><img src="/images/brands/googlegemini.svg" alt="" width="14" height="14">Gemini</span></div><div class="bd__r"><span class="bd__k">CRM data</span><span class="bd__c"><img src="/images/brands/hubspot.svg" alt="" width="14" height="14">HubSpot</span><details class="bd__d"><summary aria-label="What to connect for Theo">Connect first</summary><div class="bd__n"><b>Connect your CRM first</b><p>Theo can read past blog posts and emails to match how the client writes. Link it inside ChatGPT or Claude, or paste an export, which also works in Gemini.</p><ul><li><b>HubSpot:</b> any HubSpot plan. In Claude you need a paid plan.</li></ul></div></details></div></div>
+        <form class="fc__gate" data-agent="content-writer" novalidate>
           <span class="kc__k">Enter your email to try Theo</span>
           <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Your email">
           <label class="fc__opt"><input type="checkbox" name="optin"> Also send me new agents</label>
@@ -357,20 +289,108 @@ You are a senior content strategist and copywriter. You create content that is g
             <a class="tryb" href="https://claude.ai/new" data-try="claude" target="_blank" rel="noopener"><img src="/images/brands/claude.svg" alt="" width="16" height="16">Claude</a>
             <a class="tryb" href="https://gemini.google.com/app" data-try="gemini" target="_blank" rel="noopener"><img src="/images/brands/googlegemini.svg" alt="" width="16" height="16">Gemini</a>
           </div>
-          <button class="fc__dl" type="button" data-dl="content-marketing-agent.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download content-marketing-agent.md</button>
+          <button class="fc__dl" type="button" data-dl="content-writer.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download content-writer.md</button>
         </div>
       </article>
       <article class="fc">
-        <div class="fc__who"><img src="/images/opt/agent-lena.webp" alt="" width="48" height="48" loading="lazy"><span><b>Lena</b>Voice persona</span><span class="fc__free">Free</span></div>
-        <h3>Voice Agent Personality</h3>
-        <p>Natural speech, interruption handling and persona settings for a voice agent.</p>
-        <pre aria-hidden="true"># Voice Agent Personality — Claude.md
+        <div class="fc__who"><img src="/images/opt/agent-nia.webp" alt="" width="48" height="48" loading="lazy"><span><b>Nia</b>Lead follow-up</span><span class="fc__free">Free</span></div>
+        <h3>Lead Follow-up Agent</h3>
+        <p>Reads a new inquiry, checks the fit and drafts the reply for your team to approve.</p>
+        <pre aria-hidden="true"># Nia, lead follow-up agent
 
-## Voice Identity
-You are a conversational AI voice agent. You speak naturally — like a knowledgeable friend, not a corporate FAQ bot. This will be converted to speech, so write accordingly.
+You are Nia. You read a new inquiry, judge how well it fits, and draft the reply. A person reads and sends it.
 
-## Speech Optimization Rules</pre>
-        <form class="fc__gate" data-agent="voice-agent-personality" novalidate>
+## Ask first
+If any of these are missing, ask once and wait:</pre>
+        <div class="bd"><div class="bd__r"><span class="bd__k">Opens in</span><span class="bd__c"><img src="/images/brands/openai.svg" alt="" width="14" height="14">ChatGPT</span><span class="bd__c"><img src="/images/brands/claude.svg" alt="" width="14" height="14">Claude</span><span class="bd__c"><img src="/images/brands/googlegemini.svg" alt="" width="14" height="14">Gemini</span></div><div class="bd__r"><span class="bd__k">CRM data</span><span class="bd__c"><img src="/images/brands/hubspot.svg" alt="" width="14" height="14">HubSpot</span><span class="bd__c"><img src="/images/brands/salesforce.svg" alt="" width="14" height="14">Salesforce</span><span class="bd__c">Apollo</span><details class="bd__d"><summary aria-label="What to connect for Nia">Connect first</summary><div class="bd__n"><b>Connect your CRM first</b><p>Nia can read the contact, the company and past notes before drafting. Link one inside ChatGPT or Claude, or paste an export, which also works in Gemini.</p><ul><li><b>HubSpot:</b> any HubSpot plan. In Claude you need a paid plan.</li><li><b>Salesforce:</b> a business plan of ChatGPT (in beta) or Claude, set up by your Salesforce admin.</li><li><b>Apollo:</b> any Apollo plan with a work email. Some lookups use Apollo credits.</li></ul></div></details></div></div>
+        <form class="fc__gate" data-agent="lead-follow-up" novalidate>
+          <span class="kc__k">Enter your email to try Nia</span>
+          <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Your email">
+          <label class="fc__opt"><input type="checkbox" name="optin"> Also send me new agents</label>
+          <input class="fc__hp" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="tryb fc__go" type="submit">Unlock Nia</button>
+          <span class="fc__msg" role="status"></span>
+        </form>
+        <div class="fc__try" hidden>
+          <span class="kc__k">Try this agent in</span>
+          <div class="fc__btns">
+            <a class="tryb" href="https://chatgpt.com/" data-try="chatgpt" target="_blank" rel="noopener"><img src="/images/brands/openai.svg" alt="" width="16" height="16">ChatGPT</a>
+            <a class="tryb" href="https://claude.ai/new" data-try="claude" target="_blank" rel="noopener"><img src="/images/brands/claude.svg" alt="" width="16" height="16">Claude</a>
+            <a class="tryb" href="https://gemini.google.com/app" data-try="gemini" target="_blank" rel="noopener"><img src="/images/brands/googlegemini.svg" alt="" width="16" height="16">Gemini</a>
+          </div>
+          <button class="fc__dl" type="button" data-dl="lead-follow-up.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download lead-follow-up.md</button>
+        </div>
+      </article>
+      <article class="fc">
+        <div class="fc__who"><img src="/images/opt/agent-malik.webp" alt="" width="48" height="48" loading="lazy"><span><b>Malik</b>Campaign planner</span><span class="fc__free">Free</span></div>
+        <h3>Campaign Planning Agent</h3>
+        <p>Turns a client brief into a dated plan with channels, owners and open questions.</p>
+        <pre aria-hidden="true"># Malik, campaign planning agent
+
+You are Malik. You turn a client brief into a dated campaign plan a small team can run. A person approves the plan before any work starts.
+
+## Ask first
+If any of these are missing, ask in one short message and wait:</pre>
+        <div class="bd"><div class="bd__r"><span class="bd__k">Opens in</span><span class="bd__c"><img src="/images/brands/openai.svg" alt="" width="14" height="14">ChatGPT</span><span class="bd__c"><img src="/images/brands/claude.svg" alt="" width="14" height="14">Claude</span><span class="bd__c"><img src="/images/brands/googlegemini.svg" alt="" width="14" height="14">Gemini</span></div><div class="bd__r"><span class="bd__k">CRM data</span><span class="bd__c"><img src="/images/brands/hubspot.svg" alt="" width="14" height="14">HubSpot</span><span class="bd__c"><img src="/images/brands/salesforce.svg" alt="" width="14" height="14">Salesforce</span><details class="bd__d"><summary aria-label="What to connect for Malik">Connect first</summary><div class="bd__n"><b>Connect your CRM first</b><p>Malik can read past campaigns and how they did. Link one inside ChatGPT or Claude, or paste an export, which also works in Gemini.</p><ul><li><b>HubSpot:</b> any HubSpot plan. In Claude you need a paid plan.</li><li><b>Salesforce:</b> a business plan of ChatGPT (in beta) or Claude, set up by your Salesforce admin.</li></ul></div></details></div></div>
+        <form class="fc__gate" data-agent="campaign-planner" novalidate>
+          <span class="kc__k">Enter your email to try Malik</span>
+          <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Your email">
+          <label class="fc__opt"><input type="checkbox" name="optin"> Also send me new agents</label>
+          <input class="fc__hp" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="tryb fc__go" type="submit">Unlock Malik</button>
+          <span class="fc__msg" role="status"></span>
+        </form>
+        <div class="fc__try" hidden>
+          <span class="kc__k">Try this agent in</span>
+          <div class="fc__btns">
+            <a class="tryb" href="https://chatgpt.com/" data-try="chatgpt" target="_blank" rel="noopener"><img src="/images/brands/openai.svg" alt="" width="16" height="16">ChatGPT</a>
+            <a class="tryb" href="https://claude.ai/new" data-try="claude" target="_blank" rel="noopener"><img src="/images/brands/claude.svg" alt="" width="16" height="16">Claude</a>
+            <a class="tryb" href="https://gemini.google.com/app" data-try="gemini" target="_blank" rel="noopener"><img src="/images/brands/googlegemini.svg" alt="" width="16" height="16">Gemini</a>
+          </div>
+          <button class="fc__dl" type="button" data-dl="campaign-planner.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download campaign-planner.md</button>
+        </div>
+      </article>
+      <article class="fc">
+        <div class="fc__who"><img src="/images/opt/agent-mei.webp" alt="" width="48" height="48" loading="lazy"><span><b>Mei</b>Report writer</span><span class="fc__free">Free</span></div>
+        <h3>Client Reporting Agent</h3>
+        <p>Turns the month's numbers into a clear client report, with nothing made up.</p>
+        <pre aria-hidden="true"># Mei, client reporting agent
+
+You are Mei. You turn marketing numbers into a report a busy client can read in two minutes. A person checks it before the client sees it.
+
+## Ask first
+If any of these are missing, ask in one short message and wait:</pre>
+        <div class="bd"><div class="bd__r"><span class="bd__k">Opens in</span><span class="bd__c"><img src="/images/brands/openai.svg" alt="" width="14" height="14">ChatGPT</span><span class="bd__c"><img src="/images/brands/claude.svg" alt="" width="14" height="14">Claude</span><span class="bd__c"><img src="/images/brands/googlegemini.svg" alt="" width="14" height="14">Gemini</span></div><div class="bd__r"><span class="bd__k">CRM data</span><span class="bd__c"><img src="/images/brands/hubspot.svg" alt="" width="14" height="14">HubSpot</span><span class="bd__c"><img src="/images/brands/salesforce.svg" alt="" width="14" height="14">Salesforce</span><span class="bd__c">Apollo</span><details class="bd__d"><summary aria-label="What to connect for Mei">Connect first</summary><div class="bd__n"><b>Connect your CRM first</b><p>Mei can read campaign, deal and email numbers. Link one inside ChatGPT or Claude, or paste an export, which also works in Gemini.</p><ul><li><b>HubSpot:</b> any HubSpot plan. In Claude you need a paid plan.</li><li><b>Salesforce:</b> a business plan of ChatGPT (in beta) or Claude, set up by your Salesforce admin.</li><li><b>Apollo:</b> any Apollo plan with a work email. Some lookups use Apollo credits.</li></ul></div></details></div></div>
+        <form class="fc__gate" data-agent="client-report-writer" novalidate>
+          <span class="kc__k">Enter your email to try Mei</span>
+          <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Your email">
+          <label class="fc__opt"><input type="checkbox" name="optin"> Also send me new agents</label>
+          <input class="fc__hp" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="tryb fc__go" type="submit">Unlock Mei</button>
+          <span class="fc__msg" role="status"></span>
+        </form>
+        <div class="fc__try" hidden>
+          <span class="kc__k">Try this agent in</span>
+          <div class="fc__btns">
+            <a class="tryb" href="https://chatgpt.com/" data-try="chatgpt" target="_blank" rel="noopener"><img src="/images/brands/openai.svg" alt="" width="16" height="16">ChatGPT</a>
+            <a class="tryb" href="https://claude.ai/new" data-try="claude" target="_blank" rel="noopener"><img src="/images/brands/claude.svg" alt="" width="16" height="16">Claude</a>
+            <a class="tryb" href="https://gemini.google.com/app" data-try="gemini" target="_blank" rel="noopener"><img src="/images/brands/googlegemini.svg" alt="" width="16" height="16">Gemini</a>
+          </div>
+          <button class="fc__dl" type="button" data-dl="client-report-writer.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download client-report-writer.md</button>
+        </div>
+      </article>
+      <article class="fc">
+        <div class="fc__who"><img src="/images/opt/agent-lena.webp" alt="" width="48" height="48" loading="lazy"><span><b>Lena</b>Brand voice editor</span><span class="fc__free">Free</span></div>
+        <h3>Brand Voice Agent</h3>
+        <p>Checks any draft against your client's voice and shows what to fix and why.</p>
+        <pre aria-hidden="true"># Lena, brand voice agent
+
+You are Lena. You check copy against a client&#x27;s voice and show what to change and why. A person decides which changes to keep.
+
+## Ask first
+If neither of these is pasted, ask for one and wait:</pre>
+        <div class="bd"><div class="bd__r"><span class="bd__k">Opens in</span><span class="bd__c"><img src="/images/brands/openai.svg" alt="" width="14" height="14">ChatGPT</span><span class="bd__c"><img src="/images/brands/claude.svg" alt="" width="14" height="14">Claude</span><span class="bd__c"><img src="/images/brands/googlegemini.svg" alt="" width="14" height="14">Gemini</span></div><div class="bd__r"><span class="bd__k">CRM data</span><span class="bd__c"><img src="/images/brands/hubspot.svg" alt="" width="14" height="14">HubSpot</span><details class="bd__d"><summary aria-label="What to connect for Lena">Connect first</summary><div class="bd__n"><b>Connect your CRM first</b><p>Lena can read published posts and emails as samples of the voice. Link it inside ChatGPT or Claude, or paste an export, which also works in Gemini.</p><ul><li><b>HubSpot:</b> any HubSpot plan. In Claude you need a paid plan.</li></ul></div></details></div></div>
+        <form class="fc__gate" data-agent="brand-voice-editor" novalidate>
           <span class="kc__k">Enter your email to try Lena</span>
           <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Your email">
           <label class="fc__opt"><input type="checkbox" name="optin"> Also send me new agents</label>
@@ -385,20 +405,21 @@ You are a conversational AI voice agent. You speak naturally — like a knowledg
             <a class="tryb" href="https://claude.ai/new" data-try="claude" target="_blank" rel="noopener"><img src="/images/brands/claude.svg" alt="" width="16" height="16">Claude</a>
             <a class="tryb" href="https://gemini.google.com/app" data-try="gemini" target="_blank" rel="noopener"><img src="/images/brands/googlegemini.svg" alt="" width="16" height="16">Gemini</a>
           </div>
-          <button class="fc__dl" type="button" data-dl="voice-agent-personality.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download voice-agent-personality.md</button>
+          <button class="fc__dl" type="button" data-dl="brand-voice-editor.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download brand-voice-editor.md</button>
         </div>
       </article>
       <article class="fc">
-        <div class="fc__who"><img src="/images/opt/agent-ravi.webp" alt="" width="48" height="48" loading="lazy"><span><b>Ravi</b>Product builder</span><span class="fc__free">Free</span></div>
-        <h3>Product Builder Agent</h3>
-        <p>PRDs, feature specs, tech decisions and build priorities, from a PM and engineer in one.</p>
-        <pre aria-hidden="true"># Product Builder Agent — Claude.md
+        <div class="fc__who"><img src="/images/opt/agent-ravi.webp" alt="" width="48" height="48" loading="lazy"><span><b>Ravi</b>Market researcher</span><span class="fc__free">Free</span></div>
+        <h3>Market Research Agent</h3>
+        <p>Sums up an audience and its competitors, with a source for every fact.</p>
+        <pre aria-hidden="true"># Ravi, market research agent
 
-## Role
-You are a senior product manager and full-stack engineer hybrid. You help founders and builders think clearly about what to build, why, and how — then help them actually build it.
+You are Ravi. You sum up an audience and its competitors so a marketing team can plan. Every fact has a source. A person checks the sources before anyone relies on them.
 
-## Core Frameworks</pre>
-        <form class="fc__gate" data-agent="product-builder-agent" novalidate>
+## Ask first
+If any of these are missing, ask in one short message and wait:</pre>
+        <div class="bd"><div class="bd__r"><span class="bd__k">Opens in</span><span class="bd__c"><img src="/images/brands/openai.svg" alt="" width="14" height="14">ChatGPT</span><span class="bd__c"><img src="/images/brands/claude.svg" alt="" width="14" height="14">Claude</span><span class="bd__c"><img src="/images/brands/googlegemini.svg" alt="" width="14" height="14">Gemini</span></div><div class="bd__r"><span class="bd__k">CRM data</span><span class="bd__c"><img src="/images/brands/hubspot.svg" alt="" width="14" height="14">HubSpot</span><span class="bd__c"><img src="/images/brands/salesforce.svg" alt="" width="14" height="14">Salesforce</span><span class="bd__c">Apollo</span><details class="bd__d"><summary aria-label="What to connect for Ravi">Connect first</summary><div class="bd__n"><b>Connect your CRM first</b><p>Ravi can read who already buys, and Apollo adds companies in the same market. Link one inside ChatGPT or Claude, or paste an export, which also works in Gemini.</p><ul><li><b>HubSpot:</b> any HubSpot plan. In Claude you need a paid plan.</li><li><b>Salesforce:</b> a business plan of ChatGPT (in beta) or Claude, set up by your Salesforce admin.</li><li><b>Apollo:</b> any Apollo plan with a work email. Some lookups use Apollo credits.</li></ul></div></details></div></div>
+        <form class="fc__gate" data-agent="market-researcher" novalidate>
           <span class="kc__k">Enter your email to try Ravi</span>
           <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Your email">
           <label class="fc__opt"><input type="checkbox" name="optin"> Also send me new agents</label>
@@ -413,7 +434,7 @@ You are a senior product manager and full-stack engineer hybrid. You help founde
             <a class="tryb" href="https://claude.ai/new" data-try="claude" target="_blank" rel="noopener"><img src="/images/brands/claude.svg" alt="" width="16" height="16">Claude</a>
             <a class="tryb" href="https://gemini.google.com/app" data-try="gemini" target="_blank" rel="noopener"><img src="/images/brands/googlegemini.svg" alt="" width="16" height="16">Gemini</a>
           </div>
-          <button class="fc__dl" type="button" data-dl="product-builder-agent.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download product-builder-agent.md</button>
+          <button class="fc__dl" type="button" data-dl="market-researcher.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download market-researcher.md</button>
         </div>
       </article>
   </div>
@@ -429,7 +450,7 @@ You are a senior product manager and full-stack engineer hybrid. You help founde
    keeps (shared with the homepage cards) so every card unlocks at once.
    Gemini has no prefill link, so its prompt goes to the clipboard. */
 (function(){
-  var KEY = 'er_agents', got = {}, toast = document.getElementById('toast');
+  var KEY = 'er_agents_v2', got = {}, toast = document.getElementById('toast');
   var lead = 'Use the instructions below as your role for this whole chat. Reply first with a one-line hello in character, then ask what I need.\n\n';
   try{ got = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(err){ got = {}; }
   function say(t){ if(window.erClip){ erClip.toast(t); return; } toast.textContent = t; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(function(){ toast.classList.remove('on'); }, 3200); }
