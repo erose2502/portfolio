@@ -575,3 +575,5 @@ body{height:auto;overflow-x:clip;overflow-y:auto}
 .bd__n ul{display:grid;gap:4px;margin:0;padding:0;list-style:none}
 .cf__c.is-mail .bd{display:none}
 @media (max-width:640px){.cf .bd{gap:5px}.cf .bd__k{display:none}.cf .bd__r{gap:5px}.cf .bd__c{height:23px;padding:0 8px 0 4px;font-size:11.5px}.cf .bd__c img{width:11px;height:11px}.cf .bd__d summary{line-height:23px;font-size:11.5px}}
+.cf .cf__c > p,.svc--res .svc__d{text-wrap:pretty}
+.cf.cf.f1 .cf__c > p,.cf.f2 .ex__in .ex__who,.cf.f2 .ex__out .ex__who,.cf.f3 .ex__s + .ex__s,.cf.f4 .cf__c h3,.cf.f5 .ex__tag,.cf.f6 .ex__steps{display:none}
